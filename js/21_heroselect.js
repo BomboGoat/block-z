@@ -60,9 +60,11 @@ drawHeroes=function(){
   /* arrows */
   var ay=(top+fy)/2-6,ab=38;mButton("hs_prev",x0+2,ay-ab/2,ab,ab,"‹",null,"dark",{fs:24,r:19});mButton("hs_next",x0+stageW-ab-2,ay-ab/2,ab,ab,"›",null,"dark",{fs:24,r:19});
   /* dots */
+  if(typeof v232HeroStrip==="function"){v232HeroStrip(cx,SH-s.b-24);}else{
   var dw=18,dg=8,dx0=cx-(HEROES.length*dw+(HEROES.length-1)*dg)/2,dy=SH-s.b-18;
   for(i=0;i<HEROES.length;i++){var hh=HEROES[i],on=i===MENU.heroIdx,xx=dx0+i*(dw+dg);ctx.fillStyle=on?(HS_PAL[hh.id]||"#fff"):"rgba(255,255,255,0.25)";ctx.beginPath();ctx.arc(xx+dw/2,dy,on?7:5,0,7);ctx.fill();if(on){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();}
     if(hh.id===selectedHero){mText("✔",xx+dw/2,dy-12,9,"#b9f6ca","center","900",2);}mHit("hs_dot",xx,dy-11,dw,22,i);}
+  }
   /* swipe zone (whole stage, below arrows in z-order so the arrows win) */
   MENU.hits.unshift({id:"hs_stage",x:x0,y:top,w:stageW,h:fy-top+30,data:null});
   /* right panel */
