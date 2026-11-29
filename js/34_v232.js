@@ -84,7 +84,7 @@ mButtonPaint=function(w,h,label,icon,sty,opts){
     v232Label(w,h,label,icon,fs,"#ffb4ac","rgba(0,0,0,0.5)",opts.iconTop);
   }else if(role==="tab"){
     var on=sty!=="dark"&&sty!=="grey",acc=opts._acc||"#ffd84a";
-    if(on){g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,v232A(acc,0));g.addColorStop(1,v232A(acc,0.2));ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+    if(on){g=ctx.createLinearGradient(0,h*0.35,0,h);g.addColorStop(0,v232A(acc,0));g.addColorStop(1,v232A(acc,0.16));ctx.fillStyle=g;ctx.fillRect(0,h*0.35,w,h*0.65);}
     var up=String(label||"").toUpperCase(),f=v232Fit(up,fs,w-(icon?fs*1.5:0)-8);ctx.font=v232Font(f);var tw=ctx.measureText(up).width,iw=icon?f*1.3:0,x0=w/2-(tw+iw)/2;
     if(icon){ctx.globalAlpha=on?1:0.55;v232T(icon,x0+iw*0.4,h/2,f,"#fff","center","700",false);ctx.globalAlpha=1;}
     v232T(up,x0+iw+tw/2,h/2,f,on?"#ffffff":"rgba(255,255,255,0.58)","center","900",on?"rgba(0,0,0,0.4)":false,0.8);
@@ -373,7 +373,7 @@ function v232Snd(n,vol){var now=performance.now();if(V232.lastSnd[n]&&now-V232.l
   /* screen-wipe transition between sections */
   var _mg=menuGo;menuGo=function(stn){var from=game&&game.state,r=_mg.apply(this,arguments);
     try{if(from!==stn&&MENU_ST[from]&&MENU_ST[stn]&&!(stn==="settings"&&prevSettings==="pause"))V232.tr={t:performance.now(),c:v232Th(from).b0,a:v232Th(stn).a,dir:V232.backing?-1:1};}catch(e){}return r;};
-  var _dms=drawMenuScreen;drawMenuScreen=function(){var r=_dms.apply(this,arguments);try{v232TrDraw();}catch(e){}return r;};
+  var _dms=drawMenuScreen;drawMenuScreen=function(){ctx.save();var r;try{r=_dms.apply(this,arguments);}finally{ctx.restore();}try{v232TrDraw();}catch(e){}return r;};
   var _mu=menuUp;menuUp=function(p){var pr=MENU.press;var r=_mu.apply(this,arguments);if(pr)V232.pop={id:pr.id,t:MENU.t||0};return r;};
 })();
 function v232TrDraw(){
@@ -439,7 +439,7 @@ drawShopSkinCard=function(x,y,w,h,hero,id,disc,hitId,data,ent){
   v232Card(w,h,base,t,leg);
   var im=skinFull(hero,id),bh=Math.max(54,h*0.28);
   if(im){var ih=h*0.68,iw=ih*(im.width/im.height);if(iw>w*0.92){iw=w*0.92;ih=iw*im.height/im.width;}ctx.drawImage(im,w/2-iw/2,h-bh+6-ih,iw,ih);}else v232T("⏳",w/2,h*0.42,20,"#fff","center","700",false);
-  v232CardBottom(w,h,bh);ctx.restore();
+  v232CardBottom(w,h,bh);ctx.restore();ctx.restore();
   ctx.save();ctx.globalAlpha=e;ctx.translate(x+w/2,y+h/2+(1-e)*24);ctx.scale(k,k);ctx.translate(-w/2,-h/2);
   v232T(p21HeroName(hero).toUpperCase(),9,13,8.5,"rgba(255,255,255,0.9)","left","900","rgba(0,0,0,0.5)",0.8);
   var nm=d.name.toUpperCase(),f=v232Fit(nm,12,w-16);v232T(nm,9,h-bh+10,f,"#ffffff","left","900",false,0.3);
@@ -455,7 +455,7 @@ drawShopChestCard=function(x,y,w,h,o,i,ent){
   ctx.save();ctx.globalAlpha=e;ctx.translate(x+w/2,y+h/2);ctx.scale(k,k);ctx.translate(-w/2,-h/2);
   v232Card(w,h,v232Shade(base,-25),t,C.c==="rainbow");
   var bh=Math.max(48,h*0.26),im=chestImg(o.r,0);if(im){var iw=Math.min(w*0.66,(h-bh)*0.7*im.width/im.height),ih=iw*im.height/im.width;ctx.drawImage(im,w/2-iw/2,(h-bh)*0.5-ih/2+Math.sin(t*2.2+i)*2,iw,ih);}
-  v232CardBottom(w,h,bh);ctx.restore();
+  v232CardBottom(w,h,bh);ctx.restore();ctx.restore();
   ctx.save();ctx.globalAlpha=e;ctx.translate(x+w/2,y+h/2);ctx.scale(k,k);ctx.translate(-w/2,-h/2);
   var nm=("Cofre "+C.n).toUpperCase();v232T(nm,9,h-bh+10,v232Fit(nm,12,w-16),"#fff","left","900",false,0.3);
   v232Price(8,h-25,w-16,19,cur+" "+fmtN(o.p),can,o.cur==="gems"?"#4fe0f0":"#ffc21a",false);
@@ -473,5 +473,15 @@ function v232HeroStrip(cx,cy){
     if(hh.id===selectedHero){ctx.fillStyle="#2fcf6a";ctx.beginPath();ctx.arc(x+S-3,y+3,5,0,7);ctx.fill();v232T("✔",x+S-3,y+3.5,7,"#fff","center","900",false);}
     mHit("hs_dot",x,y,S,S,i);x+=S+gap;}
 }
+/* ---------- CVBZ-10: Superataques that don't aim fire with one tap (no aim stick, no preview) ---------- */
+var V232_TAP={gompa:1};
+function v232TapOnly(p){return !!(p&&V232_TAP[p.hero]);}
+(function(){
+  var _bs=beginSuperAim;
+  beginSuperAim=function(e,pt){var pl=game&&game.player;
+    if(v232TapOnly(pl)){if((pl.super||0)<superCost(pl)||pl.laserT>0||pl.giantT>0)return;input.super=0;input.superId=-1;input.sjx=0;input.sjy=0;input.superDragged=0;input.superCancel=0;input.superMaxMag=0;fireSuper(pl,null);V232.tapFired=(V232.tapFired|0)+1;return;}
+    return _bs.apply(this,arguments);};
+  var _da=drawSuperAim;drawSuperAim=function(){if(v232TapOnly(game&&game.player))return;return _da.apply(this,arguments);};
+})();
 window.__v232={state:function(){return{st:game&&game.state,w:v232World(),snd:V232.snd,log:V232.log||[],tr:!!V232.tr,bg:V232.bgKeys.length,hover:V232.hover};},
   role:v232Role,snd:function(n){v232Snd(n);},hits:function(){return MENU.hits.map(function(h){return h.id;});}};
