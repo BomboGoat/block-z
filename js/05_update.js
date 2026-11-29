@@ -730,14 +730,22 @@ function bulletHitsWall(b){
   }
   return 1;
 }
+/* v22.2: fraction (0..1) of this frame's step where the bullet first touches a solid prop (1 = clear).
+   Steps of <=9 px between the previous and the new position; short steps cost nothing extra. */
+function bulletWallSweep(b,x0,y0){
+  var dx=b.x-x0,dy=b.y-y0,L=Math.sqrt(dx*dx+dy*dy);if(!(L>9))return 1;
+  var n=Math.min(12,Math.ceil(L/9)),k,t,h,r=b.r||3;
+  for(k=1;k<n;k++){t=k/n;h=circleHitSolid(x0+dx*t,y0+dy*t,r,"proj");if(h&&!h.climbable)return t;}
+  return 1;
+}
 function updateBullets(dt){
   var i,b,j,z;
   for(i=game.bullets.length-1;i>=0;i--){
     b=game.bullets[i];
     /* v20.2: swept hits — from the shooter on the first frame, so point-blank zombies hugging
        the hero are hit, and fast bullets can't tunnel through small zombies */
-    var x0=b.x,y0=b.y,pp=game.player;
-    if(b._sw!==b.hit){b._sw=b.hit;if(pp&&dist(pp.x,pp.y,b.x,b.y)<48){x0=pp.x;y0=pp.y;}}
+    var x0=b.x,y0=b.y,pp=game.player,bx0=b.x,by0=b.y,first=0;
+    if(b._sw!==b.hit){b._sw=b.hit;first=1;if(pp&&dist(pp.x,pp.y,b.x,b.y)<48){x0=pp.x;y0=pp.y;}}
     b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.spinV)b.spinA=(b.spinA||0)+b.spinV*dt;
     var sgx=b.x-x0,sgy=b.y-y0,sgl=sgx*sgx+sgy*sgy||1;
     if(b.trail){
@@ -752,10 +760,14 @@ function updateBullets(dt){
     /* v20.3: zombies along this frame's path are tested before the wall, so a zombie stacked right on the
        hero next to a rock or ruin wall still gets hit (the muzzle can sit inside the wall) */
     if(b.life<=0){if(b.expl)explodeAt(b.x,b.y,b.explR||40,b.explDmg||b.damage*0.6,{friendly:1});game.bullets.splice(i,1);bulletPool.push(b);continue;}
+    /* v22.2 anti-tunnelling: after its first frame a bullet sweeps its whole step against walls/props, and only
+       zombies in front of the first wall it meets can be hit (fast rifle rounds used to skip thin fences) */
+    var tw=first?1:bulletWallSweep(b,bx0,by0),tw0=first?1:(((bx0-x0)*sgx+(by0-y0)*sgy)/sgl)+(1-(((bx0-x0)*sgx+(by0-y0)*sgy)/sgl))*tw;
     var nb=game.bullets.length;
     for(j=0;j<game.zombies.length;j++){
       z=game.zombies[j];if(z.dead||z.dying||z.ghost||(b.hit&&b.hit.has(z)))continue;
       var tq=((z.x-x0)*sgx+(z.y-y0)*sgy)/sgl;tq=tq<0?0:(tq>1?1:tq);
+      if(tq>tw0+0.02&&dist(x0+sgx*tw0,y0+sgy*tw0,z.x,z.y)>=z.r+b.r)continue;
       if(dist(x0+sgx*tq,y0+sgy*tq,z.x,z.y)<z.r+b.r){
         if(b.hit)b.hit.add(z);
         hurtZombie(z,b.damage,b.x,0,b.cannon||b.knife||b.bell?{quiet:1}:undefined);
@@ -768,6 +780,7 @@ function updateBullets(dt){
         else if(!b.pierce){game.bullets.splice(i,1);bulletPool.push(b);break;}
       }
     }
+    if(tw<1&&game.bullets.length===nb&&game.bullets[i]===b){b.x=bx0+(b.x-bx0)*tw;b.y=by0+(b.y-by0)*tw;}
     if(game.bullets.length===nb&&game.bullets[i]===b&&bulletHitsWall(b)){if(b.expl)explodeAt(b.x,b.y,b.explR||40,b.explDmg||b.damage*0.6,{friendly:1});game.bullets.splice(i,1);bulletPool.push(b);}
   }
 }

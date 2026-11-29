@@ -8,7 +8,7 @@ function hook(){
   if(UA._hooked)return;UA._hooked=1;
   var _hz=hurtZombie;hurtZombie=function(z,d){if(M){M.hits++;M.dmgArg+=d||0;}return _hz.apply(this,arguments);};
   var _ma=markAttack;markAttack=function(){if(M)M.atk++;return _ma.apply(this,arguments);};
-  var _ft=floatText;floatText=function(x,y,t){if(M&&t==="CRÍT")M.crits++;if(M&&t==="MISS")M.miss++;return _ft.apply(this,arguments);};
+  var _ft=floatText;floatText=function(x,y,t,col){if(M&&(t==="CRÍT"||(typeof V22_CRIT_COL!=="undefined"&&col===V22_CRIT_COL)))M.crits++; /* v22.2: crits are orange numbers now */if(M&&t==="MISS")M.miss++;return _ft.apply(this,arguments);};
 }
 function wrapBullets(){var arr=game.bullets,op=arr.push;arr.push=function(){for(var i=0;i<arguments.length;i++){var b=arguments[i];if(M){M.proj++;if(b.bounce>0)M.pBounce++;if(b.pierce||(b.pierceLeft>0))M.pPierce++;}}return op.apply(this,arguments);};}
 UA.setup=function(hero,pre){

@@ -79,7 +79,7 @@ function explodeAt(x,y,r,dmg,opts){
 function findNearestZombie(p,range,fast){
   var best=null,bestD=range||CFG.AUTO_RANGE*(p.rangeMul||1),i,z,d;
   for(i=0;i<game.zombies.length;i++){
-    z=game.zombies[i];if(z.dead||z.dying||z.ghost)continue;d=dist(p.x,p.y,z.x,z.y);if(d>=bestD)continue;
+    z=game.zombies[i];if(z.dead||z.dying||z.ghost||z.hp<=0)continue;d=dist(p.x,p.y,z.x,z.y);if(!(d<bestD))continue; /* v22.2: NaN-safe, never targets a zombie already killed this frame */
     if(!fast){
       if(d>36&&typeof inCamView==="function"&&!inCamView(z.x,z.y,-18))continue;
       if(d>40&&hiddenInBush(z.x,z.y,p))continue;if(d>28&&!hasLOS(p.x,p.y,z.x,z.y))continue;
@@ -257,8 +257,12 @@ function fireWeapon(p){
   var mp=addParticle(originX,originY,p.fireAmmo?"#ff5722":"#ffe082",0.1,Math.cos(p.aimAng)*40,Math.sin(p.aimAng)*40,4,2);if(mp)mp.lift=handLift;
   if(p.overcharge&&Math.random()<0.15)hurtPlayer(p,2);
 }
+var V22_CRIT_COL="#ff8a1e"; /* v22.2: crit damage numbers (bigger, orange, punchier pop) */
 function hurtZombie(z,dmg,fromX,noChain,opts){if(game&&game.player&&game.player._evtDmg)dmg*=game.player._evtDmg;
-  if(z.dying||z.dead||z.ghost)return;opts=opts||{};
+  if(!z||z.dying||z.dead||z.ghost)return;opts=opts||{};
+  if(!(dmg>0)||dmg===Infinity)dmg=dmg===Infinity?9999:0; /* v22.2: a NaN hit used to poison z.hp so the zombie could never die and the round never ended */
+  if(z.hp!==z.hp)z.hp=0;
+  var crit=0;
   var p=game.player;
   if(z.armor&&fromX!=null){
     var fy=opts.fromY!=null?opts.fromY:(game.player?game.player.y:z.y);
@@ -267,12 +271,13 @@ function hurtZombie(z,dmg,fromX,noChain,opts){if(game&&game.player&&game.player.
   }
   if(p.hunter&&z.isBoss)dmg*=1.18;
   if(p.lastStand&&p.hp<p.maxHp*0.35)dmg*=1.25;
-  if(!opts.noCrit&&!noChain&&p.critChance&&Math.random()<p.critChance){dmg*=(p.critMul||2);floatText(z.x,z.y-8,"CRÍT","#ffeb3b");if(typeof extraCrit==="function")extraCrit(p,z);}
+  if(!opts.noCrit&&!noChain&&p.critChance&&Math.random()<p.critChance){dmg*=(p.critMul||2);crit=1;if(typeof extraCrit==="function")extraCrit(p,z);}
   z.hp-=dmg;z.hitFlash=0.12;
   if(opts.quiet){
-    if(!z._laserTxt||game.time-z._laserTxt>0.2){floatText(z.x,z.y,""+Math.round(dmg),"#82b1ff");z._laserTxt=game.time;}
+    if(crit||!z._laserTxt||game.time-z._laserTxt>0.2){floatText(z.x,z.y,""+Math.round(dmg),crit?V22_CRIT_COL:"#82b1ff");z._laserTxt=game.time;} /* v22.2: quiet (beam) crits are visible too */
   }else{
-    floatText(z.x,z.y,""+Math.round(dmg),"#ffe066");bloodBurst(z.x,z.y);sfx("hit");
+    floatText(z.x,z.y,""+Math.round(dmg),crit?V22_CRIT_COL:"#ffe066");bloodBurst(z.x,z.y);sfx(crit?"crit":"hit");
+    if(!noChain&&typeof v22Knock==="function")v22Knock(z,dmg,fromX,opts.fromY,crit);
     if(typeof addBlood==="function")addBlood(z.x,z.y,z.hp<=0?7:2);
   }
   if(z.isBoss&&typeof gfxHitStop==="function")gfxHitStop(0.05,"big");

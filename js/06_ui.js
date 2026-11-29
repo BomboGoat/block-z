@@ -1,4 +1,6 @@
 function onScreen(wx,wy,pad){pad=pad||80;var s=toScreen(wx,wy);return s.x>-pad&&s.x<SW+pad&&s.y>-pad&&s.y<SH+pad;}
+var _ysList=[],_ysPool=[],_ysN=0;
+function ysItem(y,k,o){var it=_ysPool[_ysN];if(!it){it={y:0,k:"",o:null};_ysPool[_ysN]=it;}_ysN++;it.y=y;it.k=k;it.o=o;return it;}
 function drawWorld(){
   drawGround();
   if(typeof drawEventsUnder==="function")drawEventsUnder();
@@ -19,15 +21,21 @@ function drawWorld(){
   if(typeof drawPortals==="function")drawPortals();
   drawAmbientLive();
   /* y-sort all props + actors */
-  var list=[],i,o,p=game.player,pad=140;
+  /* v22.2: one reused list + pooled sort items (no per-frame garbage); bullets and enemy projectiles are y-sorted
+     by their ground point too, so a shot passing behind a tree or wall is hidden by it like everything else */
+  var list=_ysList,i,o,p=game.player,pad=140;list.length=0;_ysN=0;
   function vis(x,y,w,d){var s1=toScreen(x,y),s2=toScreen(x+w,y+d);return!(s2.x<-pad||s1.x>SW+pad||s2.y<-pad||s1.y>SH+pad);}
-  for(i=0;i<map.solids.length;i++){o=map.solids[i];if(o.dead)continue;if(vis(o.x,o.y,o.w,o.d))list.push({y:o.y+o.d,k:"p",o:o});}
-  for(i=0;i<(map.decos||[]).length;i++){o=map.decos[i];if(vis(o.x,o.y,o.w,o.d))list.push({y:o.y+o.d,k:"p",o:o});}
+  for(i=0;i<map.solids.length;i++){o=map.solids[i];if(o.dead)continue;if(vis(o.x,o.y,o.w,o.d))list.push(ysItem(o.y+o.d,"p",o));}
+  for(i=0;i<(map.decos||[]).length;i++){o=map.decos[i];if(vis(o.x,o.y,o.w,o.d))list.push(ysItem(o.y+o.d,"p",o));}
   var menuSt=game.state==="title"||game.state==="select"||(typeof MENU_ST!=="undefined"&&MENU_ST[game.state]&&!(game.state==="settings"&&prevSettings==="pause"));
-  if(p&&!menuSt&&game.state!=="hell_final")list.push({y:p.y+p.r,k:"pl"}); /* v20.3: the ending draws its own close-up hero */
+  if(p&&!menuSt&&game.state!=="hell_final")list.push(ysItem(p.y+p.r,"pl",null)); /* v20.3: the ending draws its own close-up hero */
   var zs=menuSt?game.titleZ:game.zombies;
-  if(zs)for(i=0;i<zs.length;i++){o=zs[i];if(o.dead)continue;if(onScreen(o.x,o.y,80))list.push({y:o.y+o.r,k:"z",o:o});}
-  if(game.player&&game.player.hasDog&&game.player.dog)list.push({y:game.player.dog.y+8,k:"dog"});
+  if(zs)for(i=0;i<zs.length;i++){o=zs[i];if(o.dead)continue;if(onScreen(o.x,o.y,80))list.push(ysItem(o.y+o.r,"z",o));}
+  if(!menuSt){
+    if(game.bullets)for(i=0;i<game.bullets.length;i++){o=game.bullets[i];if(onScreen(o.x,o.y,20))list.push(ysItem(o.y+0.5,"bl",o));}
+    if(game.projectiles)for(i=0;i<game.projectiles.length;i++){o=game.projectiles[i];if(onScreen(o.x,o.y,30))list.push(ysItem(o.y+0.5,"ep",o));}
+  }
+  if(game.player&&game.player.hasDog&&game.player.dog)list.push(ysItem(game.player.dog.y+8,"dog",null));
   if(typeof fireSortItems==="function")fireSortItems(list);
   if(typeof ruinOccItems==="function")ruinOccItems(list);
   list.sort(function(a,b){return a.y-b.y;});
@@ -39,6 +47,8 @@ function drawWorld(){
     else if(it.k==="z")drawZ(it.o);
     else if(it.k==="fire")drawFireAnchor(it.o);
     else if(it.k==="occ")drawRuinOcc(it.o);
+    else if(it.k==="bl"){o=it.o;if(!(o.bell||o.knife||o.gl||o.expl||o.trailOnly)&&typeof plProjShadow==="function")plProjShadow(o,3.4);drawBullet(o);}
+    else if(it.k==="ep"){if(typeof plDrawEnemyProj==="function")plDrawEnemyProj(it.o);else{var eq=it.o,es=toScreen(eq.x,eq.y);ctx.fillStyle=eq.col||"#8bc34a";fillEllipse(ctx,es.x,es.y,5,4);}}
     else if(it.k==="dog"){var d=game.player.dog;drawChar34(d.x,d.y,{kind:"zombie",skin:"#6e7a5a",shirt:"#3e2723",pants:"#3e2723",hair:"#1a120b",eyeGlow:"#c62828"},game.player.aimAng,d.anim||0,{h:16,r:8,scale:0.7,moving:1});}
   }
   if(typeof drawWheatOverlay==="function"){
@@ -46,10 +56,9 @@ function drawWorld(){
     if(zs)for(i=0;i<zs.length;i++)if(!zs[i].dead)drawWheatOverlay(zs[i]);
   }
   /* bullets / fx above */
-  if(game.bullets)for(i=0;i<game.bullets.length;i++)if(onScreen(game.bullets[i].x,game.bullets[i].y,20))drawBullet(game.bullets[i]);
-  if(game.projectiles)for(i=0;i<game.projectiles.length;i++){if(typeof plDrawEnemyProj==="function")plDrawEnemyProj(game.projectiles[i]);else{var q=game.projectiles[i],s=toScreen(q.x,q.y);ctx.fillStyle=q.col||"#8bc34a";fillEllipse(ctx,s.x,s.y,5,4);}}
+  if(menuSt&&game.bullets)for(i=0;i<game.bullets.length;i++)if(onScreen(game.bullets[i].x,game.bullets[i].y,20))drawBullet(game.bullets[i]);
   if(game.grenades)for(i=0;i<game.grenades.length;i++){if(typeof plDrawGrenade==="function"){plDrawGrenade(game.grenades[i]);continue;}var g=game.grenades[i];drawMarker(g.tx,g.ty,28,"#ffeb3b",game.time);var t=clamp(g.t/g.life,0,1),gs=toScreen(g.cx,g.cy);ctx.fillStyle="#37474f";fillEllipse(ctx,gs.x,gs.y-Math.sin(t*Math.PI)*30,5,5);}
-  if(game.particles)for(i=0;i<game.particles.length;i++){var pt=game.particles[i],ps=toScreen(pt.x,pt.y);if(pt.lift)ps.y-=pt.lift;var pa=clamp(pt.life/(pt.maxLife||0.4),0,1);ctx.globalAlpha=pa;ctx.fillStyle=pt.color;if(pt.kind===4){fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale,pt.size*0.55*layout.scale);}else if(pt.kind===7){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-2,-1,4,2);ctx.restore();}else if(pt.kind===8){ctx.globalAlpha=pa*0.45;fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale*(1.4-pa),pt.size*0.7*layout.scale);}else if(pt.kind===9){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-pt.size,0,pt.size*2,1.2);ctx.restore();}else fillEllipse(ctx,ps.x,ps.y,pt.size,pt.size*0.7);ctx.globalAlpha=1;}
+  if(game.particles)for(i=0;i<game.particles.length;i++){var pt=game.particles[i],ps=toScreen(pt.x,pt.y);if(pt.lift)ps.y-=pt.lift;if(ps.x<-30||ps.y<-30||ps.x>SW+30||ps.y>SH+30)continue; /* v22.2: off-screen particles are skipped */var pa=clamp(pt.life/(pt.maxLife||0.4),0,1);ctx.globalAlpha=pa;ctx.fillStyle=pt.color;if(pt.kind===4){fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale,pt.size*0.55*layout.scale);}else if(pt.kind===7){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-2,-1,4,2);ctx.restore();}else if(pt.kind===8){ctx.globalAlpha=pa*0.45;fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale*(1.4-pa),pt.size*0.7*layout.scale);}else if(pt.kind===9){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-pt.size,0,pt.size*2,1.2);ctx.restore();}else fillEllipse(ctx,ps.x,ps.y,pt.size,pt.size*0.7);ctx.globalAlpha=1;}
   if(typeof drawFireOver==="function")drawFireOver();
   if(game.bolts)for(i=0;i<game.bolts.length;i++)drawBolt(game.bolts[i]);
   if(p&&p.boltFlash>0&&typeof ensureFxSpr==="function"){

@@ -1188,10 +1188,13 @@ function drawWheatOverlay(ent){
   ctx.restore();
 }
 function drawFloat(ft){
-  var fs=toScreen(ft.x,ft.y),pop=1.18-clamp(ft.life/0.85,0,1)*0.22,rise=(0.85-(ft.life||0))*28;
-  ctx.save();ctx.translate(fs.x,fs.y-8-rise);ctx.scale(pop,pop);
-  ctx.globalAlpha=clamp(ft.life/0.85,0,1);ctx.font="bold 17px system-ui,Segoe UI,sans-serif";ctx.textAlign="center";ctx.lineJoin="round";
-  ctx.strokeStyle="#1a1208";ctx.lineWidth=4.5;ctx.strokeText(ft.text,0,0);
+  var fs=toScreen(ft.x,ft.y),u=clamp(ft.life/0.85,0,1),crit=ft.col===V22_CRIT_COL;
+  /* v22.2: crits pop bigger (overshoot then settle), orange with a hot outline; normal hits stay yellow */
+  var pop=crit?(u>0.82?1.0+(1-u)*3.2:1.42-(0.82-u)*0.3):1.18-u*0.22,rise=(0.85-(ft.life||0))*(crit?34:28);
+  ctx.save();ctx.translate(fs.x+(crit?Math.sin((ft.life||0)*40)*u*1.5:0),fs.y-8-rise);ctx.scale(pop,pop);
+  ctx.globalAlpha=u;ctx.font=crit?"900 20px system-ui,Segoe UI,sans-serif":"bold 17px system-ui,Segoe UI,sans-serif";ctx.textAlign="center";ctx.lineJoin="round";
+  ctx.strokeStyle=crit?"#3a0a00":"#1a1208";ctx.lineWidth=crit?5.5:4.5;ctx.strokeText(ft.text,0,0);
   ctx.fillStyle=ft.col||"#fff";ctx.fillText(ft.text,0,0);
+  if(crit){ctx.font="900 9px system-ui,Segoe UI,sans-serif";ctx.lineWidth=3;ctx.strokeText("CRÍTICO",0,-17);ctx.fillStyle="#fff3c4";ctx.fillText("CRÍTICO",0,-17);}
   ctx.restore();
 }

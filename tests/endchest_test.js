@@ -38,6 +38,21 @@ for(const W of WORLDS)for(const R of RAR){
  }
  end=await p.evaluate(()=>__game().state);
  await p.waitForTimeout(1200);await shot(`w${W}_${R}_mid`);await p.waitForTimeout(2300);await shot(`w${W}_${R}_end`);
+ /* v22.2: the redesigned end screen is screenshotted at every viewport in VPS (WxH or WxH@inset for notch safe areas)
+    and its layout is checked for overlaps: cards vs cards, ribbon, hint, buttons, and everything inside the screen */
+ const VPS=(process.env.VPS||"").split(",").filter(Boolean);
+ for(const v of VPS){const m=v.match(/^(\d+)x(\d+)(?:@(\d+))?$/);if(!m)continue;const vw=+m[1],vh=+m[2],ins=+(m[3]||0);
+  await p.setViewportSize({width:vw,height:vh});
+  await p.evaluate(([ins,por])=>{const d=document.documentElement.style;d.setProperty("--sal",(por?0:ins)+"px");d.setProperty("--sar",(por?0:ins)+"px");d.setProperty("--sab",(ins?21:0)+"px");d.setProperty("--sat",(por&&ins?ins:0)+"px");window.dispatchEvent(new Event("resize"));},[ins,vh>vw]);
+  await p.waitForTimeout(900);await shot(`w${W}_${R}_vp${vw}x${vh}${ins?"_notch":""}`);
+  const ov=await p.evaluate(()=>{if(typeof v22EndGeom!=="function")return "n/a";const G=v22EndGeom(),bad=[],R=[];
+    G.cards.forEach((c,i)=>R.push(["card"+i,c.x,c.y,c.w,c.h]));R.push(["ribbon",G.L,G.ribY-G.ribH/2,G.cw,G.ribH]);
+    menuBtns.forEach(b=>R.push(["btn_"+b.id,b.x,b.y,b.w,b.h]));R.push(["title",G.L,G.titleY-14,G.cw,28]);
+    const s=layout.safe;for(const r of R){if(r[1]<s.l-13||r[2]<0||r[1]+r[3]>SW-s.r+13||r[2]+r[4]>SH)bad.push(r[0]+" off-screen");if(r[4]<(r[0].startsWith("card")?90:10))bad.push(r[0]+" too small "+Math.round(r[4]));}
+    for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a[1]<b[1]+b[3]-0.5&&b[1]<a[1]+a[3]-0.5&&a[2]<b[2]+b[4]-0.5&&b[2]<a[2]+a[4]-0.5)bad.push(a[0]+" x "+b[0]);}
+    return bad.length?bad.join("; "):"ok";});
+  if(ov!=="ok"&&ov!=="n/a"){fails++;console.log("LAYOUT FAIL",v,ov);}else console.log("layout",v,ov);
+ }
  const lr=await p.evaluate(()=>{const r=MENU.lastRun||{};return {chest:r.chest||null,full:!!r.chestFull,slot:r.slot,revS:r.revS,ymir:PROF.worlds&&PROF.worlds.w2&&PROF.worlds.w2.ymir,overlay:!!document.querySelector("#bzErr,.bz-err,#errOverlay")&&getComputedStyle(document.querySelector("#bzErr,.bz-err,#errOverlay")).display!=="none"};});
  const want=R==="full"?lr.full:lr.chest===R;
  const ok=end==="level_done"&&want&&!errs.length&&!lr.overlay;if(!ok)fails++;

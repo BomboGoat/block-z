@@ -1,4 +1,4 @@
-var BZ_VER="22.1.1"; /* release label (shown in Ajustes and Créditos; index.html checks it against the page) */
+var BZ_VER="22.2"; /* release label (shown in Ajustes and Créditos; index.html checks it against the page) */
 var CFG={CHAR:0.82,MOVE:0.78,SPD:0.905*0.78,MAP_W:1104,MAP_H:624,CELL:8,YSCALE:0.70,PLAYER_R:10.7,PLAYER_SPEED:226,MAX_HP:100,INVULN_MS:700,AUTO_RANGE:326,FIRE_COOLDOWN:0.38,BULLET_SPEED:470,BULLET_DAMAGE:12,BULLET_LIFE:1.05,BASE_ZOMBIES:5,ZOMBIES_PER_WAVE:2,MAX_ALIVE:10,SPAWN_INTERVAL:1.25,BOSS_HP:720,CAM_LERP:6.5,WORLD_BASE_W:520,WORLD_BASE_H:300,SAFE_PAD:8,SUPER_COST:100};
 var RARITIES=[
 {id:"comun",name:"Común",w:55,color:"#9e9e9e",glow:"#bdbdbd",mul:1.10,frame:"#757575"},
@@ -165,6 +165,8 @@ function fillEllipse(c,x,y,rx,ry){c.save();c.translate(x,y);c.scale(rx,ry);c.beg
 function roundRect(c,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.min(Math.abs(r)||0,w/2,h/2);c.beginPath();if(r<=0){c.rect(x,y,w,h);return;}c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function xpForLevel(lv){return (80+lv*45+lv*lv*8)|0;}
 function seeded(seed){var s=seed|0;return function(){s^=s<<13;s^=s>>>17;s^=s<<5;return ((s<0?~s+1:s)%100000)/100000;};}
+/* v22.2: the stored profile exactly as it was before this page touched it (for byte-identical migration backups) */
+var BZ_PROF_RAW=null;try{BZ_PROF_RAW=localStorage.getItem("bz_profile");}catch(e){}
 function lsGet(k,def){try{var v=localStorage.getItem(k);if(v==null)return def;return JSON.parse(v);}catch(e){return k in memStore?memStore[k]:def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){memStore[k]=v;}}
 function loadHeroChoice(){var h=lsGet("bz_hero","classic");if(h==="brasa")h="gompa";selectedHero=(h&&HEROES.some(function(x){return x.id===h;}))?h:"classic";}
