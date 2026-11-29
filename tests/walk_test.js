@@ -15,7 +15,8 @@ const W3_GAPS=[["temple: left spikes gap",[438,321],[497,289]],["temple: right s
  ["temple: east of right spikes",[672,250],[672,330]],["temple: front walkway W-E",[440,262],[665,262]],["temple: between spikes and centre circle L",[500,270],[500,345]],
  ["temple: between spikes and centre circle R",[605,270],[605,345]],["temple: south spike sides",[515,352],[590,352]],
  ["forja: between furnaces",[242,175],[242,215]],["osario: between bone piles",[840,150],[880,200]],["agujas: around spires",[800,440],[900,440]],
- ["obsidiana: between clusters",[230,400],[230,470]],["ceniza: between south spikes",[470,520],[640,520]]];
+ ["obsidiana: between clusters",[230,400],[230,470]],["ceniza: between south spikes",[470,520],[640,520]],
+ ["S bridge mouth -> west walkway (round the front crystal)",[553,382],[512,348]],["S bridge mouth -> east walkway (round the front crystal)",[553,382],[594,348]]];
 (async()=>{const b=await chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox"]});let fails=0,lines=[];
 for(const W of WORLDS){
  const p=await (await b.newContext({viewport:{width:844,height:390}})).newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
