@@ -5,7 +5,7 @@ var MENU_ST={title:1,levels:1,heroes:1,unlocks:1,achievements:1,stats:1,settings
 var PROF=null;
 var PROF_DEF={v:1,coins:0,stats:{runs:0,wins:0,hell:0,kills:0,bestRound:0,time:0,bosses:0,heroWins:{}},ach:{},own:{},
   eq:{skin:{},trail:"none",perk:"none"},
-  set:{mus:0.8,sfx:0.9,vib:1,joySide:"L",joySize:1,dmgNum:1,gfx:"auto"}};
+  set:{master:1,mus:0.8,sfx:0.9,vib:1,joySide:"L",joySize:1,dmgNum:1,gfx:"auto"}};
 function profLoad(){
   var p=lsGet("bz_profile",null),k;
   if(!p||typeof p!=="object")p={};
@@ -161,6 +161,7 @@ function applyAudioLevels(){
   audio.mutedSfx=!(s.sfx>0.001);audio.mutedMus=!(s.mus>0.001);
   if(audio.sfxG){var v=audio.mutedSfx?0:0.55*s.sfx/0.9;if(Math.abs(audio.sfxG.gain.value-v)>0.001)audio.sfxG.gain.value=v;}
   if(audio.musG){var m=audio.mutedMus?0:0.42*s.mus/0.8;if(Math.abs(audio.musG.gain.value-m)>0.001)audio.musG.gain.value=m;}
+  if(audio.master){var mv=0.7*(s.master!=null&&isFinite(s.master)?clamp(s.master,0,1):1);if(Math.abs(audio.master.gain.value-mv)>0.001)audio.master.gain.value=mv;} /* v22.2: master volume */
 }
 function applyGfxSetting(){
   var g=PROF.set.gfx;if(typeof GFX==="undefined")return;
@@ -721,7 +722,7 @@ function drawStats(){
   var bw=(w-24-3*10)/4;
   HEROES.forEach(function(h,j){var bx=x+12+j*(bw+10),v=st.heroWins[h.id]||0;mText(h.name,bx,py+34,11,"#fff","left","800",2.5);mBar(bx,py+44,bw,10,v/maxW,h.col==="#37474f"?"#90a4ae":h.col);mText(""+v,bx+bw,py+34,11,"#b9f6ca","right","800",2.5);});
 }
-var SET_ROWS=[["mus","Música","slider"],["sfx","Efectos","slider"],["vib","Vibración","toggle"],["dmgNum","Números de daño","toggle"],["joySide","Joystick","choice",[["L","Izquierda"],["R","Derecha"]]],["joySize","Tamaño joystick","choice",[[0.85,"Pequeño"],[1,"Normal"],[1.2,"Grande"]]],["gfx","Gráficos","choice",[["auto","Auto"],["alta","Alta"],["media","Media"],["baja","Baja"]]]];
+var SET_ROWS=[["master","Volumen general","slider"],["mus","Música","slider"],["sfx","Efectos","slider"],["vib","Vibración","toggle"],["dmgNum","Números de daño","toggle"],["joySide","Joystick","choice",[["L","Izquierda"],["R","Derecha"]]],["joySize","Tamaño joystick","choice",[[0.85,"Pequeño"],[1,"Normal"],[1.2,"Grande"]]],["gfx","Gráficos","choice",[["auto","Auto"],["alta","Alta"],["media","Media"],["baja","Baja"]]]];
 function drawSettingsMenu(){
   menuBg(0.45);mBack();mTitle("Ajustes");if(prevSettings!=="pause")drawTopBar();
   var s=layout.safe,w=Math.min(560,SW-s.l-s.r-24),x=(SW-w)/2,y=s.t+50,h=SH-s.b-10-y,rh=Math.min(38,(h-46)/SET_ROWS.length),i,j;

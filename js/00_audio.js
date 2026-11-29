@@ -89,7 +89,7 @@ function ensureAudio(){
 function setMuteSfx(v){audio.mutedSfx=!!v;if(audio.sfxG)audio.sfxG.gain.value=audio.mutedSfx?0:0.55;saveAudioSettings();}
 function setMuteMus(v){audio.mutedMus=!!v;if(audio.musG)audio.musG.gain.value=audio.mutedMus?0:0.42;saveAudioSettings();}
 
-var SFX_UI={unlock:1,click:1,card:1,rarity0:1,rarity1:1,rarity2:1,rarity3:1,rarity4:1,xp:1,level:1,wave:1,clear:1,cx_land:1,cx_wobble:1,cx_shimmer:1,cx_riser_e:1,cx_riser_a:1,cx_whoosh:1,cx_burst_p:1,cx_burst_e:1,cx_burst_a:1,cx_coin:1,cx_gem:1,cx_card:1,cx_flip:1,cx_rare:1,cx_epic:1,cx_myth:1,cx_done:1,cx_big_hit:1,cx_fanfare:1};
+var SFX_UI={sx_open:1,sx_round:1,sx_level:1,unlock:1,click:1,card:1,rarity0:1,rarity1:1,rarity2:1,rarity3:1,rarity4:1,xp:1,level:1,wave:1,clear:1,cx_land:1,cx_wobble:1,cx_shimmer:1,cx_riser_e:1,cx_riser_a:1,cx_whoosh:1,cx_burst_p:1,cx_burst_e:1,cx_burst_a:1,cx_coin:1,cx_gem:1,cx_card:1,cx_flip:1,cx_rare:1,cx_epic:1,cx_myth:1,cx_done:1,cx_big_hit:1,cx_fanfare:1};
 var SFX_BOSS={boss:1,sting:1,growl:1,laugh:1,stomp:1,foot_heavy:1,gorgon_roar:1,gorgon_growl:1,portal:1};
 var SFX_FILES={
   explode:"assets/sfx/explode.mp3",click:"assets/sfx/click.mp3",foot_heavy:"assets/sfx/foot_heavy.mp3",
@@ -188,13 +188,14 @@ function bakeSfxSync(){
   /* aliases */
   audio.sfxBuf=audio.sfxBuf||{};
   if(audio.sfxBuf.click){audio.sfxBuf.unlock=audio.sfxBuf.unlock||audio.sfxBuf.click;audio.sfxBuf.xp=audio.sfxBuf.xp||audio.sfxBuf.click;}
+  if(!audio._synth){try{var SB=v22SynthBank(audio.ctx);for(var sk in SB)audio.sfxBuf[sk]=SB[sk];audio._synth=1;}catch(e){audio._synth=-1;}}
   initVoicePool();
   audio._baked=1;
 }
 
 function initVoicePool(){
   if(!audio.ctx||!audio.sfxG||audio.voices)return;
-  var n=12,i,ch; /* v21.2: 12 voices so a chest burst + reward stingers + fanfare never steal each other */
+  var n=16,i,ch; /* v22.2: 16 voices (combat voices can be stolen); v21.2: 12 voices so a chest burst + reward stingers + fanfare never steal each other */
   audio.voices=[];audio.voiceN=0;
   for(i=0;i<n;i++){
     ch={gain:audio.ctx.createGain(),src:null,armed:0,busy:0,until:0};
@@ -211,28 +212,91 @@ function armVoice(ch){
   ch.src.connect(ch.gain);
   ch.armed=1;ch.busy=0;
 }
-function playSfxBuf(name,vol){
+/* v22.2 AudioManager: anti-saturation for hordes.
+   - per-effect cooldown (30-50 ms) so 20 hits in one frame play once, not 20 times on top of each other
+   - per-effect voice cap + voice stealing (oldest combat voice) so shots/crits are never dropped behind ambience
+   - +-6 % pitch variation on combat sounds (no two identical shots in a row)
+   - everything still runs through sfxG -> master -> compressor, so nothing clips */
+var SFX_CD={sx_power:0.3,sx_open:0.35,hit:0.04,crit:0.05,death:0.045,hurt:0.09,sx_step:0.11,explode:0.05,thud:0.04,slash:0.035,melee:0.035,zap:0.035,splash:0.05,sx_splat:0.05,sx_elite:0.25,sx_crit:0.05};
+var SFX_CAP={hit:3,crit:2,death:3,sx_splat:3,sx_crit:2,sx_step:1,explode:3,hurt:1};
+var SFX_COMBAT_RX=/^(hit|crit|death|explode|thud|slash|melee|zap|grunt|splash|shot_|sx_|neizan_shot|hurt|dash|jump|whoosh|fire_whoosh|crackle)/;
+function sfxIsCombat(name){return SFX_COMBAT_RX.test(name)&&name!=="sx_open"&&name!=="sx_round"&&name!=="sx_level";}
+function playSfxBuf(name,vol,rate){
   if(!ensureAudio()||audio.mutedSfx||!audio.sfxG)return 0;
   if(!audio._baked)bakeSfxSync();
   if(!audio.voices)initVoicePool();
   var buf=audio.sfxBuf&&audio.sfxBuf[name];
   if(!buf)return 0;
-  var t=audio.ctx.currentTime,i,ch=null,v=audio.voices,now=t;
+  var t=audio.ctx.currentTime,i,ch=null,v=audio.voices,now=t,combat=sfxIsCombat(name);
+  var cd=SFX_CD[name]!=null?SFX_CD[name]:(combat?(name.indexOf("shot_")===0||name.indexOf("sx_tr_")===0?0.03:0.035):0);
+  audio.lastPlay=audio.lastPlay||{};
+  if(cd>0&&audio.lastPlay[name]!=null&&now-audio.lastPlay[name]<cd)return 0;
+  var cap=SFX_CAP[name]||(combat?(name.indexOf("shot_")===0||name.indexOf("sx_tr_")===0?3:4):99),same=0,oldest=null;
   for(i=0;i<v.length;i++){
     if(v[i].busy&&v[i].until<=now){v[i].busy=0;if(!v[i].armed)armVoice(v[i]);}
-    if(!v[i].busy&&v[i].armed){ch=v[i];break;}
+    if(v[i].busy){if(v[i].name===name)same++;if(v[i].combat&&(!oldest||v[i].start<oldest.start))oldest=v[i];}
+    else if(!ch&&v[i].armed)ch=v[i];
   }
-  if(!ch)return 0;
+  if(same>=cap)return 0;
+  if(!ch){if(!combat||!oldest)return 0;try{oldest.src.onended=null;oldest.src.stop();}catch(e){}armVoice(oldest);ch=oldest;audio.steals=(audio.steals||0)+1;}
   try{ch.src.buffer=buf;}catch(e){armVoice(ch);try{ch.src.buffer=buf;}catch(e2){return 0;}}
+  var pr=rate||(combat?1+(Math.random()-0.5)*0.12:1);
+  try{ch.src.playbackRate.value=pr;}catch(e){}
   var g=Math.max(0.0001,(vol==null?0.85:vol));
   ch.gain.gain.cancelScheduledValues(t);
   ch.gain.gain.setValueAtTime(0.0001,t);
   ch.gain.gain.exponentialRampToValueAtTime(g,t+0.004);
-  ch.busy=1;ch.armed=0;ch.until=t+buf.duration+0.02;
+  ch.busy=1;ch.armed=0;ch.until=t+buf.duration/pr+0.02;ch.name=name;ch.combat=combat;ch.start=t;
+  audio.lastPlay[name]=now;audio.plays=(audio.plays||0)+1;
   var src=ch.src;
   src.onended=function(){if(ch.src===src){ch.busy=0;armVoice(ch);}};
   try{src.start(t);}catch(e){ch.busy=0;armVoice(ch);return 0;}
   return 1;
+}
+/* ---- v22.2 synthesized layers (baked once into AudioBuffers at the first tap; ~25 ms of CPU, ~0.6 MB) ----
+   Shots = sharp transient crack + pitched sub "thump" + short body; they are layered on top of the recorded shot
+   so every weapon gets punch without changing its character. */
+function v22SynthBank(ac){
+  var SR=ac.sampleRate,seed=1234567,out={};
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x3fffffff-1;}
+  function mk(dur,fill){var n=Math.max(1,Math.floor(dur*SR)),b=ac.createBuffer(1,n,SR),d=b.getChannelData(0),pk=0,k;fill(d,n);
+    for(k=0;k<n;k++){var a=Math.abs(d[k]);if(a>pk)pk=a;}if(pk>0){var g=0.9/pk;for(k=0;k<n;k++)d[k]*=g;}
+    var fo=Math.min(n,Math.floor(SR*0.004));for(k=0;k<fo;k++)d[n-1-k]*=k/fo;return b;}
+  function shot(P){return mk(P.len,function(d,n){var ph=0,lp=0,lp2=0,hp=0,i,t,x;
+    for(i=0;i<n;i++){t=i/SR;var nz=rnd();
+      lp+=0.5*(nz-lp);hp=nz-lp;                        /* bright crack */
+      var crack=hp*Math.exp(-t/P.ck)*P.cv;
+      var f=P.f1+(P.f0-P.f1)*Math.exp(-t/P.fs);ph+=6.2832*f/SR;
+      var sub=Math.sin(ph)*Math.exp(-t/P.sd)*Math.min(1,t/0.0012)*P.sv;
+      lp2+=P.bl*(nz-lp2);var body=lp2*Math.exp(-t/P.bd)*P.bv;
+      x=crack+sub+body;d[i]=Math.tanh(x*1.8);}});}
+  var W={pistol:{len:0.22,ck:0.004,cv:1.0,f0:160,f1:52,fs:0.03,sd:0.055,sv:0.9,bl:0.12,bd:0.045,bv:1.2},
+    smg:{len:0.15,ck:0.003,cv:0.9,f0:180,f1:70,fs:0.02,sd:0.032,sv:0.75,bl:0.14,bd:0.028,bv:1.0},
+    rifle:{len:0.34,ck:0.006,cv:1.2,f0:140,f1:44,fs:0.04,sd:0.085,sv:0.9,bl:0.09,bd:0.09,bv:1.3},
+    revolver:{len:0.36,ck:0.006,cv:1.1,f0:118,f1:40,fs:0.05,sd:0.11,sv:1.0,bl:0.08,bd:0.1,bv:1.4},
+    shotgun:{len:0.42,ck:0.008,cv:0.9,f0:100,f1:34,fs:0.06,sd:0.15,sv:1.1,bl:0.06,bd:0.15,bv:1.7},
+    gl:{len:0.32,ck:0.003,cv:0.5,f0:85,f1:30,fs:0.07,sd:0.12,sv:1.2,bl:0.05,bd:0.06,bv:0.8},
+    neizan:{len:0.45,ck:0.008,cv:1.0,f0:95,f1:32,fs:0.06,sd:0.16,sv:1.2,bl:0.06,bd:0.16,bv:1.8},
+    punch:{len:0.2,ck:0.002,cv:0.6,f0:125,f1:42,fs:0.03,sd:0.07,sv:1.2,bl:0.1,bd:0.03,bv:0.8}};
+  for(var k in W)out["sx_tr_"+k]=shot(W[k]);
+  out.sx_punch=out.sx_tr_punch;
+  out.sx_zap=mk(0.16,function(d,n){var lp=0,i,t;for(i=0;i<n;i++){t=i/SR;var nz=rnd();lp+=0.6*(nz-lp);var sq=Math.sin(6.2832*(2400-9000*t)*t)>0?1:-1;d[i]=Math.tanh(((nz-lp)*0.9+sq*0.35)*Math.exp(-t/0.045)*2);}});
+  out.sx_swish=mk(0.16,function(d,n){var lp=0,i,t;for(i=0;i<n;i++){t=i/SR;var a=0.04+0.5*Math.sin(Math.PI*Math.min(1,t/0.14));lp+=a*(rnd()-lp);d[i]=lp*Math.sin(Math.PI*Math.min(1,t/0.15));}});
+  out.sx_crit=mk(0.26,function(d,n){var ph1=0,ph2=0,ph3=0,lp=0,i,t;for(i=0;i<n;i++){t=i/SR;var nz=rnd();lp+=0.5*(nz-lp);
+    ph1+=6.2832*1760/SR;ph2+=6.2832*2637/SR;ph3+=6.2832*(150*Math.exp(-t/0.03)+48)/SR;
+    d[i]=Math.tanh((Math.sin(ph1)*0.55+Math.sin(ph2)*0.35)*Math.exp(-t/0.07)+(nz-lp)*Math.exp(-t/0.003)*0.9+Math.sin(ph3)*Math.exp(-t/0.05)*0.9);}});
+  out.sx_splat=mk(0.24,function(d,n){var lp=0,ph=0,i,t;for(i=0;i<n;i++){t=i/SR;lp+=0.08*(rnd()-lp);ph+=6.2832*(95*Math.exp(-t/0.05)+38)/SR;d[i]=Math.tanh(lp*4*Math.exp(-t/0.08)+Math.sin(ph)*Math.exp(-t/0.09)*0.8);}});
+  out.sx_elite=mk(0.75,function(d,n){var p1=0,p2=0,p3=0,lp=0,i,t;for(i=0;i<n;i++){t=i/SR;var f=70+50*Math.min(1,t/0.5);p1+=f/SR;p2+=f*1.007/SR;p3+=f*1.5/SR;
+    var saw=(p1%1)*2-1+((p2%1)*2-1)+((p3%1)*2-1)*0.6;lp+=0.06*(saw-lp);var env=Math.min(1,t/0.12)*Math.exp(-Math.max(0,t-0.35)/0.18)*(0.8+0.2*Math.sin(6.2832*12*t));d[i]=Math.tanh(lp*env*1.6);}});
+  out.sx_step=mk(0.05,function(d,n){var lp=0,ph=0,i,t;for(i=0;i<n;i++){t=i/SR;lp+=0.05*(rnd()-lp);ph+=6.2832*90/SR;d[i]=(lp*3+Math.sin(ph)*0.3)*Math.exp(-t/0.012);}});
+  out.sx_power=mk(0.6,function(d,n){var lp=0,ph=0,i,t;for(i=0;i<n;i++){t=i/SR;var u=Math.min(1,t/0.32);lp+=(0.02+0.4*u*u)*(rnd()-lp);
+    var boom=t>0.3?Math.sin(ph+=6.2832*(110*Math.exp(-(t-0.3)/0.06)+40)/SR)*Math.exp(-(t-0.3)/0.14):0;d[i]=Math.tanh(lp*2.2*u*(t<0.34?1:Math.exp(-(t-0.34)/0.08))+boom*1.2);}});
+  function chime(notes,gap,dec,len,tri){return mk(len,function(d,n){var i,t,j;for(i=0;i<n;i++){t=i/SR;var x=0;for(j=0;j<notes.length;j++){var tt=t-j*gap;if(tt<0)continue;var ph=6.2832*notes[j]*tt;
+    var w=tri?(2/Math.PI)*Math.asin(Math.sin(ph)):Math.sin(ph)+0.25*Math.sin(2*ph);x+=w*Math.exp(-tt/dec)*Math.min(1,tt/0.004);}d[i]=Math.tanh(x*0.6);}});}
+  out.sx_open=chime([1046.5,1318.5,1568,2093],0.045,0.18,0.5,0);
+  out.sx_round=chime([523.25,659.25,783.99,1046.5],0.07,0.35,0.95,1);
+  out.sx_level=chime([783.99,987.77,1174.66,1567.98],0.06,0.22,0.7,0);
+  return out;
 }
 function sfxOk(){
   if(!audio.voices)return 1;
@@ -240,7 +304,10 @@ function sfxOk(){
   for(i=0;i<v.length;i++)if(v[i].busy&&v[i].until>t)n++;
   return n<2?1:0;
 }
-function gunshot(kind){playSfxBuf("shot_"+(kind||"pistol"),0.9);}
+function gunshot(kind){kind=kind||"pistol";var r=1+(Math.random()-0.5)*0.1;if(playSfxBuf("shot_"+kind,0.9,r)||kind==="gl")playSfxBuf("sx_tr_"+(SX_TR[kind]||"pistol"),0.5,r);}
+var SX_TR={pistol:"pistol",smg:"smg",rifle:"rifle",revolver:"revolver",shotgun:"shotgun",gl:"gl"};
+/* layers added under existing named sounds (hero attacks, crits, deaths, round clear, level up) */
+var SX_LAYER={neizan_shot:["sx_tr_neizan",0.55],zap:["sx_zap",0.4],melee:["sx_swish",0.5],slash:["sx_swish",0.45],death:["sx_splat",0.45],clear:["sx_round",0.5],level:["sx_level",0.4]};
 function beep(freq,dur,type,vol,slide){if(!playSfxBuf("click",vol||0.1))return;}
 function noiseBurst(dur,vol){playSfxBuf("hit",vol||0.2);}
 
@@ -305,7 +372,9 @@ function sfx(name,extra){
   if(name&&name.indexOf("shot_")==0){gunshot(name.slice(5));return;}
   var vol=0.85;
   if(extra&&typeof extra==="number")vol=extra;
-  playSfxBuf(name,vol);
+  if(name==="crit"){var cr=1+(Math.random()-0.5)*0.1;if(playSfxBuf("sx_crit",0.62*vol/0.85,cr))playSfxBuf("hit",vol,cr*0.92);return;}
+  var played=playSfxBuf(name,vol),L=SX_LAYER[name];
+  if(L&&(played||!audio.sfxBuf||!audio.sfxBuf[name]))playSfxBuf(L[0],L[1]*vol/0.85);
 }
 
 function startBed(key,vol,dur){

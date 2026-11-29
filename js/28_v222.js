@@ -276,3 +276,49 @@ function v22PassCard(c,D,k,t){
   };
   window.addEventListener("resize",function(){try{if(game&&(game.state==="level_done"||game.state==="victory"))setTimeout(layoutMenuButtons,60);}catch(e){}});
 })();
+
+/* ======================= v22.2 gameplay audio hooks ======================= */
+var V22_HERO_SND={classic:{hurt:1.0,step:1.0,pw:1.0,lay:"sx_tr_revolver"},trueno:{hurt:1.1,step:1.08,pw:1.25,lay:"sx_zap"},mr:{hurt:0.93,step:1.05,pw:0.92,lay:"sx_swish"},
+  gompa:{hurt:0.8,step:0.78,pw:0.72,lay:"sx_punch"},neizan:{hurt:1.15,step:1.0,pw:0.85,lay:"sx_tr_neizan"}};
+function v22HeroSnd(p){return (p&&V22_HERO_SND[p.hero])||V22_HERO_SND.classic;}
+(function(){
+  var _sfx=sfx;
+  sfx=function(name,extra){
+    /* per-hero hurt voice: same recording, each hero at its own pitch (+-3 % variation) */
+    if(name==="hurt"&&game&&game.player&&game.state==="playing"&&typeof playSfxBuf==="function"&&audio&&audio.sfxBuf&&audio.sfxBuf.hurt){
+      var H=v22HeroSnd(game.player);playSfxBuf("hurt",typeof extra==="number"?extra:0.85,H.hurt*(1+(Math.random()-0.5)*0.06));return;}
+    return _sfx.apply(this,arguments);
+  };
+  var _sz=spawnZombie;
+  spawnZombie=function(type,x,y,wave,elite){var z=_sz.apply(this,arguments);try{if(z&&z.elite&&game&&game.state==="playing")sfx("sx_elite",0.6);}catch(e){}return z;};
+  var _uo=upgradeOpened;
+  upgradeOpened=function(){var r=_uo.apply(this,arguments);try{sfx("sx_open",0.55);}catch(e){}return r;};
+})();
+function v22AudioTick(dt){
+  var p=game&&game.player;if(!p||game.state!=="playing"||typeof playSfxBuf!=="function")return;
+  /* soft footsteps: one tick every ~34 world units walked (Gompa heavier, all quiet) */
+  if(p._v22lx==null){p._v22lx=p.x;p._v22ly=p.y;p._v22st=0;}
+  var d=Math.hypot(p.x-p._v22lx,p.y-p._v22ly);p._v22lx=p.x;p._v22ly=p.y;
+  if(d>0.2&&d<40){p._v22st+=d;if(p._v22st>34){p._v22st=0;var H=v22HeroSnd(p);if(audio&&audio.ctx)playSfxBuf("sx_step",(p.hero==="gompa"?0.16:0.1)*(typeof WORLD!=="undefined"&&WORLD.cur===2?0.85:1),H.step*(1+(Math.random()-0.5)*0.12));}}
+  /* hero ability: the super bar emptying = ability fired -> per-hero power whoosh + its signature layer */
+  var sp=p.super||0;if(p._v22sp!=null&&p._v22sp>=superCost(p)*0.98&&sp<p._v22sp*0.25&&audio&&audio.ctx){var Hs=v22HeroSnd(p);playSfxBuf("sx_power",0.6,Hs.pw);playSfxBuf(Hs.lay,0.5,Hs.pw);}
+  p._v22sp=sp;
+}
+(function(){var _uz=updateZombies;updateZombies=function(dt){var r=_uz.apply(this,arguments);try{v22AudioTick(dt);}catch(e){}return r;};})();
+
+/* ---------- save: profile v7 (master volume), versioned with a backup of the v6 profile ---------- */
+PROF_DEF.v=7;PROF_DEF.set.master=1;
+function profMigrate7(p){
+  if(!p)return p;
+  if((p.v|0)<7){
+    try{lsSet("bz_profile_v6_backup",JSON.parse(JSON.stringify(p)));}catch(e){}
+    p.set=p.set&&typeof p.set==="object"?p.set:{};
+    if(!(p.set.master>=0&&p.set.master<=1))p.set.master=1;
+    p.v=7;p._migratedFrom6=Date.now();
+  }
+  if(!p.set)p.set={};if(!(p.set.master>=0&&p.set.master<=1))p.set.master=1;
+  return p;
+}
+PROF=profMigrate7(PROF);profSave();
+(function(){var _pl=profLoad;profLoad=function(){_pl();PROF=profMigrate7(PROF);return PROF;};})();
+try{if(typeof applyAudioLevels==="function")applyAudioLevels();}catch(e){}
