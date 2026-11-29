@@ -140,3 +140,74 @@ function drawLevels(){
     mHit(D.id,x,y,cw,ch);
   }
 }
+
+/* ---------- MUSIC (v23.1): a theme per world and an epic theme per boss ----------
+   New tracks (CC0, see CREDITS.txt) live in assets/mus2/ and are precached by the SW. Each file is a seamless loop
+   with 0.5 s of pre/post-roll, played from a decoded buffer with sample-exact loopStart/loopEnd (no MP3 loop gap).
+   They plug into the AudioManager as "beds", so startMusic() crossfades them like every other track (0.7 s).
+   Memory: compressed files are fetched for the current world only; at most 2 tracks are kept decoded (current
+   bed + the boss that is up next, decoded one round ahead so the boss theme starts with its intro). */
+var V231M={tr:{
+  w1bed:{f:"w1",len:85.33,w:1},w2bed:{f:"w2",len:49.54898,w:2},w3bed:{f:"w3",len:57.56923,w:3},
+  b_sugar:{f:"sugar",len:46.67274,w:2,r:3},b_reina:{f:"reina",len:78.90422,w:2,r:6},b_mamut:{f:"mamut",len:74.17601,w:2,r:8},
+  b_cerbero:{f:"cerbero",len:88.79893,w:3,r:3},b_carcelera:{f:"carcelera",len:70.01243,w:3,r:6},b_behemot:{f:"behemot",len:111.42447,w:3,r:8},b_yoshi:{f:"yoshi",len:63.07295,w:3,r:10}},
+  pre:0.5,ab:{},buf:{},fetching:{},decoding:{},lastWave:-1,tk:0};
+/* loop lengths (s) come from report_v231/tools/make_loops.py (bar-aligned loop points, see CREDITS.txt) */
+function v231World(){return typeof WORLD!=="undefined"&&WORLD.cur===3?3:typeof WORLD!=="undefined"&&WORLD.cur===2?2:1;}
+function v231Fetch(k){var T=V231M.tr[k];if(!T||V231M.ab[k]||V231M.buf[k]||V231M.fetching[k])return;V231M.fetching[k]=1;
+  try{fetch("assets/mus2/"+T.f+".mp3?v=23.0").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){V231M.fetching[k]=0;V231M.ab[k]=ab;if(audio.beds&&audio.beds[k]&&audio.beds[k].wanted)v231Decode(k);}).catch(function(){V231M.fetching[k]=0;});}catch(e){V231M.fetching[k]=0;}}
+function v231Keep(){/* which decoded buffers may stay: the playing/wanted ones + the next boss */
+  var keep={},b=audio.beds||{};for(var k in V231M.tr)if(b[k]&&(b[k].wanted||b[k].src2))keep[k]=1;var nb=v231NextBoss();if(nb)keep[nb]=1;return keep;}
+function v231Decode(k){
+  if(V231M.buf[k]||V231M.decoding[k]||!audio.ctx)return;if(!V231M.ab[k]){v231Fetch(k);return;}
+  var keep=v231Keep();keep[k]=1;for(var o in V231M.buf)if(!keep[o]){delete V231M.buf[o];} /* release memory */
+  V231M.decoding[k]=1;var ab=V231M.ab[k].slice(0); /* keep the compressed copy for later re-decodes */
+  function ok(buf){V231M.decoding[k]=0;V231M.buf[k]=buf;var b=audio.beds&&audio.beds[k];if(b&&b.wanted&&!b.el.paused)v231Start(k,1);}
+  function bad(){V231M.decoding[k]=0;}
+  try{var pr=audio.ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.catch)pr.catch(bad);}catch(e){bad();}}
+function v231Stop(k){var b=audio.beds&&audio.beds[k];if(b&&b.src2){try{b.src2.stop();}catch(e){}try{b.src2.disconnect();}catch(e){}b.src2=null;}}
+function v231Start(k,late){
+  var b=audio.beds&&audio.beds[k],buf=V231M.buf[k],T=V231M.tr[k];if(!b||!buf||!audio.ctx)return;v231Stop(k);
+  var s=audio.ctx.createBufferSource();s.buffer=buf;s.loop=true;var st=Math.min(V231M.pre,Math.max(0,buf.duration-T.len-0.01));
+  s.loopStart=st;s.loopEnd=st+T.len;s.connect(b.gain);s.start(0,st);b.src2=s;
+  if(late){/* the buffer arrived after the crossfade began: fade in from silence instead of popping in */
+    var t=audio.ctx.currentTime,to=b.tgt==null?0.95:b.tgt;try{b.gain.gain.cancelScheduledValues(t);b.gain.gain.setValueAtTime(0.0001,t);b.gain.gain.linearRampToValueAtTime(to,t+0.6);}catch(e){}}}
+function v231MakeBed(k){
+  if(!audio.ctx||!audio.musG)return null;var g=audio.ctx.createGain();g.gain.value=0;g.connect(audio.musG);
+  var bed={gain:g,wanted:0,src:{fake:1},fake:1,v231:1,key:k};
+  bed.el={fake:1,paused:true,muted:false,volume:0,currentTime:0,loop:true,preload:"auto",
+    play:function(){this.paused=false;if(bed.wanted&&!bed.src2){if(V231M.buf[k])v231Start(k,0);else v231Decode(k);}return Promise.resolve();},
+    pause:function(){if(!this.paused){this.paused=true;v231Stop(k);}},setAttribute:function(){},load:function(){}};
+  return bed;}
+function v231EnsureBeds(){if(!audio.beds||!audio.ctx)return;for(var k in V231M.tr)if(!audio.beds[k]){var b=v231MakeBed(k);if(b)audio.beds[k]=b;}}
+/* next boss of this run (decoded one round ahead) */
+function v231NextBoss(){
+  if(typeof game==="undefined"||!game||!game.player)return null;var w=v231World(),rd=(game.wave|0)+1,best=null,br=99;
+  for(var k in V231M.tr){var T=V231M.tr[k];if(T.w===w&&T.r&&T.r>=rd&&T.r<br){br=T.r;best=k;}}
+  return best&&br-rd<=1?best:null;}
+(function(){
+  var _mbk=musicBedKey;musicBedKey=function(mode){if(mode&&V231M.tr[mode])return mode;return _mbk.apply(this,arguments);};
+  var _emb=ensureMusicBeds;ensureMusicBeds=function(){var r=_emb.apply(this,arguments);v231EnsureBeds();return r;};
+  var _fb=fadeBed;fadeBed=function(b,to,dur){if(b)b.tgt=to;return _fb.apply(this,arguments);};
+  /* unlockBeds() may have "played" a bed before it became wanted (so startBed skips play()): start it here */
+  var _sb=startBed;startBed=function(k){var r=_sb.apply(this,arguments);var b=audio.beds&&audio.beds[k];
+    if(b&&b.v231&&b.wanted&&!b.src2){b.el.paused=false;if(V231M.buf[k])v231Start(k,0);else v231Decode(k);}return r;};
+  /* route the generic modes to the world/boss themes */
+  var _sm=startMusic;startMusic=function(mode){
+    var w=v231World();
+    if(mode==="play")mode=w===3?"w3bed":w===2?"w2bed":"w1bed";
+    else if(mode==="final"&&w===3)mode="b_yoshi";
+    if(V231M.tr[mode]){try{if(audio.ctx){ensureMusicBeds();v231EnsureBeds();}v231Fetch(mode);}catch(e){}}
+    return _sm.call(this,mode);};
+  /* per-boss themes (W1 bosses keep their own tracks: Colossus, Ícaro 1/2, Gorgon, Vorgath; Ymir keeps "final") */
+  try{CAB_BOSS.sugar.mus="b_sugar";CAB_BOSS.reina.mus="b_reina";CAB_BOSS.mamut.mus="b_mamut";}catch(e){}
+  try{W3_BOSS.cerbero.mus="b_cerbero";W3_BOSS.carcelera.mus="b_carcelera";W3_BOSS.behemot.mus="b_behemot";W3_BOSS.yoshi.mus="b_yoshi";}catch(e){}
+  /* during a run: fetch this world's tracks (compressed, ~0.6 MB each) and decode the next boss one round early */
+  var _mt=menuGameTick;menuGameTick=function(dt){_mt.apply(this,arguments);
+    try{if(!game||!game.player||!audio.ctx)return;V231M.tk+=dt||0;if(V231M.tk<1)return;V231M.tk=0;
+      var w=v231World();for(var k in V231M.tr)if(V231M.tr[k].w===w)v231Fetch(k);
+      var nb=v231NextBoss();if(nb&&!V231M.buf[nb])v231Decode(nb);
+      var keep=v231Keep();for(var o in V231M.buf)if(!keep[o]&&!V231M.decoding[o])delete V231M.buf[o]; /* free tracks that faded out */
+    }catch(e){}};
+})();
+window.__v231m={state:function(){var b=audio.beds||{},o={};for(var k in V231M.tr)o[k]={ab:!!V231M.ab[k],buf:!!V231M.buf[k],wanted:b[k]?b[k].wanted:0,playing:!!(b[k]&&b[k].src2),g:b[k]&&b[k].gain?+b[k].gain.gain.value.toFixed(3):0};return {mode:audio.musicMode,world:v231World(),next:v231NextBoss(),tr:o};}};

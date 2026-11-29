@@ -330,3 +330,71 @@ cx_burst_e, cx_burst_a, cx_coin, cx_gem, cx_card, cx_flip, cx_rare, cx_epic, cx_
   Synthesized from scratch for Block Z (additive bells and glass tones, formant "choir", brass, timpani, filtered-noise
   whooshes, convolution reverb), loudness-matched to the game's effects. No third-party samples; part of Block Z.
   They replace the v21.1 chest sounds (Kenney CC0 layers), which are no longer shipped.
+
+
+Music v23.1 — a theme per world and per boss (recorded tracks, CC0)
+------------------------------------------------------------------
+All files in assets/mus2/ were cut into seamless loops for Block Z (bar-aligned loop points, 0.8 s
+crossfade at the seam, loudness-matched: worlds -17 LUFS, bosses -14 LUFS, 80 kbps stereo MP3 with 0.5 s
+pre/post-roll). Colossus, Ícaro (2 phases), Gorgon and Vorgath keep their tracks above; Ymir keeps
+"The Final Battle" (skrjablin).
+
+World 1 in-run theme (forest adventure): "Forest Exploration (loop)"
+  Author: Tsorthan Grove
+  Source: https://opengameart.org/content/forest-exploration
+  License: CC0 1.0 Universal
+  File: assets/mus2/w1.mp3 (whole file (designed loop))
+
+World 2 in-run theme (winter): "Icy Realm - (Seven and Eight)"
+  Author: cynicmusic (The Cynic Project / pixelsphere.org / cynicmusic.com)
+  Source: https://opengameart.org/content/icy-realm-seven-and-eight
+  License: CC0 1.0 Universal
+  File: assets/mus2/w2.mp3 (loop 2.50-52.05 s = 11.01 bars (feature match 1.594, seam xcorr 0.443, 0.8 s crossfade))
+
+World 3 in-run theme (infernal): "Waking the devil (from "Free Music Pack")"
+  Author: Alexander Ehlers (tricksntraps)
+  Source: https://opengameart.org/content/free-music-pack
+  License: CC0 1.0 Universal
+  File: assets/mus2/w3.mp3 (loop 9.25-66.82 s = 29.98 bars (feature match 1.413, seam xcorr 0.447, 0.8 s crossfade))
+
+Boss: Sugar: "Battle Theme B for RPG"
+  Author: cynicmusic (The Cynic Project / pixelsphere.org)
+  Source: https://opengameart.org/content/battle-theme-b-for-rpg
+  License: CC0 1.0 Universal
+  File: assets/mus2/sugar.mp3 (loop 2.50-49.17 s = 28.00 bars (feature match 1.410, seam xcorr 0.163, 0.8 s crossfade))
+
+Boss: Reina de Escarcha: "Battle Theme A"
+  Author: cynicmusic (The Cynic Project / pixelsphere.org)
+  Source: https://opengameart.org/content/battle-theme-a
+  License: CC0 1.0 Universal
+  File: assets/mus2/reina.mp3 (loop 5.75-84.65 s = 48.00 bars (feature match 1.608, seam xcorr 0.540, 0.8 s crossfade))
+
+Boss: Mamut zombi: "Heavy Boss Battle 2"
+  Author: MintoDog
+  Source: https://opengameart.org/content/heavy-boss-battle-2
+  License: CC0 1.0 Universal
+  File: assets/mus2/mamut.mp3 (loop 5.50-79.68 s = 34.00 bars (feature match 1.457, seam xcorr 0.191, 0.8 s crossfade))
+
+Boss: Cancerbero: "Heavy Boss Battle 1"
+  Author: MintoDog
+  Source: https://opengameart.org/content/heavy-boss-battle-1
+  License: CC0 1.0 Universal
+  File: assets/mus2/cerbero.mp3 (loop 4.00-92.80 s = 74.00 bars (feature match 1.637, seam xcorr 0.520, 0.8 s crossfade))
+
+Boss: La Carcelera: "Duel of the Dungeons"
+  Author: Umplix
+  Source: https://opengameart.org/content/duel-of-the-dungeons
+  License: CC0 1.0 Universal
+  File: assets/mus2/carcelera.mp3 (loop 3.00-73.01 s = 35.01 bars (feature match 1.686, seam xcorr 0.712, 0.8 s crossfade))
+
+Boss: El Behemot: "The Fire Dragon (loop version)"
+  Author: Umplix
+  Source: https://opengameart.org/content/the-fire-dragon
+  License: CC0 1.0 Universal
+  File: assets/mus2/behemot.mp3 (whole file (designed loop))
+
+Boss: Yoshi Infernal: "Epic Boss Battle [Seamlessly Looping]"
+  Author: Juhani Junkala (SubspaceAudio)
+  Source: https://opengameart.org/content/boss-battle-music
+  License: CC0 1.0 Universal
+  File: assets/mus2/yoshi.mp3 (loop 2.75-65.82 s = 45.99 bars (feature match 1.591, seam xcorr 0.236, 0.8 s crossfade))
