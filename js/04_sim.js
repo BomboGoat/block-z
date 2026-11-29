@@ -274,7 +274,7 @@ function hurtZombie(z,dmg,fromX,noChain,opts){if(game&&game.player&&game.player.
   if(!opts.noCrit&&!noChain&&p.critChance&&Math.random()<p.critChance){dmg*=(p.critMul||2);crit=1;if(typeof extraCrit==="function")extraCrit(p,z);}
   z.hp-=dmg;z.hitFlash=0.12;
   if(opts.quiet){
-    if(!z._laserTxt||game.time-z._laserTxt>0.2){floatText(z.x,z.y,""+Math.round(dmg),"#82b1ff");z._laserTxt=game.time;}
+    if(crit||!z._laserTxt||game.time-z._laserTxt>0.2){floatText(z.x,z.y,""+Math.round(dmg),crit?V22_CRIT_COL:"#82b1ff");z._laserTxt=game.time;} /* v22.2: quiet (beam) crits are visible too */
   }else{
     floatText(z.x,z.y,""+Math.round(dmg),crit?V22_CRIT_COL:"#ffe066");bloodBurst(z.x,z.y);sfx(crit?"crit":"hit");
     if(!noChain&&typeof v22Knock==="function")v22Knock(z,dmg,fromX,opts.fromY,crit);

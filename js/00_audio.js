@@ -1,3 +1,5 @@
+/* v22.2: cosmetic RNG for sfx pitch so audio never shifts the gameplay random sequence */
+var _sfxSeed=0x9e3779b9;function sfxRand(){_sfxSeed=(Math.imul(_sfxSeed,1664525)+1013904223)|0;return (_sfxSeed>>>0)/4294967296;}
 var audio={ctx:null,master:null,sfxG:null,musG:null,mutedSfx:0,mutedMus:0,musicTimer:null,musicMode:null,started:0,step:0};
 var titleSplash=1;
 function loadAudioSettings(){var s=lsGet("bz_audio",null);if(s){audio.mutedSfx=!!s.sfx;audio.mutedMus=!!s.mus;}}
@@ -240,7 +242,7 @@ function playSfxBuf(name,vol,rate){
   if(same>=cap)return 0;
   if(!ch){if(!combat||!oldest)return 0;try{oldest.src.onended=null;oldest.src.stop();}catch(e){}armVoice(oldest);ch=oldest;audio.steals=(audio.steals||0)+1;}
   try{ch.src.buffer=buf;}catch(e){armVoice(ch);try{ch.src.buffer=buf;}catch(e2){return 0;}}
-  var pr=rate||(combat?1+(Math.random()-0.5)*0.12:1);
+  var pr=rate||(combat?1+(sfxRand()-0.5)*0.12:1);
   try{ch.src.playbackRate.value=pr;}catch(e){}
   var g=Math.max(0.0001,(vol==null?0.85:vol));
   ch.gain.gain.cancelScheduledValues(t);
@@ -304,7 +306,7 @@ function sfxOk(){
   for(i=0;i<v.length;i++)if(v[i].busy&&v[i].until>t)n++;
   return n<2?1:0;
 }
-function gunshot(kind){kind=kind||"pistol";var r=1+(Math.random()-0.5)*0.1;if(playSfxBuf("shot_"+kind,0.9,r)||kind==="gl")playSfxBuf("sx_tr_"+(SX_TR[kind]||"pistol"),0.5,r);}
+function gunshot(kind){kind=kind||"pistol";var r=1+(sfxRand()-0.5)*0.1;if(playSfxBuf("shot_"+kind,0.9,r)||kind==="gl")playSfxBuf("sx_tr_"+(SX_TR[kind]||"pistol"),0.5,r);}
 var SX_TR={pistol:"pistol",smg:"smg",rifle:"rifle",revolver:"revolver",shotgun:"shotgun",gl:"gl"};
 /* layers added under existing named sounds (hero attacks, crits, deaths, round clear, level up) */
 var SX_LAYER={neizan_shot:["sx_tr_neizan",0.55],zap:["sx_zap",0.4],melee:["sx_swish",0.5],slash:["sx_swish",0.45],death:["sx_splat",0.45],clear:["sx_round",0.5],level:["sx_level",0.4]};
@@ -372,7 +374,7 @@ function sfx(name,extra){
   if(name&&name.indexOf("shot_")==0){gunshot(name.slice(5));return;}
   var vol=0.85;
   if(extra&&typeof extra==="number")vol=extra;
-  if(name==="crit"){var cr=1+(Math.random()-0.5)*0.1;if(playSfxBuf("sx_crit",0.62*vol/0.85,cr))playSfxBuf("hit",vol,cr*0.92);return;}
+  if(name==="crit"){var cr=1+(sfxRand()-0.5)*0.1;if(playSfxBuf("sx_crit",0.62*vol/0.85,cr))playSfxBuf("hit",vol,cr*0.92);return;}
   var played=playSfxBuf(name,vol),L=SX_LAYER[name];
   if(L&&(played||!audio.sfxBuf||!audio.sfxBuf[name]))playSfxBuf(L[0],L[1]*vol/0.85);
 }
