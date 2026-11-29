@@ -30,6 +30,7 @@ function ycWith(a,fn){var sp=game.player;game.player=a;try{return fn();}finally{
 /* ---------- 1. earthquake on the temple map ---------- */
 function ycQuakeStart(){
   var p=game.player,i;
+  YC.warm=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero;}); /* pre-cut the allies' sprites during the cinematics */
   game.spawnQueue=[];game.graceT=1e9;for(i=0;i<game.zombies.length;i++)game.zombies[i].dead=1;game.zombies=[];
   game.projectiles.length=0;game.w3fire=[];W3B.fx=[];if(typeof clearFireFx==="function")clearFireFx();
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopGigante==="function"&&p.giantT>0)stopGigante(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
@@ -408,3 +409,13 @@ window.__yc={state:function(){var b=game&&game.boss;return{st:game&&game.state,i
   boss:b&&b.w3b?{hp:Math.round(b.hp),max:b.maxHp,st:b.st,ph:b.ph,x:Math.round(b.x),y:Math.round(b.y),dying:!!b.dying}:null,
   allies:YC.allies.map(function(a){return{h:a.hero,hp:Math.round(a.hp),max:a.maxHp,x:Math.round(a.x),y:Math.round(a.y),down:a.down,sup:Math.round(a.super||0),sdf:+sampleSDF(a.x,a.y).toFixed(1)};}),
   tgt:YC.tgt===game.player?"player":YC.tgt?YC.tgt.hero:null,stats:YC.stats};},ready:ycReady,load:ycLoad};
+
+/* v23.2 perf: the allies' rig sprites (8 directions × 3 poses each) used to be cut lazily during the fight (getImageData-heavy).
+   Cut one per frame from the earthquake on (≥20 s of cinematics), so the allied fight starts warm. */
+function ycWarmLeft(){var L=YC.warm||[],n=0,i,d,k,ps=["idle","walk","atk"];if(typeof makeHeroLook!=="function"||typeof artEntry!=="function")return 0;
+  for(i=0;i<L.length;i++){var look=makeHeroLook(L[i]);for(d=0;d<8;d++)for(k=0;k<3;k++){var e=artEntry(look,d,ps[k]);if(e&&e.img&&HERO_RIG[e.name]&&(e.img.naturalWidth||e.img.width)&&!e.img["_rig_"+e.name])n++;}}return n;}
+function ycWarmStep(){var L=YC.warm;if(!L||!L.length||typeof rigWarm!=="function")return;
+  for(var i=0;i<L.length;i++){var before=ycWarmLeft();rigWarm(L[i]);if(ycWarmLeft()<before)return;}
+  YC.warm=null;}
+(function(){var _mt=menuGameTick;menuGameTick=function(dt){var r=_mt.apply(this,arguments);try{if(YC.warm&&game&&game.player){ycWarmStep();if(typeof w3BakeOne==="function")w3BakeOne();}}catch(e){YC.warm=null;}return r;};
+  var _st=window.__yc.state;window.__yc.state=function(){var o=_st.apply(this,arguments);o.warm=YC.warm?ycWarmLeft():0;return o;};})();
