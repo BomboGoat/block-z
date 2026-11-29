@@ -96,6 +96,13 @@ function c232Fx(d,ri){
   if(ri>mr||ri>=3){var B=C232_BON[c232Role(d)];for(i=0;i<B.length;i++){var bv=B[i][1][ri];if(bv)fx.push({k:B[i][0],v:bv,bonus:1});}}
   return fx;
 }
+/* exact texts for ability cards whose numbers are fixed (taken from applyUpgrade) */
+var C232_TXT={giant:"+25% daño y +40 vida máx (más grande), pero −12% velocidad",dwarf:"+20% velocidad y 12% de esquiva (más pequeño), pero −10% daño",
+  crystal:"+60% daño, pero −35 vida máx",tanky:"+70 vida máx y −25% daño recibido, pero −15% velocidad y −10% cadencia",
+  ninja:"+25% velocidad y crítico mínimo del 18%, pero −25 vida máx",vampBat:"Robavida mínimo del 10% y +12% velocidad, pero −20 vida máx",
+  glass:"+80% daño, pero −40% vida máx y +15% daño recibido",shadow:"Esquivas 1 de cada 5 golpes (20%), pero −10% daño",
+  luckyCharm:"+2 suerte y +8% crítico",turboDash:"El dash recorre un 35% más",fireAura:"Quemas a los enemigos cercanos, pero −15 vida máx",
+  hero_slash:"El cuchillo llega un 30% más lejos"};
 /* numeric defs: neutralise the old tier path (we apply everything ourselves) */
 UPGRADE_DEFS.forEach(function(d){if(C232_NUM[d.id]){d.c232kind=d.kind;d.c232stat=d.stat;}});
 (function(){
@@ -107,7 +114,7 @@ UPGRADE_DEFS.forEach(function(d){if(C232_NUM[d.id]){d.c232kind=d.kind;d.c232stat
       var hh=(game&&game.player&&game.player.hero)||"classic",lead=def.descH&&def.descH[hh]?def.descH[hh]+": ":"";
       card.desc=lead+parts.join(" y ")+(m.k==="hp"?" (y te cura lo mismo)":"")+(N.pen?", pero "+N.pen:"");
       fx.forEach(function(f){if(f.extra)card.bonus.push(RARITIES[ri].name+": "+C232_FMT[f.k](f.v));});}
-    else{fx.forEach(function(f){if(f.core)card.desc=f.core.txt(f.v);});
+    else{if(C232_TXT[def.id])card.desc=C232_TXT[def.id];fx.forEach(function(f){if(f.core)card.desc=f.core.txt(f.v);});
       var bl=fx.filter(function(f){return f.bonus;}).map(function(f){return C232_FMT[f.k](f.v);});
       if(bl.length)card.bonus.push(RARITIES[ri].name+": "+bl.join(" · "));}
     return card;
