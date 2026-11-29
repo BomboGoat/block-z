@@ -123,9 +123,14 @@ function plDrawGrenade(g){
 }
 /* ---------- screen grade: cached vignette drawn as edge bands only (cheaper than the old per-frame gradient) ---------- */
 var _plVig=null;
+var PL_VIG_PAL={h:["6,10,24","4,6,18",0.10,0.42],w1:["34,18,4","26,12,2",0.08,0.36],w2:["4,20,48","2,10,34",0.10,0.40]};
+function plVigKey(){if(typeof HELL!=="undefined"&&HELL.active)return"h";if(typeof WORLD!=="undefined"&&WORLD.cur===2)return"w2";if(game&&(game.state==="hell"||game.state==="hell_final"))return"h";return"w1";}
 function drawVignette(){
-  if(!_plVig){var c=document.createElement("canvas");c.width=256;c.height=144;var g=c.getContext("2d");g.save();g.scale(1,144/256);
-    var gr=g.createRadialGradient(128,128,60,128,128,150);gr.addColorStop(0,"rgba(6,10,24,0)");gr.addColorStop(0.55,"rgba(6,10,24,0.10)");gr.addColorStop(1,"rgba(4,6,18,0.42)");g.fillStyle=gr;g.fillRect(0,0,256,256);g.restore();_plVig=c;}
+  /* v22.2: per-world grade — World 1 a warm late-afternoon falloff, World 2 a cold deep-blue one, the abyss keeps
+     the original night tint. Same cached sprite + one blit, so it costs nothing extra; centre stays clear for shots */
+  var vk=plVigKey();
+  if(!_plVig||_plVig._k!==vk){var c=document.createElement("canvas");c.width=256;c.height=144;var g=c.getContext("2d");g.save();g.scale(1,144/256);
+    var P=PL_VIG_PAL[vk]||PL_VIG_PAL.h,gr=g.createRadialGradient(128,128,60,128,128,150);gr.addColorStop(0,"rgba("+P[0]+",0)");gr.addColorStop(0.55,"rgba("+P[0]+","+P[2]+")");gr.addColorStop(1,"rgba("+P[1]+","+P[3]+")");g.fillStyle=gr;g.fillRect(0,0,256,256);g.restore();c._k=vk;_plVig=c;_plVigBake=null;}
   /* v20.5.1 perf: the four upscaled bands are baked once per screen size into a device-resolution layer and blitted 1:1
      (same pixels, no per-frame 7x upscale filtering; ~2.4 ms -> ~0.3 ms of raster on a phone-sized canvas) */
   var M=ctx.getTransform();

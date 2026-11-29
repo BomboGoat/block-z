@@ -657,7 +657,8 @@ function drawEndChest(x,y,w,h,lr){
       ctx.save();ctx.globalAlpha=a*back;ctx.drawImage(im,bx-bw/2,by-bh/2+Math.sin(MT*2.2)*1.5,bw,bh);ctx.restore();}
     var la=clamp((t-0.5)/0.3,0,1);ctx.globalAlpha=a*la;
     mText("¡COFRE "+C.n.toUpperCase()+"!",tX,cmp?y+h/2-9:y+16,14,col,tA,"900",4);
-    mText(land>=1?(cmp?"Guardado en la ranura "+(slot+1):"Guardado en la ranura "+(slot+1)+" · ábrelo en el menú"):"",tX,cmp?y+h/2+9:sy-9,9.5,"#e8e0f0",tA,"800",2.2);
+    var gTxt=land>=1?(cmp?"Guardado en la ranura "+(slot+1):"Guardado en la ranura "+(slot+1)+" · ábrelo en el menú"):"";
+    mText(gTxt,tX,cmp?y+h/2+9:sy-9,gTxt&&typeof v22FitFont==="function"?Math.min(9.5,v22FitFont(gTxt,9.5,(cmp?tW:w)-16,"800")):9.5,"#e8e0f0",tA,"800",2.2); /* v22.2: fits its card */
   }
   ctx.restore();
 }
