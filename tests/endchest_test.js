@@ -1,0 +1,46 @@
+/* node tests/endchest_test.js <port> [outdir] — v22.1.1 regression: the end-of-game chest reveal must render for every rarity
+   (poco / epico / asombroso / slots full) in World 1 (Vorgath ending) and World 2 (real Ymir victory -> level_done).
+   Stays on the level_done screen 3.5 s (the reveal starts 0.35 s after it opens; the old QA left too early) and fails on any page error. */
+const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
+const fs=require("fs");const port=process.argv[2]||8897,out=process.argv[3]||"/tmp/endchest";fs.mkdirSync(out,{recursive:true});
+const RAR=(process.argv[4]||"poco,epico,asombroso,full").split(","),WORLDS=(process.argv[5]||"1,2").split(",").map(Number);
+(async()=>{const b=await chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
+let fails=0;
+for(const W of WORLDS)for(const R of RAR){
+ const ctx=await b.newContext({viewport:{width:844,height:390},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();
+ const errs=[];p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>{if(m.type()==="error"&&!/Failed to load resource/.test(m.text()))errs.push(m.text());});
+ const shot=async n=>{const d=await p.evaluate(()=>document.getElementById("gameCanvas").toDataURL("image/jpeg",0.9));fs.writeFileSync(out+"/"+n+".jpg",Buffer.from(d.split(",")[1],"base64"));};
+ await p.goto(`http://127.0.0.1:${port}/index.html?t=${Date.now()}`,{waitUntil:"networkidle"});await p.waitForTimeout(1500);
+ await p.evaluate(([R,W])=>{titleSplash=0;PROF.stats.wins=1;PROF.worlds.w1done=1;
+   PROF.chests=R==="full"?[{r:"poco"},{r:"poco"},{r:"epico"},{r:"poco"}].map((c,i)=>Object.assign({},PROF.chests&&PROF.chests[i]||{},c)):[null,null,null,null];
+   if(R==="full"){/* fill through the game's own grant so slot objects have the real shape */PROF.chests=[null,null,null,null];for(let i=0;i<4;i++)chestGrant(i===2?"epico":"poco");}
+   const rr=R==="full"?"poco":R;window.chestRoll=function(){return rr;};
+   if(W===2&&PROF.worlds.w2){PROF.worlds.w2.ymir=0;}profSave();if(W===2){__w2.load();__cab.load();}},[R,W]);
+ let end="?";
+ if(W===2){
+  for(let i=0;i<80;i++){if(await p.evaluate(()=>__w2.state().img&&__w2z.ready()&&__cab.state().ready))break;await p.waitForTimeout(250);}
+  await p.evaluate(()=>{__w2.select(2);selectedHero="classic";startGame();const g=__game();g.countdown=0;if(g.state==="countdown")beginCombat();g.zombies=[];g.spawnQueue=[];startWave(9);});
+  await p.waitForTimeout(400);
+  await p.evaluate(()=>{const g=__game();g.zombies=[];g.spawnQueue=[];const d=__cab.target();g.player.x=d.x;g.player.y=d.y+40;g.player.invuln=99;input.joy=1;input.jx=0;input.jy=-1;});
+  for(let i=0;i<80;i++){await p.waitForTimeout(100);const st=await p.evaluate(()=>__cab.state());if(st.st==="cab_trans")await p.evaluate(()=>{input.joy=0;input.jy=0;});if(st.st==="cab_cine")break;}
+  await p.evaluate(()=>{input.joy=0;input.jy=0;});
+  for(let i=0;i<60;i++){const s=await p.evaluate(()=>__ymir.state());if(s.st==="ymir_pick")break;await p.waitForTimeout(250);}
+  await p.waitForTimeout(1300);await p.evaluate(()=>__ymir.choose("boreal"));
+  for(let i=0;i<30;i++){const s=await p.evaluate(()=>__ymir.state());if(s.st==="playing")break;await p.waitForTimeout(150);}
+  await p.evaluate(()=>{const g=__game();g.player.hp=g.player.maxHp=1e6;g.boss.ymInv=0;g.boss.frz=0;g.boss.hp=1;hurtZombie(g.boss,50,g.boss.x,1);});
+  for(let i=0;i<80;i++){const st=await p.evaluate(()=>__game().state);if(st==="level_done")break;await p.waitForTimeout(250);}
+ }else{
+  await p.evaluate(()=>{selectedHero="classic";startGame();const g=__game();g.countdown=0;if(g.state==="countdown")beginCombat();g.player.hp=g.player.maxHp=1e9;g.zombies=[];g.spawnQueue=[];});
+  await p.evaluate(()=>window.__hell.enter());await p.waitForTimeout(2500);await p.evaluate(()=>window.__hell.cineEnd());await p.waitForTimeout(1500);
+  await p.evaluate(()=>megaCardPick("hammer"));await p.waitForTimeout(2500);
+  await p.evaluate(()=>{__game().player.hp=__game().player.maxHp=1e9;window.__hell.kill();});for(let i=0;i<60;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>!!window.__hell.glove()))break;}
+  await p.evaluate(()=>window.__hell.final());for(let i=0;i<160;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__game().state)==="level_done")break;}
+ }
+ end=await p.evaluate(()=>__game().state);
+ await p.waitForTimeout(1200);await shot(`w${W}_${R}_mid`);await p.waitForTimeout(2300);await shot(`w${W}_${R}_end`);
+ const lr=await p.evaluate(()=>{const r=MENU.lastRun||{};return {chest:r.chest||null,full:!!r.chestFull,slot:r.slot,revS:r.revS,ymir:PROF.worlds&&PROF.worlds.w2&&PROF.worlds.w2.ymir,overlay:!!document.querySelector("#bzErr,.bz-err,#errOverlay")&&getComputedStyle(document.querySelector("#bzErr,.bz-err,#errOverlay")).display!=="none"};});
+ const want=R==="full"?lr.full:lr.chest===R;
+ const ok=end==="level_done"&&want&&!errs.length&&!lr.overlay;if(!ok)fails++;
+ console.log(ok?"PASS":"FAIL",`W${W}`,R,"end",end,JSON.stringify(lr),"errs",JSON.stringify(errs.slice(0,3)));
+ await ctx.close();}
+console.log(fails?`ENDCHEST FAIL ${fails}`:"ENDCHEST PASS "+WORLDS.length*RAR.length+"/"+WORLDS.length*RAR.length);process.exitCode=fails?1:0;await b.close();})();
