@@ -240,6 +240,7 @@ function drawProfile(){
   var rx=x+lw+10,rw=W-lw-10;mPanel(rx,y,rw,H,14,0.9);
   var tabs=["GENERAL","MUNDO 1","MUNDO 2","MUNDO 3","HÉROES"],tg=5,tw=(rw-16-tg*(tabs.length-1))/tabs.length,th=24;
   for(i=0;i<tabs.length;i++){var tx=rx+8+i*(tw+tg),on=M23.tab===i;
+    if(typeof v232Role==="function"){mButton("pf_tab"+i,tx,y+6,tw,th+4,tabs[i],null,on?"blue":"dark",{fs:Math.min(11,tw/6.2),role:"tab"});continue;}
     ctx.fillStyle=on?"#ff8f00":"rgba(255,255,255,0.08)";roundRect(ctx,tx,y+8,tw,th,12);ctx.fill();if(on){ctx.strokeStyle="#ffe082";ctx.lineWidth=1.5;roundRect(ctx,tx,y+8,tw,th,12);ctx.stroke();}
     var lab=tabs[i],tf=Math.min(11,tw/6.2);mText(lab,tx+tw/2,y+8+th/2,tf,on?"#fff":"#cfc6df","center","900",on?2.5:0);mHit("pf_tab"+i,tx,y+6,tw,th+4);}
   var cy=y+8+th+10,ch=y+H-cy-8,cx=rx+10,cw=rw-20,cols=cw>520?4:3,P=PROF.pst||{};
