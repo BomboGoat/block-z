@@ -303,6 +303,7 @@ function w3CineSkip(){
 function w3Bub(C,txt,who){C.bub=txt;C.bubT=0;C.who=who;}
 function w3CineUpdate(dt){
   var C=W3B.cine,p=game.player;if(!C){game.state="playing";return;}
+  if(p){p.muzzle=0;p.recoil=0;} /* no frozen gun flash pointing at Yoshi during the scenes */
   C.t+=dt;if(C.bub)C.bubT+=dt;if(C.flash>0)C.flash-=dt*2;
   if(C.k==="kid")w3KidUpdate(C,dt,p);else if(C.k==="ent")w3EntUpdate(C,dt,p);else if(C.k==="win")w3WinUpdate(C,dt,p);
   if(typeof updateFX==="function")updateFX(dt);
