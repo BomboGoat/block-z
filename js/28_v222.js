@@ -154,7 +154,10 @@ function v22Panel(x,y,w,h,acc,title,k){
   ctx.strokeStyle=acc;ctx.lineWidth=2;roundRect(ctx,x,y,w,h,14);ctx.stroke();
   if(title){mText(title,x+14,y+15*k,Math.round(10.5*k),acc,"left","900",2.5);ctx.fillStyle=acc;ctx.globalAlpha*=0.35;ctx.fillRect(x+14,y+27*k,w-28,1);ctx.globalAlpha/=0.35;}
 }
-function v22FitFont(txt,px,maxW,weight){ctx.font=(weight||"900")+" "+px+"px system-ui,-apple-system,sans-serif";var w=ctx.measureText(txt).width;return w>maxW?Math.max(10,Math.floor(px*maxW/w)):px;}
+function v22FitFont(txt,px,maxW,weight,minPx){ctx.font=(weight||"900")+" "+px+"px system-ui,-apple-system,sans-serif";var w=ctx.measureText(txt).width;return w>maxW?Math.max(minPx||10,Math.floor(px*maxW/w*10)/10):px;}
+/* v22.2: shrink to minPx, then ellipsize, so a long value can never run over its label or out of its card */
+function v22FitText(txt,px,maxW,weight,minPx){var f=v22FitFont(txt,px,maxW,weight,minPx);ctx.font=(weight||"900")+" "+f+"px system-ui,-apple-system,sans-serif";
+  if(ctx.measureText(txt).width<=maxW)return {s:txt,px:f};var t=txt;while(t.length>1&&ctx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return {s:t.replace(/\s+$/,"")+"…",px:f};}
 function v22EndData(kind){
   var p=game.player||{},h=game.hell,r=(typeof MENU!=="undefined"&&MENU.lastRun)||null,w2d=!!(h&&h.w2),d={kind:kind,w2:w2d,r:r};
   var hero=(HEROES.filter(function(x){return x.id===p.hero;})[0]||{}).name||"—";
@@ -229,8 +232,8 @@ function v22StatsCard(c,D,k){
     if(i%2===0){ctx.fillStyle="rgba(255,255,255,0.04)";ctx.fillRect(c.x+8,y-rh/2,c.w-16,rh);}
     mText(rows[i][0],c.x+16,y,fs,"#fff","left","700",0);
     mText(rows[i][1],c.x+20+fs*1.3,y,fs,"#bcb3cc","left","800",0);
-    var vw=c.w-(fs*1.3+20)-ctx.measureText(rows[i][1]).width-34;
-    mText(rows[i][2],c.x+c.w-16,y,v22FitFont(rows[i][2],fs,Math.max(30,vw),"900"),"#fff8e1","right","900",0);}
+    var vw=c.w-(fs*1.3+20)-ctx.measureText(rows[i][1]).width-34,ft=v22FitText(""+rows[i][2],fs,Math.max(24,vw),"900",Math.max(7,fs*0.6));
+    mText(ft.s,c.x+c.w-16,y,ft.px,"#fff8e1","right","900",0);}
 }
 function v22ChestCard(c,D,k,t){
   var r=D.r;
