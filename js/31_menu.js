@@ -100,27 +100,31 @@ function m23Chip(x,y){
   return w;
 }
 function m23TitleFx(){
+  /* perf (v23.0): vignette + light shafts are baked once into the title's background cache (see the lobbyLayer wrapper
+     below), so per frame only ~26 tiny motes are drawn (plain source-over, no full-screen fills) */
   var t=MENU.t||0,i;
-  /* soft vignette + bottom shade (cached) */
-  var key=Math.round(SW)+"x"+Math.round(SH);
-  if(!M23.vig||M23.vig.k!==key){var c=document.createElement("canvas");c.width=Math.max(2,Math.round(SW/4));c.height=Math.max(2,Math.round(SH/4));var g=c.getContext("2d");
-    var r=g.createRadialGradient(c.width*0.45,c.height*0.42,c.height*0.25,c.width*0.5,c.height*0.5,c.width*0.75);r.addColorStop(0,"rgba(0,0,0,0)");r.addColorStop(1,"rgba(8,3,10,0.55)");g.fillStyle=r;g.fillRect(0,0,c.width,c.height);
-    var b=g.createLinearGradient(0,c.height*0.62,0,c.height);b.addColorStop(0,"rgba(0,0,0,0)");b.addColorStop(1,"rgba(10,4,14,0.55)");g.fillStyle=b;g.fillRect(0,0,c.width,c.height);
-    var rt=g.createLinearGradient(c.width*0.55,0,c.width,0);rt.addColorStop(0,"rgba(0,0,0,0)");rt.addColorStop(1,"rgba(10,4,14,0.38)");g.fillStyle=rt;g.fillRect(0,0,c.width,c.height);
-    M23.vig={k:key,c:c};}
-  ctx.drawImage(M23.vig.c,0,0,SW,SH);
-  /* light shafts */
-  ctx.save();ctx.globalCompositeOperation="lighter";
-  for(i=0;i<3;i++){var x0=SW*(0.18+i*0.2)+Math.sin(t*0.15+i*2)*SW*0.03,a=0.035+0.02*Math.sin(t*0.4+i*1.7),w0=SW*(0.05+i*0.015);
-    var g2=ctx.createLinearGradient(0,0,0,SH*0.9);g2.addColorStop(0,"rgba(255,214,150,"+a.toFixed(3)+")");g2.addColorStop(1,"rgba(255,214,150,0)");ctx.fillStyle=g2;
-    ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+w0,0);ctx.lineTo(x0+w0*2.6+SW*0.08,SH*0.9);ctx.lineTo(x0+SW*0.08,SH*0.9);ctx.closePath();ctx.fill();}
-  /* drifting light motes */
   if(!M23.motes){M23.motes=[];for(i=0;i<26;i++)M23.motes.push({x:Math.random(),y:Math.random(),s:0.4+Math.random(),p:Math.random()*6.3});}
   for(i=0;i<M23.motes.length;i++){var m=M23.motes[i];m.y-=(MENU.dt||0.016)*0.018*m.s;if(m.y<-0.05){m.y=1.05;m.x=Math.random();}
     var mx=(m.x+Math.sin(t*0.3+m.p)*0.015)*SW,my=m.y*SH,r=1.1+m.s*1.3,al=(0.25+0.35*Math.abs(Math.sin(t*1.3+m.p)))*Math.min(1,(1.05-m.y)*3);
     ctx.globalAlpha=al;ctx.fillStyle=m.s>1?"#ffe0a0":"#ffb070";ctx.fillRect(mx-r/2,my-r/2,r,r);}
-  ctx.restore();ctx.globalAlpha=1;
+  ctx.globalAlpha=1;
 }
+function m23BakeTitle(C){
+  /* draws the title's vignette, bottom/right shade and three warm light shafts straight into the cached lobby layer
+     (device pixels, margins included); only the dim-0 layer is used by the title, every other screen is dimmed */
+  try{
+    var c=C.bg,g=c.getContext("2d"),W=c.width,H=c.height;g.save();g.setTransform(1,0,0,1,0,0);
+    var r=g.createRadialGradient(W*0.45,H*0.42,H*0.25,W*0.5,H*0.5,W*0.75);r.addColorStop(0,"rgba(0,0,0,0)");r.addColorStop(1,"rgba(8,3,10,0.55)");g.fillStyle=r;g.fillRect(0,0,W,H);
+    var b=g.createLinearGradient(0,H*0.62,0,H);b.addColorStop(0,"rgba(0,0,0,0)");b.addColorStop(1,"rgba(10,4,14,0.55)");g.fillStyle=b;g.fillRect(0,0,W,H);
+    var rt=g.createLinearGradient(W*0.55,0,W,0);rt.addColorStop(0,"rgba(0,0,0,0)");rt.addColorStop(1,"rgba(10,4,14,0.38)");g.fillStyle=rt;g.fillRect(0,0,W,H);
+    g.globalCompositeOperation="lighter";
+    for(var i=0;i<3;i++){var x0=W*(0.18+i*0.2),a=0.045,w0=W*(0.05+i*0.015);
+      var g2=g.createLinearGradient(0,0,0,H*0.9);g2.addColorStop(0,"rgba(255,214,150,"+a+")");g2.addColorStop(1,"rgba(255,214,150,0)");g.fillStyle=g2;
+      g.beginPath();g.moveTo(x0,0);g.lineTo(x0+w0,0);g.lineTo(x0+w0*2.6+W*0.08,H*0.9);g.lineTo(x0+W*0.08,H*0.9);g.closePath();g.fill();}
+    g.restore();C.m23=1;
+  }catch(e){}
+}
+(function(){var _ll=lobbyLayer;lobbyLayer=function(dim){var C=_ll.apply(this,arguments);if(C&&!dim&&!C.m23&&C.bg&&C.bg.getContext)m23BakeTitle(C);return C;};})();
 /* ---------- new main menu ---------- */
 var M23_TILES=[["shop","TIENDA","🛒","red"],["pass","PASE","🎖️","teal"],["missions","MISIONES","📜","gold"],["heroes","HÉROES","🦸","blue"],["unlocks","MEJORAS","🎁","purple"],["achievements","LOGROS","🏆","gold"],["stats","RÉCORDS","📊","teal"],["profile","PERFIL","👤","blue"],["settings","AJUSTES","⚙️","dark"]];
 function m23ColGeom(){var s=layout.safe,colW=Math.min(330,Math.max(250,SW*0.37)),colX=SW-s.r-12-colW;return {colW:colW,colX:colX};}
