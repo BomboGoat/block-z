@@ -156,7 +156,7 @@ function v232LobbyBlur(g,W,H,M){
   g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality="high";}catch(e){}g.drawImage(m,-M,-M,W+2*M,H+2*M);return 1;
 }
 function v232Bake(st){
-  var T=v232Th(st),K=Math.min(1.25,v232K()),M=Math.round(Math.min(SW,SH)*0.035),G=st==="title"?v232LG():null;
+  var T=v232Th(st),K=st==="title"?Math.min(2,v232K()):Math.min(1.25,v232K()),M=Math.round(Math.min(SW,SH)*0.035),G=st==="title"?v232LG():null;
   var key=[st,SW|0,SH|0,K.toFixed(2),G?[G.hx|0,G.fy|0,G.H|0,!!(LOBBY.bg&&LOBBY.bg.width),!!(LOBBY.lq&&LOBBY.lq.width)].join(","):""].join("|");
   var C=V232.bg[key];if(C)return C;
   var W=SW,H=SH,c=document.createElement("canvas");c.width=Math.ceil((W+2*M)*K);c.height=Math.ceil((H+2*M)*K);var g=c.getContext("2d");g.scale(K,K);g.translate(M,M);
@@ -174,6 +174,8 @@ function v232Bake(st){
     g.beginPath();g.moveTo(G.hx-G.H*0.08,-M);g.lineTo(G.hx+G.H*0.08,-M);g.lineTo(G.hx+G.H*0.5,G.fy);g.lineTo(G.hx-G.H*0.5,G.fy);g.closePath();g.fill();
     var fl=g.createRadialGradient(G.hx,G.fy,2,G.hx,G.fy,G.H*0.6);fl.addColorStop(0,"rgba(255,226,170,0.32)");fl.addColorStop(1,"rgba(255,226,170,0)");g.fillStyle=fl;g.save();g.translate(G.hx,G.fy);g.scale(1,0.22);g.translate(-G.hx,-G.fy);g.beginPath();g.arc(G.hx,G.fy,G.H*0.6,0,7);g.fill();g.restore();
     g.restore();
+    /* hero glow (was redrawn with the hero every refresh; static, so baked here) */
+    (function(){var gH=G.H*0.92,gc=document.createElement("canvas");gc.width=gc.height=96;var gx=gc.getContext("2d"),gg=gx.createRadialGradient(48,48,0.5,48,48,48);gg.addColorStop(0,"rgba(255,200,120,0.25)");gg.addColorStop(1,"rgba(0,0,0,0)");gx.fillStyle=gg;gx.fillRect(0,0,96,96);g.drawImage(gc,G.hx-gH*0.75,G.fy-gH*1.2,gH*1.5,gH*1.5);})();
     /* pedestal disk */
     var pr=G.H*0.34;g.fillStyle="rgba(10,14,30,0.85)";g.beginPath();g.ellipse(G.hx,G.fy+5,pr,pr*0.2,0,0,7);g.fill();
     var pt=g.createLinearGradient(0,G.fy-pr*0.2,0,G.fy+pr*0.2);pt.addColorStop(0,"rgba(70,84,130,0.95)");pt.addColorStop(1,"rgba(22,28,52,0.95)");g.fillStyle=pt;g.beginPath();g.ellipse(G.hx,G.fy,pr,pr*0.19,0,0,7);g.fill();
@@ -203,6 +205,8 @@ function v232Parts(st){
 }
 function v232Bg(st,parX){
   var C=v232Bake(st),M=C.M,t=MENU.t||0,dx=parX!=null?parX:Math.sin(t*0.18)*M*0.6,dy=Math.sin(t*0.13+1.1)*M*0.3;
+  if(st==="title"){var K2=v232K();if(Math.abs(C.c.width-(SW+2*M)*K2)<=2){ /* full-res lobby bake: 1:1 blit at whole device pixels (no resampling) */
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(C.c,Math.round((-M+dx)*K2),Math.round((-M+dy)*K2));ctx.restore();v232Parts(st);return;}}
   ctx.drawImage(C.c,-M+dx,-M+dy,SW+2*M,SH+2*M);
   v232Parts(st);
 }
@@ -304,7 +308,7 @@ drawMenuTitle=function(){
   var hero=selectedHero||"classic",hx=G.hx-par*3,pr=G.H*0.34;
   ctx.save();ctx.strokeStyle="rgba(255,216,74,"+(0.45+0.2*Math.sin(t*2)).toFixed(2)+")";ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(G.hx,G.fy,pr,pr*0.19,0,0,7);ctx.stroke();
   ctx.strokeStyle="rgba(255,216,74,0.12)";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(G.hx,G.fy,pr*1.12,pr*0.22,0,0,7);ctx.stroke();ctx.restore();
-  drawHeroShowcase(hero,hx,G.fy,G.H*0.92,equippedSkin(hero),"rgba(255,200,120,0.25)");
+  V232.glowBaked=1;drawHeroShowcase(hero,hx,G.fy,G.H*0.92,equippedSkin(hero),"rgba(255,200,120,0.25)");V232.glowBaked=0;
   mHit("hero_show",hx-G.H*0.22,G.fy-G.H*0.9,G.H*0.44,G.H*0.9);
   var hd=(HEROES.filter(function(h){return h.id===hero;})[0]||HEROES[0]),D=typeof HSEL!=="undefined"&&HSEL[hero],nm=hd.name.toUpperCase();
   ctx.font=v232Font(13);var nw=Math.max(110,ctx.measureText(nm).width+44),ny=G.fy+14;
@@ -486,3 +490,19 @@ function v232TapOnly(p){return !!(p&&V232_TAP[p.hero]);}
 })();
 window.__v232={state:function(){return{st:game&&game.state,w:v232World(),snd:V232.snd,log:V232.log||[],tr:!!V232.tr,bg:V232.bgKeys.length,hover:V232.hover};},
   role:v232Role,snd:function(n){v232Snd(n);},hits:function(){return MENU.hits.map(function(h){return h.id;});}};
+/* v23.2 perf: the lobby hero (now much larger) was re-rendered 15×/s into a 1.6H×1.5H canvas together with a 1.5H radial glow.
+   Now: a tight cache (sprite + weapon + shadow only, ~45% of the pixels) still refreshed at 15 fps for the idle, blitted
+   axis-aligned; the static glow is drawn on its own (and baked into the lobby background on the title screen). */
+(function(){
+  var HS2=null;
+  drawHeroShowcase=function(hero,x,footY,H,skin,glow){
+    if(glow&&!V232.glowBaked){var gs=GLOW_SC[glow];if(!gs){var gc=document.createElement("canvas");gc.width=gc.height=96;var gx=gc.getContext("2d"),gg=gx.createRadialGradient(48,48,0.5,48,48,48);gg.addColorStop(0,glow);gg.addColorStop(1,"rgba(0,0,0,0)");gx.fillStyle=gg;gx.fillRect(0,0,96,96);gs=GLOW_SC[glow]=gc;}
+      ctx.drawImage(gs,x-H*0.75,footY-H*1.2,H*1.5,H*1.5);}
+    var K=dpr||1,bw=Math.ceil(H*1.2),bh=Math.ceil(H*1.12),ox=Math.ceil(H*0.6),oy=Math.ceil(H*1.04),key=hero+"|"+skin+"|"+H+"|"+K;
+    if(!HS2||HS2.key!==key){var c=HS2&&HS2.c||document.createElement("canvas");c.width=Math.ceil(bw*K);c.height=Math.ceil(bh*K);HS2={key:key,c:c,t:-1};}
+    if(HS2.t<0||MENU.t-HS2.t>=1/15||MENU.t<HS2.t){
+      var g=HS2.c.getContext("2d"),saved=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,HS2.c.width,HS2.c.height);g.setTransform(K,0,0,K,0,0);
+      ctx=g;try{drawHeroShowcaseRaw(hero,ox,oy,H,skin,null);}catch(e){}ctx=saved;HS2.t=MENU.t;}
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(HS2.c,Math.round((x-ox)*K),Math.round((footY-oy)*K));ctx.restore();
+  };
+})();
