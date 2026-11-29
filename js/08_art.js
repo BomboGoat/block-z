@@ -40,9 +40,9 @@ function artLoad(done){
       im.src=(ART.meta[k]&&ART.meta[k].file)||("assets/spr/"+k+".webp");
     })(keys[i]);
   };
-  mj.onerror=tick;mj.open("GET","assets/spr/meta.json?v=23.1");mj.send();
-  var mw=new Image();mw.onload=function(){ART.menuWide=mw;tick();};mw.onerror=tick;mw.src="assets/ui/menu-wide.webp?v=23.1";
-  var ar=new Image();ar.onload=function(){ART.arena=ar;if(map){map.chunks={};map.dirty=1;}tick();};ar.onerror=tick;ar.src="assets/env/arena.webp?v=23.1";
+  mj.onerror=tick;mj.open("GET","assets/spr/meta.json?v=23.2");mj.send();
+  var mw=new Image();mw.onload=function(){ART.menuWide=mw;tick();};mw.onerror=tick;mw.src="assets/ui/menu-wide.webp?v=23.2";
+  var ar=new Image();ar.onload=function(){ART.arena=ar;if(map){map.chunks={};map.dirty=1;}tick();};ar.onerror=tick;ar.src="assets/env/arena.webp?v=23.2";
 }
 function artEntry(look,dir,pose){
   if(!ART.ready||!ART.meta)return null;
@@ -683,7 +683,7 @@ function drawExtraAbilities(){
 }
 function onExtraKill(z){
   var p=game&&game.player;if(!p||!z)return;
-  if(p.vampKill)p.hp=Math.min(p.maxHp,p.hp+(p.maxHp*0.06));
+  if(p.vampKill)p.hp=Math.min(p.maxHp,p.hp+(p.maxHp*(p.vampKillV||0.06)));
   if(p.frenzy){p.frenzyT=Math.min(3,(p.frenzyT||0)+0.45);p.frenzyStacks=Math.min(8,(p.frenzyStacks||0)+1);}
   if(p.chainBoom&&!z._chained){z._chained=1;explodeAt(z.x,z.y,42,14*p.damageMul,{friendly:1});}
 }

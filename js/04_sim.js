@@ -125,7 +125,7 @@ function heroHandLiftPx(p){
 /* v20.4: the super's real cost (Super rápido makes it 25% cheaper; it used to cap the bar below the cost, so the super never fired) */
 /* v20.4: pooled bullets come back clean (stale knife/pierce flags leaked into later shots) */
 function newBullet(){var b=bulletPool.pop(),k;if(!b)return{};for(k in b)b[k]=undefined;return b;}
-function superCost(p){return CFG.SUPER_COST*((p&&p.superCD)?0.75:1);}
+function superCost(p){return CFG.SUPER_COST*((p&&p.superCD)?1-(p.superCDV||0.25):1);}
 /* v20.4: Berserker and Sed de sangre apply to every hero's attack (they only worked for Eric and Tro) */
 function atkMul(p){var m=1;if(p.berserk&&p.hp/p.maxHp<0.4)m*=1.5;if(p.bloodlust)m*=(1+0.04*(p.bloodStacks||0));return m;}
 function markAttack(p,kind,t){
@@ -269,7 +269,7 @@ function hurtZombie(z,dmg,fromX,noChain,opts){if(game&&game.player&&game.player.
     var facing=Math.cos(z.aimAng||0)*(fromX-z.x)+Math.sin(z.aimAng||0)*(fy-z.y);
     dmg*=facing>0?0.38:0.88;
   }
-  if(p.hunter&&z.isBoss)dmg*=1.18;
+  if(p.hunter&&z.isBoss)dmg*=1+(p.hunterV||0.18);
   if(p.lastStand&&p.hp<p.maxHp*0.35)dmg*=1.25;
   if(!opts.noCrit&&!noChain&&p.critChance&&Math.random()<p.critChance){dmg*=(p.critMul||2);crit=1;if(typeof extraCrit==="function")extraCrit(p,z);}
   z.hp-=dmg;z.hitFlash=0.12;
@@ -281,7 +281,7 @@ function hurtZombie(z,dmg,fromX,noChain,opts){if(game&&game.player&&game.player.
     if(typeof addBlood==="function")addBlood(z.x,z.y,z.hp<=0?7:2);
   }
   if(z.isBoss&&typeof gfxHitStop==="function")gfxHitStop(0.05,"big");
-  p.super=Math.min(superCost(p),(p.super||0)+Math.min(12,dmg*0.25)*(p.superCharge?1.35:1));
+  p.super=Math.min(superCost(p),(p.super||0)+Math.min(12,dmg*0.25)*(p.superCharge?1+(p.superChargeV||0.35):1));
   if(p.lifesteal)p.hp=Math.min(p.maxHp,p.hp+dmg*p.lifesteal);
   if(p.sparkOnHit&&!noChain){for(var i=0;i<game.zombies.length;i++){var o=game.zombies[i];if(o!==z&&!o.dead&&!o.dying&&dist(z.x,z.y,o.x,o.y)<50)hurtZombie(o,dmg*0.2,z.x,1,{quiet:1,noCrit:1});}}
   if(p.hasChain&&!noChain){var n=null,nb=140,ci,co,cd;for(ci=0;ci<game.zombies.length;ci++){co=game.zombies[ci];if(co===z||co.dead||co.dying||co.ghost)continue;cd=dist(z.x,z.y,co.x,co.y);if(cd<nb){nb=cd;n=co;}} /* v20.4: it used to find the zombie itself, so it never chained */
@@ -302,7 +302,7 @@ function killZombie(z){
 function grantRunXP(p,n){
   if(p.xpMul)n=(n*p.xpMul)|0;
   if(typeof eventXpMul==='function')n=(n*eventXpMul())|0;
-  if(p.xpMagnet)n=(n*1.25)|0;p.runXP+=n;
+  if(p.xpMagnet)n=(n*(1+(p.xpMagnetV||0.25)))|0;p.runXP+=n;
   while(p.runXP>=p.runXPNext){p.runXP-=p.runXPNext;p.runLevel++;p.runXPNext=(50+p.runLevel*25)|0;p.levelFlash=1;p.hp=Math.min(p.maxHp,p.hp+15);sfx("level");}
 }
 function hurtPlayer(p,dmg){
@@ -669,7 +669,7 @@ function startBoss(z,line,bab,pitch){
 function speakColossus(){
   try{if(game&&game.colossus){game.colossus.bubbleText="";game.colossus.bubbleFull="¡Vamos a gamblear!";game.colossus.bubbleIdx=0;game.colossus.bubbleT=0;}}catch(e){}
 }
-function onWaveCleared(){if(game.bossFight){startMusic("play");game.bossFight=0;}if(game.portals)game.portals.length=0;game.gorgon=null;if(game.wave>=9){game.state="victory";grantAccountXP(((game.player.runXP*0.25)|0)+50);layoutMenuButtons();sfx("clear");return;}game.state="upgrade";skipDtClamp=1;sfx("clear");game.rerollLeft=1;if(game.player&&game.player.secondWind)game.player.hp=Math.min(game.player.maxHp,game.player.hp+game.player.maxHp*0.2);pickUpgradeChoices();if(typeof upgradeOpened==="function")upgradeOpened();}
+function onWaveCleared(){if(game.bossFight){startMusic("play");game.bossFight=0;}if(game.portals)game.portals.length=0;game.gorgon=null;if(game.wave>=9){game.state="victory";grantAccountXP(((game.player.runXP*0.25)|0)+50);layoutMenuButtons();sfx("clear");return;}game.state="upgrade";skipDtClamp=1;sfx("clear");game.rerollLeft=1;if(game.player&&game.player.secondWind)game.player.hp=Math.min(game.player.maxHp,game.player.hp+game.player.maxHp*(game.player.secondWindV||0.2));pickUpgradeChoices();if(typeof upgradeOpened==="function")upgradeOpened();}
 function rollRarity(luck){
   var w=RARITIES.map(function(r){return r.w;}),wave=(game&&game.wave)||0,wr=wave*0.85,t=0,i,r,a=0;
   if(luck>0){w[0]=Math.max(20,w[0]-luck*0.6);w[3]+=luck*0.25;w[4]+=luck*0.15;w[2]+=luck*0.2;}

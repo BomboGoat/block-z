@@ -21,7 +21,10 @@ for(const W of WORLDS)for(const R of RAR){
  if(W===3){
   for(let i=0;i<80;i++){if(await p.evaluate(()=>__w3.state().ready))break;await p.waitForTimeout(250);}
   await p.evaluate(()=>{menuGo("levels");menuAction({id:"l3"});selectedHero="classic";startGame();});await p.waitForTimeout(500);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(300);
-  await p.evaluate(()=>{const g=__game();g.player.hp=g.player.maxHp=1e9;g.zombies=[];g.spawnQueue=[];g.wave=9;g.state="countdown";g.countdown=0;beginCombat();});await p.waitForTimeout(600);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(800);
+  await p.evaluate(()=>{const g=__game();g.player.hp=g.player.maxHp=1e9;g.zombies=[];g.spawnQueue=[];g.wave=9;g.state="countdown";g.countdown=0;beginCombat();});await p.waitForTimeout(600);
+  /* v23.2: round 10 = earthquake -> cave -> transformation -> dialogue -> portal allies; drive it to the fight */
+  for(let i=0;i<200;i++){const s=await p.evaluate(()=>{const g=__game();if(g.state==="td_dlg")__td.skip();if(g.state==="w3_cine")__w3b.skip();if(g.state==="boss_intro")g.state="playing";const b=g.boss;return {st:g.state,b:!!(b&&b.w3b==="yoshi"),f:window.__yc?__yc.state().fight:1};});if(s.b&&s.f&&s.st==="playing")break;await p.waitForTimeout(150);}
+  await p.waitForTimeout(500);
   await p.evaluate(()=>{const b=__game().boss;b.hp=1;hurtZombie(b,50,b.x,1);});await p.waitForTimeout(1500);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(600);await p.evaluate(()=>__w3b.storyEnd());
   for(let i=0;i<40;i++){const st=await p.evaluate(()=>__game().state);if(st==="level_done")break;await p.waitForTimeout(250);}
  }else if(W===2){

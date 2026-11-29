@@ -218,6 +218,7 @@ function v22DrawEnd(kind){
   if(D.hint&&e>0){ctx.globalAlpha=e*(0.75+0.25*Math.sin(t*3));mText(D.hint,G.cx,G.hintY,Math.round(12*k),"#ffcc80","center","italic 800",2.5);}
   ctx.globalAlpha=e;
   for(i=0;i<menuBtns.length;i++){var b=menuBtns[i],pri=b.id==="again"||b.id==="retry"||b.id==="play";
+    if(typeof v232EndBtn==="function"){v232EndBtn(b,pri,v22FitFont(b.label,Math.round(15*Math.min(1.05,k+0.1)),b.w-16,"900"));continue;}
     ctx.fillStyle="rgba(0,0,0,0.35)";roundRect(ctx,b.x+1,b.y+3,b.w,b.h,12);ctx.fill();
     if(pri){var bg=ctx.createLinearGradient(0,b.y,0,b.y+b.h);bg.addColorStop(0,"#ffd54f");bg.addColorStop(1,"#ff9800");ctx.fillStyle=bg;}else ctx.fillStyle="rgba(255,255,255,0.12)";
     roundRect(ctx,b.x,b.y,b.w,b.h,12);ctx.fill();ctx.strokeStyle=pri?"#5d3a00":"rgba(255,255,255,0.42)";ctx.lineWidth=2;roundRect(ctx,b.x,b.y,b.w,b.h,12);ctx.stroke();

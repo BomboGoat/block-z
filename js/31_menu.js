@@ -9,7 +9,7 @@
 var M23={mus:{url:"assets/mus/menu23.mp3",pre:0.5,len:60,buf:null,ab:null,src:null,loading:0,fail:0},tab:0,inp:null,nameRect:null,motes:null,vig:null,u:1};
 /* ---------- music: decoded buffer, loopStart/loopEnd exactly one loop apart (pre/post-roll in the file absorbs decoder offsets) ---------- */
 function m23FetchMusic(){var M=M23.mus;if(M.ab||M.loading||M.fail)return;M.loading=1;
-  try{fetch(M.url+"?v=23.1").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
+  try{fetch(M.url+"?v=23.2").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
 function m23DecodeMusic(){var M=M23.mus;if(M.buf||!M.ab||!audio.ctx||M.decoding)return;M.decoding=1;var ab=M.ab;M.ab=null;
   function ok(b){M.buf=b;M.decoding=0;m23InstallBed();}function bad(){M.decoding=0;M.fail=1;}
   try{var pr=audio.ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.catch)pr.catch(bad);}catch(e){bad();}}
@@ -240,6 +240,7 @@ function drawProfile(){
   var rx=x+lw+10,rw=W-lw-10;mPanel(rx,y,rw,H,14,0.9);
   var tabs=["GENERAL","MUNDO 1","MUNDO 2","MUNDO 3","HÉROES"],tg=5,tw=(rw-16-tg*(tabs.length-1))/tabs.length,th=24;
   for(i=0;i<tabs.length;i++){var tx=rx+8+i*(tw+tg),on=M23.tab===i;
+    if(typeof v232Role==="function"){mButton("pf_tab"+i,tx,y+6,tw,th+4,tabs[i],null,on?"blue":"dark",{fs:Math.min(11,tw/6.2),role:"tab"});continue;}
     ctx.fillStyle=on?"#ff8f00":"rgba(255,255,255,0.08)";roundRect(ctx,tx,y+8,tw,th,12);ctx.fill();if(on){ctx.strokeStyle="#ffe082";ctx.lineWidth=1.5;roundRect(ctx,tx,y+8,tw,th,12);ctx.stroke();}
     var lab=tabs[i],tf=Math.min(11,tw/6.2);mText(lab,tx+tw/2,y+8+th/2,tf,on?"#fff":"#cfc6df","center","900",on?2.5:0);mHit("pf_tab"+i,tx,y+6,tw,th+4);}
   var cy=y+8+th+10,ch=y+H-cy-8,cx=rx+10,cw=rw-20,cols=cw>520?4:3,P=PROF.pst||{};
