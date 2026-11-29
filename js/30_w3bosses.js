@@ -402,7 +402,7 @@ function w3WinUpdate(C,dt,p){
   var t=C.t,z=game.boss,K=W3B.korv,base=w3Base();if(!z){w3WinEnd();return;}
   hellSetView(base*(t<1?1-0.26*smooth01(t):0.74));
   var mx=(z.x+p.x)/2,my=(z.y+p.y)/2-12;w3Cam(t<2.6?z.x:mx,t<2.6?z.y-24:my,1-Math.exp(-3*dt));
-  p.vx=p.vy=0;p.aimAng=p.facing=Math.atan2(z.y-p.y,z.x-p.x);
+  p.vx=p.vy=0;p.aimAng=p.facing=(t<2.2||!z.cute)?Math.atan2(z.y-p.y,z.x-p.x):1.57+(z.x<p.x?0.6:-0.6); /* once Yoshi is purified the gun is lowered (pointed at the ground on his side) */
   if(t<2.2){z.shk=2+3*t;if(Math.random()<0.4)shake(2+2*t);if(Math.random()<0.5)addParticle(z.x+rand(-14,14),z.y-rand(0,40),Math.random()<0.5?"#fff8e1":"#ffd54f",0.7,rand(-30,30),rand(-120,-40),rand(2,5),3);}
   C.pur=clamp((t-0.9)/1.3,0,1);
   if(t>=2.2&&!C.f){C.f=1;z.shk=0;z.cute=1;z.mutP=0;C.flash=1;w3Sfx("w3_win",1);shake(10);
