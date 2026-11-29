@@ -474,6 +474,14 @@ function drawSpriteWalk(e,look,anim,pose,H,W,fx,fy){
 }
 function drawWalkLegs(look,anim,pose,H,W,fx,fy,waist){ /* kept as a no-op alias */ }
 
+/* v22.2: white silhouette of an art entry, baked once per sprite on its first hit */
+function artWhiteEntry(e){
+  if(!e||!e.img)return null;if(e._wh&&e._whI===e.img)return e._wh;
+  var iw=e.img.naturalWidth||e.img.width,ih=e.img.naturalHeight||e.img.height;if(!(iw>0&&ih>0))return null;
+  var c=document.createElement("canvas");c.width=iw;c.height=ih;var g=c.getContext("2d");
+  g.drawImage(e.img,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#ffffff";g.fillRect(0,0,iw,ih);
+  var w={};for(var k in e)if(k.charAt(0)!=="_")w[k]=e[k];w.img=c;e._wh=w;e._whI=e.img;return w;
+}
 function tryDrawArt(wx,wy,look,ang,anim,opts){
   opts=opts||{};
   var pose=opts.pose||(opts.dying?"die":opts.spawnP!=null?"spawn":opts.flash?"hurt":opts.atk?"atk":opts.moving?"walk":"idle");
@@ -520,7 +528,10 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
     ctx.drawImage(e.img,-W*fx,-H*fy,W,H);
   }
   if(opts.flash){
-    ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.55;
+    /* v22.2: real white hit-flash — the same sprite (and walking legs) redrawn as a cached white silhouette */
+    var a0=ctx.globalAlpha,we=(!rigOn&&look&&look.kind!=="player")?artWhiteEntry(e):null;
+    if(we){ctx.globalAlpha=a0*0.78;if(!skipLegs)drawSpriteWalk(we,look,anim,pose,H,W,fx,fy);else ctx.drawImage(we.img,-W*fx,-H*fy,W,H);}
+    ctx.globalCompositeOperation="lighter";ctx.globalAlpha=we?0.28:0.55;
     if(typeof ensureFxSpr==="function"){var fls=ensureFxSpr(),flz=Math.max(16,W*0.55);ctx.drawImage(fls,-flz,-H*fy*0.7-flz*0.2,flz*2,flz*2);}
     else{ctx.fillStyle="rgba(255,255,255,0.5)";ctx.beginPath();ctx.ellipse(0,-H*0.35,W*0.35,H*0.4,0,0,7);ctx.fill();}
     ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;

@@ -509,15 +509,10 @@ function sampleType(x,y){
 }
 function sampleSDF(x,y){
   var D=decodeMapData();if(!D||!D.sdf)return 40;
-  /* values are stored at cell centres */
-  var cs=D.cell,c=x/cs-0.5,r=y/cs-0.5,c0=Math.floor(c),r0=Math.floor(r);
-  var fx=c-c0,fy=r-r0;
-  function at(cc,rr){
-    cc=cc<0?0:(cc>=D.cols?D.cols-1:cc);
-    rr=rr<0?0:(rr>=D.rows?D.rows-1:rr);
-    return D.sdf[rr*D.cols+cc]/10;
-  }
-  var a=at(c0,r0),b=at(c0+1,r0),c1=at(c0,r0+1),d=at(c0+1,r0+1);
+  /* values are stored at cell centres. v22.2: no closure per call (it ran ~2000x a frame in World 2) */
+  var cs=D.cell,c=x/cs-0.5,r=y/cs-0.5,c0=Math.floor(c),r0=Math.floor(r),fx=c-c0,fy=r-r0,C=D.cols,R=D.rows,S=D.sdf;
+  var ca=c0<0?0:(c0>=C?C-1:c0),cb=c0+1<0?0:(c0+1>=C?C-1:c0+1),ra=r0<0?0:(r0>=R?R-1:r0),rb=r0+1<0?0:(r0+1>=R?R-1:r0+1);
+  var a=S[ra*C+ca]/10,b=S[ra*C+cb]/10,c1=S[rb*C+ca]/10,d=S[rb*C+cb]/10;
   return a*(1-fx)*(1-fy)+b*fx*(1-fy)+c1*(1-fx)*fy+d*fx*fy;
 }
 function sdfNormal(x,y){
