@@ -37,7 +37,7 @@ PROF_DEF.v=6;PROF_DEF.ultra={};
 function profMigrate6(p){
   if(!p)return p;
   if((p.v|0)<6){
-    try{lsSet("bz_profile_v5_backup",JSON.parse(JSON.stringify(p)));}catch(e){}
+    try{var raw5=typeof BZ_PROF_RAW!=="undefined"&&BZ_PROF_RAW?JSON.parse(BZ_PROF_RAW):null;lsSet("bz_profile_v5_backup",raw5&&(raw5.v|0)===5?raw5:JSON.parse(JSON.stringify(p)));}catch(e){} /* v22.2: byte-identical (raw stored save) */
     p.ultra=p.ultra&&typeof p.ultra==="object"?p.ultra:{};
     p.v=6;p._migratedFrom5=Date.now();
   }
