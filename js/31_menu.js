@@ -55,7 +55,7 @@ mTitle=function(t){
 /* ---------- shared bits ---------- */
 function m23Name(){return (PROF.name&&String(PROF.name).trim())||"Jugador";}
 function m23SanName(s){
-  s=String(s==null?"":s);try{s=s.normalize("NFC");}catch(e){}
+  s=String(s==null?"":s).replace(/<[^>]*>/g,"");try{s=s.normalize("NFC");}catch(e){}
   s=s.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>&"`\\{}\[\]]/g,"").replace(/\s+/g," ").trim();
   var a=Array.from(s);if(a.length>14)a=a.slice(0,14);return a.join("").trim();
 }

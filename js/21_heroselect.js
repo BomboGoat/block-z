@@ -7,10 +7,10 @@ var HSEL={
   classic:{role:"TIRADOR",rar:"INICIAL",rc:"#90a4ae",ulti:"Cañonazo",uDesc:"Abanico masivo de balas que barre todo lo que tienes delante.",wDesc:"Pistola fiable de cadencia alta. Puede cambiarla por escopeta, subfusil, revólver, rifle o lanzagranadas con las cartas.",pas:"Arsenal",pDesc:"Es el único héroe que consigue armas nuevas y las mejora en las rondas.",st:[0.55,0.5,0.72,0.62,0.7,0.7]},
   trueno:{role:"ELEMENTAL",rar:"ÉPICO",rc:"#ab47bc",ulti:"Láser azul",uDesc:"Rayo que apunta solo al zombi más cercano y salta en cadena a 2 más.",wDesc:"Rayos que saltan en cadena de un zombi a otro.",pas:"Sobrecargado",pDesc:"+10 % de daño y algo más de velocidad.",st:[0.5,0.62,0.6,0.66,0.82,0.85]},
   mr:{role:"ASESINO",rar:"MÍTICO",rc:"#e53935",ulti:"Cuchillos en llamas",uDesc:"Lanza un abanico de 6 cuchillos ardientes que atraviesan.",wDesc:"Cuchillos arrojadizos rápidos y precisos.",pas:"Sigiloso",pDesc:"El héroe más rápido del grupo.",st:[0.62,0.58,0.82,0.8,0.46,0.75]},
-  gompa:{role:"TANQUE",rar:"ÉPICO",rc:"#ab47bc",ulti:"Gigante",uDesc:"Crece, salta y aplasta a todo lo que pisa durante 6 s.",wDesc:"Lanza pesas que golpean muy fuerte.",pas:"Culturista",pDesc:"Mucha vida (175) para aguantar en primera línea.",st:[0.82,0.7,0.5,0.45,0.42,0.9]},
+  gompa:{role:"TANQUE",rar:"ÉPICO",rc:"#ab47bc",ulti:"Gigante",uDesc:"Se planta, levanta los brazos y ruge: crece y suelta una onda expansiva que empuja y daña a todos. Sus pisotones hacen daño durante 5 s.",wDesc:"Lanza pesas que golpean muy fuerte.",pas:"Culturista",pDesc:"Mucha vida (175) para aguantar en primera línea.",st:[0.82,0.7,0.5,0.45,0.42,0.9]},
   neizan:{role:"DEMOLEDOR",rar:"LEGENDARIO",rc:"#ffb300",ulti:"Minigun",uDesc:"Saca una minigun y dispara a toda velocidad durante 10 s.",wDesc:"Escopeta de doble cañón: lenta pero devastadora y con mucho empuje.",pas:"Chasis de acero",pDesc:"Medio máquina: recibe un 12 % menos de daño.",st:[0.92,0.94,0.3,0.5,0.42,0.95]}
 };
-var HS_LBL=[["❤️","VIDA","#ef5350"],["💥","DAÑO","#ffb300"],["⚡","CADENCIA","#ffee58"],["👟","VELOCIDAD","#42a5f5"],["🎯","ALCANCE","#66bb6a"],["🌟","ULTI","#ce93d8"]];
+var HS_LBL=[["❤️","VIDA","#ef5350"],["💥","DAÑO","#ffb300"],["⚡","CADENCIA","#ffee58"],["👟","VELOCIDAD","#42a5f5"],["🎯","ALCANCE","#66bb6a"],["🌟","SUPERATAQUE","#ce93d8"]];
 var HSC2={ped:{},snap:null};
 function hsPedestal(col,w){var k=col+"|"+w;if(HSC2.ped[k])return HSC2.ped[k];var K=Math.min(2,dpr||1),c=document.createElement("canvas"),h=w*0.42;c.width=Math.ceil(w*K);c.height=Math.ceil(h*K);var g=c.getContext("2d");g.scale(K,K);
   var gr=g.createRadialGradient(w/2,h/2,2,w/2,h/2,w/2);gr.addColorStop(0,"rgba(255,255,255,0.35)");gr.addColorStop(0.35,cuHexA2(col,0.55));gr.addColorStop(1,cuHexA2(col,0));g.fillStyle=gr;g.save();g.scale(1,0.42);g.beginPath();g.arc(w/2,h/2/0.42,w/2,0,7);g.fill();g.restore();
@@ -72,7 +72,7 @@ drawHeroes=function(){
   mPanel(px,py,pw2,ph,14,0.9);
   /* weapon + ulti chips */
   var cw=(iw-8)/2;
-  [[HS_WI[h.id]||"🔫",h.wpn,"ARMA"],["🌟",D.ulti,"ULTI"]].forEach(function(r,j){var xx=ix+j*(cw+8);ctx.fillStyle="rgba(255,255,255,0.07)";roundRect(ctx,xx,y,cw,34,9);ctx.fill();ctx.strokeStyle=j?"rgba(206,147,216,0.6)":cuHexA2(pal,0.6);ctx.lineWidth=1.5;roundRect(ctx,xx,y,cw,34,9);ctx.stroke();
+  [[HS_WI[h.id]||"🔫",h.wpn,"ARMA"],["🌟",D.ulti,"SUPERATAQUE"]].forEach(function(r,j){var xx=ix+j*(cw+8);ctx.fillStyle="rgba(255,255,255,0.07)";roundRect(ctx,xx,y,cw,34,9);ctx.fill();ctx.strokeStyle=j?"rgba(206,147,216,0.6)":cuHexA2(pal,0.6);ctx.lineWidth=1.5;roundRect(ctx,xx,y,cw,34,9);ctx.stroke();
     mText(r[0],xx+16,y+17,15,"#fff","center","700",0);mText(r[2],xx+32,y+10,8.5,j?"#e1bee7":pal,"left","900",2);mText(r[1],xx+32,y+23,12,"#fff","left","900",2.5);});
   y+=44;
   /* stat bars */
@@ -131,7 +131,7 @@ function hsDrawInfo(h,D,pal){
   var col=(w-48)/2,lx=x+18,rx=x+30+col,yy=y+46;
   function sect(ix,iy,icon,title,name,desc,c){mText(icon+"  "+title,ix,iy,10,c,"left","900",2.5);mText(name,ix,iy+16,13,"#fff","left","900",3);ctx.font="600 11px system-ui";ctx.fillStyle="#d8d0e8";ctx.textAlign="left";ctx.textBaseline="middle";
     var words=desc.split(" "),line="",ly=iy+32,k;for(k=0;k<words.length;k++){var t2=line+words[k]+" ";if(ctx.measureText(t2).width>col&&line){ctx.fillText(line,ix,ly);ly+=13;line=words[k]+" ";}else line=t2;}if(line){ctx.fillText(line,ix,ly);ly+=13;}return ly+6;}
-  var ly=sect(lx,yy,HS_WI[h.id]||"🔫","ARMA",h.wpn,D.wDesc,pal);ly=sect(lx,ly,"🌟","ULTI",D.ulti,D.uDesc,"#e1bee7");ly=sect(lx,ly,"🛡️","PASIVA",D.pas,D.pDesc,"#b9f6ca");
+  var ly=sect(lx,yy,HS_WI[h.id]||"🔫","ARMA",h.wpn,D.wDesc,pal);ly=sect(lx,ly,"🌟","SUPERATAQUE",D.ulti,D.uDesc,"#e1bee7");ly=sect(lx,ly,"🛡️","PASIVA",D.pas,D.pDesc,"#b9f6ca");
   /* card highlights */
   mText("🃏  CARTAS DESTACADAS",rx,yy,10,"#ffe08a","left","900",2.5);
   var mine=UPGRADE_DEFS.filter(function(d){return d.hero===h.id;}),cards=mine.filter(function(d){return d.id.indexOf("hc_")===0;}).sort(function(a,b){return b.fixedR-a.fixedR;}),

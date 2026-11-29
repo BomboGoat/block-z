@@ -697,13 +697,13 @@ function buildUpgradeCard(def,ri){
   else if(def.weapon==="rifle")card.desc="Cadencia firme y buen alcance.";
   else if(def.weapon==="gl")card.desc="Granadas explosivas de gran potencia.";
   else if(def.kind==="wpnUp")card.desc=def.desc||"Mejora tu arma actual.";
-  else if(def.flag==="doubleJump")card.desc="Tu super es un dash más largo (dos cargas)";
+  else if(def.flag==="doubleJump")card.desc="Tu Superataque es un dash más largo (dos cargas)";
   else if(def.flag==="tripleJump")card.desc="Dash aún más largo con tres cargas";
   else if(def.flag==="pierce")card.desc="Tus balas atraviesan a varios enemigos";
   else if(def.flag==="hasMelee")card.desc="Ataque cuerpo a cuerpo automático cercano";
   else if(def.flag==="hasShield")card.desc="Un escudo que absorbe un golpe cada 6s";
-  else if(def.flag==="hasDash")card.desc="El super se convierte en un dash ofensivo";
-  else if(def.flag==="stomp")card.desc="Al usar el super sueltas una onda de choque";
+  else if(def.flag==="hasDash")card.desc="El Superataque se convierte en un dash ofensivo";
+  else if(def.flag==="stomp")card.desc="Al usar el Superataque sueltas una onda de choque";
   else if(def.flag==="hasOrbit")card.desc="Hojas que giran a tu alrededor";
   else if(def.flag==="hasChain")card.desc="El daño salta a un enemigo cercano";
   else if(def.flag==="hasRevive")card.desc="Revives una vez al morir";
@@ -731,7 +731,7 @@ function buildUpgradeCard(def,ri){
   else if(def.flag==="sparkOnHit")card.desc="El impacto chisporrotea a otros";
   else if(def.flag==="bloodlust")card.desc="Cada baja te hace más fuerte";
   else if(def.flag==="chainJumps")card.desc="Tus rayos saltan a un zombi más";
-  else if(def.flag==="bigStorm")card.desc="La tormenta del super es más amplia";
+  else if(def.flag==="bigStorm")card.desc="La tormenta del Superataque es más amplia";
   else if(def.flag==="wideSlash")card.desc="El cuchillo llega más lejos";
   else if(def.flag==="bleedSlash")card.desc="Los cortes dejan sangrando";
   else if(def.flag==="heavyBell")card.desc="Tus pesas hacen más daño";

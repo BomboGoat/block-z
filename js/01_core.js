@@ -116,8 +116,8 @@ var UPGRADE_DEFS=[
 {id:"meteors",name:"Meteoritos",icon:"☄️",once:1,minR:3,flag:"meteors",desc:"Caen meteoritos sobre los zombis cercanos",plus:["Área"],minus:[]},
 {id:"chainBoom",name:"Reacción",icon:"💥",once:1,minR:2,flag:"chainBoom",desc:"Los enemigos explotan al morir",plus:["Explosión"],minus:[]},
 {id:"dashFire",name:"Estela ígnea",icon:"🔥",once:1,minR:2,flag:"dashFire",desc:"El dash deja un rastro de fuego",plus:["Fuego","Dash"],minus:[]},
-{id:"superCharge",name:"Super carga",icon:"🔋",once:1,minR:1,flag:"superCharge",desc:"La super se carga un 35% más rápido",plus:["Super"],minus:[]},
-{id:"superCD",name:"Super rápido",icon:"⏱️",once:1,minR:2,flag:"superCD",desc:"La super cuesta un 25% menos",plus:["Super"],minus:[]},
+{id:"superCharge",name:"Carga de Superataque",icon:"🔋",once:1,minR:1,flag:"superCharge",desc:"El Superataque se carga un 35% más rápido",plus:["Superataque"],minus:[]},
+{id:"superCD",name:"Superataque rápido",icon:"⏱️",once:1,minR:2,flag:"superCD",desc:"El Superataque cuesta un 25% menos",plus:["Superataque"],minus:[]},
 {id:"frenzy",name:"Frenesí",icon:"😤",once:1,minR:2,flag:"frenzy",desc:"Cada baja sube la cadencia durante unos segundos",plus:["Cadencia"],minus:[]},
 {id:"critBolt",name:"Rayo crítico",icon:"⚡",once:1,minR:2,flag:"critBolt",desc:"Los críticos lanzan un rayo extra",plus:["Crítico","Electricidad"],minus:[]},
 {id:"blackHole",name:"Agujero negro",icon:"🌀",once:1,minR:3,exclusive:1,flag:"blackHole",desc:"Un mini agujero negro atrae y daña a los zombis",plus:["Control","Daño"],minus:[]},
@@ -140,7 +140,7 @@ var UPGRADE_DEFS=[
 {id:"hero_nzSlug",name:"Bala slug",icon:"🔩",once:1,minR:2,hero:"neizan",desc:"Cada disparo suma una bala pesada que atraviesa",plus:["Perforación"],minus:[]},
 {id:"hero_nzKnock",name:"Retroceso brutal",icon:"🦾",once:1,minR:1,hero:"neizan",desc:"Los perdigones empujan mucho más lejos",plus:["Empuje"],minus:[]},
 {id:"hero_nzDouble",name:"Ambos cañones",icon:"🔥",once:1,minR:3,hero:"neizan",desc:"Tras cada disparo suelta el segundo cañón",plus:["Ráfaga doble"],minus:[]},
-{id:"hero_nzMini",name:"Munición extra",icon:"🔫",once:1,minR:2,hero:"neizan",desc:"La minigun dura 3 s más y dispara un 20% más rápido",plus:["Super"],minus:[]},
+{id:"hero_nzMini",name:"Munición extra",icon:"🔫",once:1,minR:2,hero:"neizan",desc:"La minigun dura 3 s más y dispara un 20% más rápido",plus:["Superataque"],minus:[]},
 {id:"hero_nzArmor",name:"Chasis blindado",icon:"🛡️",once:1,minR:1,hero:"neizan",desc:"+30 de vida máxima y un 15% menos de daño recibido",plus:["Defensa"],minus:[]}
 ];
 var bootErrorEl=document.getElementById("bootError");
@@ -179,11 +179,11 @@ function rngPick(rng,arr){return arr[(rng()*arr.length)|0];}
 function rngRange(rng,a,b){return a+rng()*(b-a);}
 var selectedHero="classic";
 var HEROES=[
-{id:"classic",name:"Eric",desc:"Equilibrado. Super Cañonazo: abanico masivo de balas.",hp:130,spd:100,dmg:100,wpn:"Pistola",col:"#1565c0"},
+{id:"classic",name:"Eric",desc:"Equilibrado. Superataque Cañonazo: abanico masivo de balas.",hp:130,spd:100,dmg:100,wpn:"Pistola",col:"#1565c0"},
 {id:"trueno",name:"Tro",desc:"Rayos en cadena y un láser que apunta solo.",hp:120,spd:105,dmg:115,wpn:"Rayos",col:"#ffd54f"},
-{id:"mr",name:"Mr.",desc:"Cuchillo ágil. Super: abanico de cuchillos en llamas.",hp:150,spd:115,dmg:100,wpn:"Cuchillo",col:"#37474f"},
-{id:"gompa",name:"Gompa",desc:"Culturista. Super Gigante: crece, salta y aplasta.",hp:175,spd:88,dmg:100,wpn:"Pesas",col:"#6d4c41"},
-{id:"neizan",name:"Neizan",desc:"Medio hombre, medio máquina. Super: Minigun 10 s.",hp:185,spd:92,dmg:120,wpn:"Escopeta doble",col:"#b71c1c"}
+{id:"mr",name:"Mr.",desc:"Cuchillo ágil. Superataque: abanico de cuchillos en llamas.",hp:150,spd:115,dmg:100,wpn:"Cuchillo",col:"#37474f"},
+{id:"gompa",name:"Gompa",desc:"Culturista. Superataque Gigante: ruge, crece y su onda expansiva empuja a todos.",hp:175,spd:88,dmg:100,wpn:"Pesas",col:"#6d4c41"},
+{id:"neizan",name:"Neizan",desc:"Medio hombre, medio máquina. Superataque: Minigun 10 s.",hp:185,spd:92,dmg:120,wpn:"Escopeta doble",col:"#b71c1c"}
 ];
 function makePlayerLook(){return{kind:"player",hero:"classic",skin:"#d2a679",skinShadow:"#a67c52",skinLight:"#e8c4a0",hair:"#2c1810",brow:"#1a1008",eye:"#2e4a3e",eyeWhite:"#e8e4d9",hoodie:"#1565c0",hoodieDark:"#0d47a1",hoodieLight:"#42a5f5",pants:"#1a237e",pantsDark:"#0d1540",shoe:"#1a1a1a",cap:"#8b1a1a",capBrim:"#5c1010",stubble:1};}
 function makeHeroLook(id){

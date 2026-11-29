@@ -91,6 +91,7 @@ function drawHero(){
   if(p.hero==="neizan"&&!(p.miniT>0)&&!(p.miniSpin>0)&&(game.time-(p.nzLast||-9))>0.9){var fa=p.faceAng!=null?p.faceAng:(p.facing||0);aimA=Math.cos(fa)>=0?0.35:Math.PI-0.35;}
   var heroOpts={h:40,r:p.r,scale:p.scale||1,moving:Math.abs(p.vx)+Math.abs(p.vy)>20,wpn:wpn,aim:aimA,twoHand:two,muzzle:p.muzzle,flash:p.flash>0,lift:(p.grabbed?26:0)+(p.airH||0),cacheHand:1,nzKick:p.nzKick||0,heavy:(p.miniT>0||p.miniSpin>0)?1:0};
   if(game.state==="hell_final"){heroOpts.wpn=null;heroOpts.moving=0;}
+  else if(p.gRoarT>0&&p.hero==="gompa"&&!(p.look&&p.look.tint&&typeof REAL_SKINS!=="undefined"&&REAL_SKINS[p.look.tint]&&REAL_SKINS[p.look.tint].gompa_f)){heroOpts.pose="roar";heroOpts.wpn=null;heroOpts.moving=0;} /* v23.0: Gompa's Superataque roar */
   else if(p.laserT>0){heroOpts.pose="laser";heroOpts.wpn=null;heroOpts.moving=0;}
   else if(p.atkT>0||p.meleeSwing>0||p.muzzle>0){heroOpts.pose="atk";heroOpts.atk=1;heroOpts.atkT=p.atkT||p.meleeSwing||p.muzzle;heroOpts.atkMax=p.atkMax||0.2;heroOpts.atkKind=p.atkKind;heroOpts.meleeSwing=p.meleeSwing||0;}
   heroOpts.back=p.backT||0;
@@ -470,7 +471,7 @@ function drawHowTo(){
   ctx.fillStyle="rgba(0,0,0,0.84)";ctx.fillRect(0,0,SW,SH);
   ctx.textAlign="center";ctx.fillStyle="#ffc107";ctx.font="bold 22px system-ui";ctx.fillText("Cómo jugar",SW/2,layout.safe.t+50);
   ctx.fillStyle="#ecf0f1";ctx.font="13px system-ui";ctx.textAlign="left";
-  var lines=["• Joystick izquierdo (donde pongas el pulgar)","• Elige personaje antes de jugar","• Atacas al enemigo más cercano","• Super (derecha): apúntala con su joystick","• Arbustos: te esconden","• Jefes en las rondas 3, 6 y 10"];
+  var lines=["• Joystick izquierdo (donde pongas el pulgar)","• Elige personaje antes de jugar","• Atacas al enemigo más cercano","• Superataque (derecha): apúntalo con su joystick","• Arbustos: te esconden","• Jefes en las rondas 3, 6 y 10"];
   var y=layout.safe.t+90;for(var i=0;i<lines.length;i++){ctx.fillText(lines[i],24+layout.safe.l,y);y+=24;}
   layoutMenuButtons();if(howToBack)drawUIButton(howToBack,"#95a5a6");
 }

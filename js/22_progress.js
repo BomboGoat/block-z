@@ -142,12 +142,12 @@ function chestOpenStart(r,slot){
 /* ---------- missions ---------- */
 var MISS_DAILY=[
   {t:"kill",n:[120,180,250],x:150,d:"Elimina {n} zombis"},{t:"play",n:[2,3],x:120,d:"Juega {n} partidas"},
-  {t:"ulti",n:[3,5,8],x:150,d:"Usa la ulti {n} veces"},{t:"round",n:[4,5,6],x:180,d:"Llega a la ronda {n}"},
+  {t:"ulti",n:[3,5,8],x:150,d:"Usa el Superataque {n} veces"},{t:"round",n:[4,5,6],x:180,d:"Llega a la ronda {n}"},
   {t:"boss",n:[1,2],x:200,d:"Derrota {n} jefe{s}"},{t:"winh",n:[1],x:250,d:"Gana una partida con {h}"},{t:"win",n:[1],x:220,d:"Gana una partida"}
 ];
 var MISS_WEEKLY=[
   {t:"kill",n:[1200,1800],x:600,d:"Elimina {n} zombis"},{t:"play",n:[10,14],x:500,d:"Juega {n} partidas"},
-  {t:"ulti",n:[25,40],x:550,d:"Usa la ulti {n} veces"},{t:"boss",n:[6,9],x:650,d:"Derrota {n} jefes"},
+  {t:"ulti",n:[25,40],x:550,d:"Usa el Superataque {n} veces"},{t:"boss",n:[6,9],x:650,d:"Derrota {n} jefes"},
   {t:"win",n:[3,5],x:800,d:"Gana {n} partidas"},{t:"hell",n:[1],x:900,d:"Derrota a Vorgath"},{t:"round",n:[8],x:600,d:"Llega a la ronda {n}"}
 ];
 var MISS_ICON={kill:"🧟",play:"🎮",ulti:"🌟",round:"🌊",boss:"👹",winh:"🦸",win:"🏆",hell:"🌀"};
@@ -159,7 +159,7 @@ function missMake(pool,k){
     out.push(m);}
   return out;
 }
-function missText(m){return m.d.replace("{n}",fmtN(m.n)).replace("{s}",m.n>1?"s":"").replace("{h}",p21HeroName(m.h));}
+function missText(m){return String(m.d).replace("Usa la ulti","Usa el Superataque").replace("{n}",fmtN(m.n)).replace("{s}",m.n>1?"s":"").replace("{h}",p21HeroName(m.h));}
 function missRefresh(){
   var M=PROF.miss,dk=dayKey(),wk=weekKey(),ch=0;
   if(M.day!==dk){M.day=dk;M.daily=missMake(MISS_DAILY,3);ch=1;}

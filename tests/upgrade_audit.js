@@ -45,7 +45,7 @@ const SUPER_E=["crowd","dmg",">",null,{T:4}];
  await pg.evaluate(()=>{window.__hold=1;window.startFireLoop=function(){};});
  const rows=[],base={};
  for(const hero of HEROES){
-  const pool=await pg.evaluate(h=>__UA.pool(h),hero);pool.push({id:"__super",name:"SUPER (ulti)",desc:"La habilidad definitiva del héroe"});
+  const pool=await pg.evaluate(h=>__UA.pool(h),hero);pool.push({id:"__super",name:"SUPERATAQUE",desc:"La habilidad definitiva del héroe"});
   for(const c of pool){
    let e=c.id==="__super"?SUPER_E:(HERO_E[hero]&&HERO_E[hero][c.id])||E[c.id];
    if(!e){rows.push({hero,id:c.id,name:c.name,desc:c.desc,result:"NO TEST"});console.log(hero,c.id,"NO TEST");continue;}

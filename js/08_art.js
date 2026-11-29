@@ -4,7 +4,7 @@ var ART_MAP={
   classic:{f:"classic_f",b:"classic_b"},
   trueno:{f:"trueno_f",laser:"trueno_laser_f"},
   mr:{f:"mr_f"},
-  gompa:{f:"gompa_f"},
+  gompa:{f:"gompa_f",roar:"gompa_roar_f"},
   neizan:{f:"neizan_f"},
   colossus:{f:"colossus_f"},
   home:{f:"icaro_f"},
@@ -49,6 +49,7 @@ function artEntry(look,dir,pose){
   var k=artLookKey(look);if(!k||!ART_MAP[k])return null;
   var away=dir===5||dir===6||dir===7, name=away&&ART_MAP[k].b?ART_MAP[k].b:ART_MAP[k].f;
   if(pose==="laser"&&k==="trueno"&&ART_MAP[k].laser)name=ART_MAP[k].laser;
+  if(pose==="roar"&&ART_MAP[k].roar&&ART.imgs[ART_MAP[k].roar])name=ART_MAP[k].roar;
   var img=ART.imgs[name],meta=ART.meta[name];
   if(!img||!img.width||!meta)return null;
   if(look.tint)img=artTint(name,img,look.tint);
@@ -500,6 +501,7 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
   else if(pose==="idle"){bob=rigOn?0:Math.sin((game.time||anim||0)*2)*1.4*sc;sy=rigOn?1:1+Math.sin((game.time||0)*2)*0.015;}
   else if(pose==="hurt"){bob=2*sc;tilt=-0.08;}
   else if(pose==="atk"){tilt=0.05;sx=1.04;sy=0.96;}
+  else if(pose==="roar"){var rr=(game.time||0)*40;tilt=Math.sin(rr)*0.03;sx=1+Math.sin(rr*0.5)*0.015;sy=1-Math.sin(rr*0.5)*0.015;}
   if((opts.atkT>0||opts.meleeSwing>0||(opts.muzzle>0&&pose!=="laser"))&&pose!=="die"&&pose!=="spawn"&&pose!=="laser"){
     var maxT=opts.atkMax||0.2,tLeft=opts.atkT||opts.meleeSwing||opts.muzzle||0,atkU=1-clamp(tLeft/Math.max(0.06,maxT),0,1);
     if(atkU<0.28)atkFwd=-(atkU/0.28)*0.85;

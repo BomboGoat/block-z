@@ -766,7 +766,7 @@ function drawCredits(){
 function drawHowToMenu(){
   menuBg(0.5);mBack();mTitle("Cómo jugar");
   var s=layout.safe,w=Math.min(560,SW-s.l-s.r-24),x=(SW-w)/2,y=s.t+50,h=SH-s.b-10-y;mPanel(x,y,w,h,14,0.9);
-  var L=[["🕹️","Mueve con el joystick (aparece donde pongas el pulgar)"],["🎯","Atacas solo al enemigo más cercano"],["💥","Super: arrástrala desde su botón para apuntar"],["🌾","El trigo y los arbustos te esconden"],["🏛️","Puedes entrar en las ruinas"],["👹","Jefes en las rondas 3, 6 y 8 · Vorgath al final"],["🎁","Gana XP y monedas para desbloquear aspectos, estelas y ventajas"]],i;
+  var L=[["🕹️","Mueve con el joystick (aparece donde pongas el pulgar)"],["🎯","Atacas solo al enemigo más cercano"],["💥","Superataque: arrástralo desde su botón para apuntar"],["🌾","El trigo y los arbustos te esconden"],["🏛️","Puedes entrar en las ruinas"],["👹","Jefes en las rondas 3, 6 y 8 · Vorgath al final"],["🎁","Gana XP y monedas para desbloquear aspectos, estelas y ventajas"]],i;
   for(i=0;i<L.length;i++){var ly=y+20+i*Math.min(30,(h-26)/L.length);mText(L[i][0],x+24,ly,15,"#fff","center","700",0);mText(L[i][1],x+44,ly,12,"#ece4f8","left","700",2.5);}
 }
 function drawToasts(){
