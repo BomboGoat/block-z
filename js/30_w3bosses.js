@@ -293,8 +293,7 @@ function w3Cam(tx,ty,k){if(typeof cabCam==="function")return cabCam(tx,ty,k);gam
 function w3KidStart(){
   var p=game.player;
   W3B.cine={k:"kid",t:0,skip:!!(PROF.cine&&PROF.cine.w3kid),bub:"",bubT:0,who:0,flash:0,yx:p.x,yy:p.y-46,yl:0,yf:-1,ya:1,kx:p.x,ky:p.y-92,ka:0,kl:0,pa:0,grab:0};
-  game.state="w3_cine";p.vx=p.vy=0;p.aimAng=p.facing=-1.57;
-  try{stopMusic();}catch(e){}
+  game.state="w3_cine";p.vx=p.vy=0;p.aimAng=p.facing=-1.57;try{startMusic("thanos");}catch(e){} /* dark abismo bed under the kidnap; "play" starts when the run does */
 }
 function w3CineSkip(){
   var C=W3B.cine;if(!C||!C.skip||C.t<0.4)return;
@@ -351,8 +350,7 @@ function w3YoshiStart(){
   game.zombies.push(z);game.boss=z;game.bossSpawned=1;game.bossFight=0;
   W3B.korv={x:552,y:268,a:0,lift:0};
   W3B.cine={k:"ent",t:0,skip:!!(PROF.cine&&PROF.cine.w3ent),bub:"",bubT:0,who:0,flash:0,iris:1};
-  game.state="w3_cine";game.camX=552;game.camY=330;
-  try{stopMusic();}catch(e){}
+  game.state="w3_cine";game.camX=552;game.camY=330;try{startMusic("thanos");}catch(e){}
 }
 function w3EntUpdate(C,dt,p){
   var t=C.t,z=game.boss,K=W3B.korv,base=w3Base();if(!z){game.state="playing";W3B.cine=null;return;}
@@ -388,7 +386,7 @@ function w3YoshiDefeated(z){
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
   W3B.korv={x:z.x,y:z.y-70,a:0,lift:0,ghost:1};
   W3B.cine={k:"win",t:0,bub:"",bubT:0,who:0,flash:0,pur:0};game.state="w3_cine";
-  try{stopMusic();}catch(e){}
+  try{startMusic("menu");}catch(e){} /* the new theme carries the reunion into CONTINUARÁ */
   w3Sfx("w3_whimper",1);shake(12);
   w3GrantReward();
 }
@@ -537,7 +535,8 @@ function w3NameCard(name,sub,a,hb,cols){
   var fs=Math.round(Math.min(60,SH*0.15,SW*0.075)),py=SH-hb-Math.round(fs*0.62)-8,sp=1+0.25*(1-a);
   ctx.translate(SW/2,py);ctx.scale(sp,sp);
   ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a*0.5;ctx.drawImage(glowSpr("#ff3d00"),-fs*3,-fs*1.4,fs*6,fs*2);ctx.restore();
-  ctx.font="900 "+fs+"px system-ui";ctx.strokeStyle="rgba(24,4,0,0.95)";ctx.lineWidth=10;ctx.strokeText(name,0,0);
+  ctx.font="900 "+fs+"px system-ui";var mw=SW-(layout.safe?layout.safe.l+layout.safe.r:0)-48,tw=ctx.measureText(name).width+10;if(tw>mw){fs=Math.max(18,Math.floor(fs*mw/tw));ctx.font="900 "+fs+"px system-ui";} /* long titles shrink to fit the safe width */
+  ctx.strokeStyle="rgba(24,4,0,0.95)";ctx.lineWidth=Math.max(6,Math.round(fs/6));ctx.strokeText(name,0,0);
   var g=ctx.createLinearGradient(0,-fs,0,0);cols=cols||["#fff8e1","#ffab40","#ff3d00"];g.addColorStop(0,cols[0]);g.addColorStop(0.55,cols[1]);g.addColorStop(1,cols[2]);ctx.fillStyle=g;ctx.fillText(name,0,0);
   if(sub){ctx.font="900 "+Math.round(fs*0.28)+"px system-ui";ctx.lineWidth=5;ctx.strokeText(sub,0,fs*0.44);ctx.fillStyle="#ffe0b2";ctx.fillText(sub,0,fs*0.44);}
   ctx.restore();
