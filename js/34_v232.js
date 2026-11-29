@@ -339,7 +339,8 @@ function v232SynthBank(ac){
   return B;
 }
 ["ui_tap","ui_back","ui_tab","ui_buy","ui_chest","ui_error","ui_hover"].forEach(function(n){if(typeof SFX_UI!=="undefined")SFX_UI[n]=1;});
-function v232SndReady(){if(V232.snd===1)return true;if(V232.snd===-1||!audio||!audio.ctx)return false;try{var B=v232SynthBank(audio.ctx);for(var k in B)audio.sfxBuf[k]=B[k];V232.snd=1;}catch(e){V232.snd=-1;}return V232.snd===1;}
+function v232SndReady(){if(V232.snd===1)return true;if(V232.snd===-1||!audio||!audio.ctx||!audio.sfxBuf)return false; /* the first tap can arrive before the audio unlock creates sfxBuf: wait, never give up for the session */
+  try{var B=v232SynthBank(audio.ctx);for(var k in B)audio.sfxBuf[k]=B[k];V232.snd=1;}catch(e){V232.sndFail=(V232.sndFail||0)+1;if(V232.sndFail>=5)V232.snd=-1;}return V232.snd===1;}
 function v232Snd(n,vol){var now=performance.now();if(V232.lastSnd[n]&&now-V232.lastSnd[n]<70)return;V232.lastSnd[n]=now;if(!v232SndReady())return;try{V232.snd2=1;sfx(n,vol||({ui_tap:0.55,ui_back:0.5,ui_tab:0.5,ui_buy:0.7,ui_chest:0.75,ui_error:0.55,ui_hover:0.25})[n]);}catch(e){}V232.snd2=0;V232.log=(V232.log||[]).concat([n]).slice(-20);}
 (function(){var _ea=ensureAudio;ensureAudio=function(){var r=_ea.apply(this,arguments);try{v232SndReady();}catch(e){}return r;};})();
 (function(){
