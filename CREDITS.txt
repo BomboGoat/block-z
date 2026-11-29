@@ -398,3 +398,9 @@ Boss: Yoshi Infernal: "Epic Boss Battle [Seamlessly Looping]"
   Source: https://opengameart.org/content/boss-battle-music
   License: CC0 1.0 Universal
   File: assets/mus2/yoshi.mp3 (loop 2.75-65.82 s = 45.99 bars (feature match 1.591, seam xcorr 0.236, 0.8 s crossfade))
+
+Yoshi cave — allied heroes arrival + final fight (v23.2): "Final Stand"
+  Author: Centurion_of_war
+  Source: https://opengameart.org/content/final-stand-0
+  License: CC0 1.0 Universal
+  File: assets/mus2/allies.mp3 (whole file (designed loop), 42.67 s)
