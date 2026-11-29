@@ -95,7 +95,7 @@ function drawLighting(){
   if(!GFX.lights||!game)return;
   var sc=layout.scale,t=game.time||0,i,s,o,flick;
   /* dusk grade — warm, matches the title art */
-  ctx.fillStyle=(typeof WORLD!=="undefined"&&WORLD.cur===2)?"rgba(6,24,58,0.09)":"rgba(28,10,6,0.07)";ctx.fillRect(0,0,SW,SH);
+  ctx.fillStyle=(typeof WORLD!=="undefined"&&WORLD.cur===2)?"rgba(6,24,58,0.09)":(typeof WORLD!=="undefined"&&WORLD.cur===3)?"rgba(60,6,0,0.08)":"rgba(28,10,6,0.07)";ctx.fillRect(0,0,SW,SH);
   ctx.globalCompositeOperation="lighter";
   if(map&&map.lamps){
     for(i=0;i<map.lamps.length;i++){
