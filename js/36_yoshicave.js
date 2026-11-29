@@ -127,7 +127,6 @@ function ycIntroLines(){
 function ycPortalPos(){var p=game.player,D=YC_DATA;var x=clamp(p.x,D.w*0.3,D.w*0.7),y=Math.min(D.h-90,p.y+70);if(sampleSDF(x,y)<40){x=D.center.x;y=D.center.y+70;}return {x:x,y:y};}
 function ycMakeAlly(id,i,n,P){
   var a=createPlayer();applyHero(a,id);a.isAlly=1;a.idx=i;a.name=ycHeroName(id);a.role=YC_ROLE[id]||YC_ROLE.classic;
-  try{if(typeof heroSkinLook==="function"){var L=heroSkinLook(id);if(L)a.look=L;}}catch(e){}
   a.maxHp=Math.round(a.maxHp*1.5);a.hp=a.maxHp;a.damageMul*=1.2;a.superCd=rand(6,10);a.x=P.x;a.y=P.y;a.vx=a.vy=0;a.invuln=1.5;a.super=0;a.fireTimer=rand(0.3,0.9);
   a.slot=0;a.orbit=(i%2?1:-1)*rand(0.18,0.3);a.orbT=rand(3,6);a.anim=0;a.legPh=0;a.faceAng=1.57;a.bodyAng=1.57;a.aimAng=1.57;a.spawnT=0;a.down=0;
   a.ycSt={stuckT:0,lx:a.x,ly:a.y,chk:0,unT:0,lastA:null,flips:0,moveT:0,pathLen:0,retreatT:0,superN:0,dmg:0,hits:0,downs:0};
