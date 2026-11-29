@@ -280,7 +280,8 @@ drawUpgradeUI=function(){
       ctx.textAlign="center";ctx.font="32px system-ui";ctx.fillStyle="#fff";ctx.fillText(up.icon,0,y0+ip+22+38+11);
       ctx.font="800 15px system-ui";ctx.fillStyle="#fff";var ny=wrapTextH(up.name,0,y0+ip+22+38+30+20,w-20,17);
       if(up.def&&up.def.hero){ctx.font="800 9px system-ui";ctx.fillStyle=R.glow;ctx.fillText("★ CARTA DE HÉROE ★",0,ny+14);ny+=12;}
-      ctx.fillStyle="#d7dce4";ctx.font="12px system-ui";wrapText(up.desc,0,ny+20,w-18,15);
+      ctx.fillStyle="#d7dce4";ctx.font="12px system-ui";var dy2=wrapText(up.desc,0,ny+20,w-18,15);
+      if(up.bonus&&up.bonus.length&&typeof c232DrawBonus==="function")c232DrawBonus(up,R,dy2,w,h,ip);
       var tr=up.trade||[],t,tw=0,parts=[];ctx.font="700 11px system-ui";ctx.textAlign="left";
       for(t=0;t<tr.length;t++){parts[t]=tr[t].s+(t<tr.length-1?"  ":"");tw+=ctx.measureText(parts[t]).width;}
       var tx=-tw/2,ty=h/2-ip-10;for(t=0;t<tr.length;t++){ctx.fillStyle=tr[t].c;ctx.fillText(parts[t],tx,ty);tx+=ctx.measureText(parts[t]).width;}

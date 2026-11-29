@@ -683,7 +683,7 @@ function drawExtraAbilities(){
 }
 function onExtraKill(z){
   var p=game&&game.player;if(!p||!z)return;
-  if(p.vampKill)p.hp=Math.min(p.maxHp,p.hp+(p.maxHp*0.06));
+  if(p.vampKill)p.hp=Math.min(p.maxHp,p.hp+(p.maxHp*(p.vampKillV||0.06)));
   if(p.frenzy){p.frenzyT=Math.min(3,(p.frenzyT||0)+0.45);p.frenzyStacks=Math.min(8,(p.frenzyStacks||0)+1);}
   if(p.chainBoom&&!z._chained){z._chained=1;explodeAt(z.x,z.y,42,14*p.damageMul,{friendly:1});}
 }
