@@ -9,7 +9,7 @@
 var M23={mus:{url:"assets/mus/menu23.mp3",pre:0.5,len:60,buf:null,ab:null,src:null,loading:0,fail:0},tab:0,inp:null,nameRect:null,motes:null,vig:null,u:1};
 /* ---------- music: decoded buffer, loopStart/loopEnd exactly one loop apart (pre/post-roll in the file absorbs decoder offsets) ---------- */
 function m23FetchMusic(){var M=M23.mus;if(M.ab||M.loading||M.fail)return;M.loading=1;
-  try{fetch(M.url+"?v=23.2").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
+  try{fetch(M.url+"?v=23.3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
 function m23DecodeMusic(){var M=M23.mus;if(M.buf||!M.ab||!audio.ctx||M.decoding)return;M.decoding=1;var ab=M.ab;M.ab=null;
   function ok(b){M.buf=b;M.decoding=0;m23InstallBed();}function bad(){M.decoding=0;M.fail=1;}
   try{var pr=audio.ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.catch)pr.catch(bad);}catch(e){bad();}}

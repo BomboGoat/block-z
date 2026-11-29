@@ -17,7 +17,7 @@
 var YC={img:null,loading:0,inside:0,q:null,fall:null,portal:null,fight:0,allies:[],hpMul:1,tgt:null,tgtT:0,stats:null,ent:0};
 var YC_ROLE={classic:{pref:150,melee:0,col:"#ffd54f"},trueno:{pref:140,melee:0,col:"#82b1ff"},neizan:{pref:125,melee:0,col:"#ff8a65"},gompa:{pref:105,melee:0,col:"#a5d6a7"},mr:{pref:44,melee:1,col:"#ce93d8"}};
 function ycOn(){return typeof WORLD!=="undefined"&&WORLD.cur===3&&typeof YC_DATA!=="undefined";}
-function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=23.2";})();}
+function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=23.3";})();}
 function ycReady(){return !!(YC.img&&typeof w3Ready==="function"&&w3Ready());}
 function ycReset(){
   if(YC.inside&&typeof W3!=="undefined"&&W3.img&&typeof ART!=="undefined"){ART.arena=W3.img;if(typeof W3_DATA!=="undefined")MAP_DATA=W3_DATA;}
@@ -419,3 +419,146 @@ function ycWarmStep(){var L=YC.warm;if(!L||!L.length||typeof rigWarm!=="function
   YC.warm=null;}
 (function(){var _mt=menuGameTick;menuGameTick=function(dt){var r=_mt.apply(this,arguments);try{if(YC.warm&&game&&game.player){ycWarmStep();if(typeof w3BakeOne==="function")w3BakeOne();}}catch(e){YC.warm=null;}return r;};
   var _st=window.__yc.state;window.__yc.state=function(){var o=_st.apply(this,arguments);o.warm=YC.warm?ycWarmLeft():0;return o;};})();
+
+/* ======================================================================================================
+   v23.3 — EPIC PORTAL CINEMATIC (Eric t177u: "que el portal esté mejor hecho, más currado, con cinemática épica").
+   Phases (t = seconds since the portal starts):
+     A 0–1.6  silence (music fades), rumble, cinema bars, camera pans + zooms to the portal spot, energy cracks spread
+     B 1.6–3.2 the vortex forms: cached swirl sprite grows, particles spiral in, lightning, pulsing light, rising shake
+     C 3.2     FLASH + boom
+     D 3.2–4.2 tense pause, slow push-in
+     E 4.2+    every 1.15 s one ally bursts out (flash, pose, name card, hit sound); epic music kicks in on the first
+     F         "¡LLEGAN LOS REFUERZOS!", camera pulls out to the fight framing, the portal collapses, fight starts.
+   Perf: the vortex is ONE pre-rendered sprite (rotated drawImage), glows are the cached glowSpr, lightning is a few
+   polylines regenerated every 80 ms, particles are a fixed pool of 48 — no gradients or per-frame canvas allocations.
+   ====================================================================================================== */
+var YCP={T_A:1.6,T_C:3.2,T_E:4.2,GAP:1.15,spr:null};
+function ycpSprite(){
+  if(YCP.spr)return YCP.spr;
+  var S=256,c=document.createElement("canvas");c.width=c.height=S;var g=c.getContext("2d"),h=S/2,i,k;
+  var gr=g.createRadialGradient(h,h,0,h,h,h);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.18,"rgba(234,200,255,0.95)");gr.addColorStop(0.45,"rgba(156,77,255,0.85)");gr.addColorStop(0.8,"rgba(74,20,140,0.6)");gr.addColorStop(1,"rgba(30,0,60,0)");
+  g.fillStyle=gr;g.beginPath();g.arc(h,h,h,0,7);g.fill();
+  g.globalCompositeOperation="lighter";g.lineCap="round";
+  for(k=0;k<5;k++){var a0=k*6.2832/5;g.beginPath();for(i=0;i<=60;i++){var u=i/60,r=h*(0.08+0.88*u),a=a0+u*4.2;var x=h+Math.cos(a)*r,y=h+Math.sin(a)*r;if(i)g.lineTo(x,y);else g.moveTo(x,y);}
+    g.strokeStyle="rgba(224,170,255,0.55)";g.lineWidth=10;g.stroke();g.strokeStyle="rgba(255,255,255,0.7)";g.lineWidth=3;g.stroke();}
+  YCP.spr=c;return c;
+}
+function ycpAllyAt(P,i){return P.T_E+i*YCP.GAP;}
+ycPortalStart=function(){
+  var p=game.player,P0=ycPortalPos(),ids=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero;}),i;
+  var P={t:0,x:P0.x,y:P0.y,ids:ids,n:0,open:0,banner:0,T_E:YCP.T_E,fx:[],bolts:[],boltT:0,flash:0,cards:[],cracks:[],ph:"A",cam0:{x:game.camX,y:game.camY},v0:layout.viewW||w3Base()};
+  for(i=0;i<9;i++){var a=i/9*6.2832+rand(-0.25,0.25),pts=[{x:0,y:0}],r=0,aa=a;for(var k=0;k<6;k++){r+=rand(10,18);aa+=rand(-0.45,0.45);pts.push({x:Math.cos(aa)*r,y:Math.sin(aa)*r*0.6});}P.cracks.push(pts);}
+  for(i=0;i<48;i++)P.fx.push({a:rand(0,6.283),r:rand(30,90),s:rand(0.6,1.4),c:i%3});
+  YC.portal=P;YC.allies=[];ycpSprite();
+  game.state="yc_portal";try{stopMusic();}catch(e){}
+  w3Sfx("w3_rumble",0.9);shake(3);
+  try{PROF.cine=PROF.cine||{};P.seen=PROF.cine.ycp|0;PROF.cine.ycp=(PROF.cine.ycp|0)+1;profSave();}catch(e){}
+};
+function ycpFormation(i,n){var p=game.player,ang=-2.4+i*(4.8/Math.max(1,n-1));return {x:p.x+Math.cos(ang)*54,y:p.y+Math.sin(ang)*40+10};}
+function ycpSpawn(P){
+  var id=P.ids[P.n],a=ycMakeAlly(id,P.n,P.ids.length,P),i;a.spawnT=0.35;a.y=P.y-4;a.aimAng=a.faceAng=a.bodyAng=1.57;a.atkT=0.45;if(id==="gompa")a.gRoarT=0.8;
+  YC.allies.push(a);var H=HEROES.filter(function(h){return h.id===id;})[0]||{};
+  P.cards.push({name:(a.name||id).toUpperCase(),sub:H.wpn||"",col:(a.role&&a.role.col)||"#b388ff",t:0});
+  P.burst=0.32;P.n++;shake(7);
+  w3Sfx("w3_blink",1);sfx("whoosh",0.8);sfx("explode",0.45);
+  if(P.n===1){try{startMusic("b_allies");}catch(e){}sfx("boss",0.8);}
+  for(i=0;i<16;i++)addParticle(P.x+rand(-10,10),P.y-rand(0,34),i%2?"#e1bee7":"#ffffff",0.7,rand(-170,170),rand(-190,-30),rand(3,6),3);
+}
+function ycpSkip(){
+  var P=YC.portal;if(!P||game.state!=="yc_portal")return 0;var lead=ycpAllyAt(P,P.ids.length-1)+0.7;if(P.t>=lead)return 0;
+  while(P.n<P.ids.length)ycpSpawn(P);
+  for(var i=0;i<YC.allies.length;i++){var A=YC.allies[i],f=ycpFormation(i,P.ids.length);A.x=f.x;A.y=f.y;A.spawnT=0;}
+  P.cards.length=0;P.t=lead;P.flash=Math.max(P.flash,0.2);try{startMusic("b_allies");}catch(e){}return 1;
+}
+ycPortalUpdate=function(dt){
+  var P=YC.portal,t=(P.t+=dt),z=game.boss,p=game.player,i,n=P.ids.length;
+  var lead=ycpAllyAt(P,n-1)+0.7,base=w3Base();
+  /* portal opening */
+  P.open=t<YCP.T_A?0:t<YCP.T_C?smooth01((t-YCP.T_A)/(YCP.T_C-YCP.T_A))*0.75:t<lead+1.2?0.75+0.25*smooth01((t-YCP.T_C)/0.25):1-smooth01((t-lead-1.2)/0.45);
+  /* camera: pan from where we were to the portal, push in, then pull out to the fight framing */
+  var cx,cy,v;
+  if(t<YCP.T_A){var u=smooth01(t/YCP.T_A);cx=P.cam0.x+(P.x+18*(1-u)-P.cam0.x)*u;cy=P.cam0.y+(P.y-34-P.cam0.y)*u;v=P.v0+(base*0.74-P.v0)*u;cabCam(cx,cy,1-Math.exp(-9*dt));}
+  else if(t<lead){cx=P.x;cy=P.y-34;v=base*(0.74-0.08*smooth01((t-YCP.T_A)/(YCP.T_E-YCP.T_A)));if(t>YCP.T_E)v=base*(0.66+0.1*smooth01((t-YCP.T_E)/(lead-YCP.T_E)));cabCam(cx,cy,1-Math.exp(-5*dt));}
+  else{var w=smooth01((t-lead)/1.1);cx=P.x+((P.x+p.x)/2-P.x)*w;cy=P.y-34+((P.y+(z?z.y:p.y))/2-10-(P.y-34))*w;v=base*(0.76+0.24*w);cabCam(cx,cy,1-Math.exp(-6*dt));}
+  hellSetView(v);
+  /* rumble / shake build-up, flash at T_C */
+  if(t<YCP.T_C)game.shake=Math.max(game.shake||0,1.5+4*t/YCP.T_C);
+  if(t>=YCP.T_A&&!P.vx){P.vx=1;w3Sfx("w3_trans",0.85);w3Sfx("w3_portal",0.9);}
+  if(t>=YCP.T_C&&!P.fl){P.fl=1;P.flash=1;shake(14);w3Sfx("w3_erupt",1);sfx("explode",0.9);sfx("portal",0.9);}
+  if(P.flash>0)P.flash=Math.max(0,P.flash-dt*2.6);if(P.burst>0)P.burst=Math.max(0,P.burst-dt);
+  /* swirl particles + lightning */
+  for(i=0;i<P.fx.length;i++){var q=P.fx[i];q.a+=dt*(2.2+3/(q.r/30))*q.s;q.r-=dt*38*q.s;if(q.r<6){q.r=rand(60,95);q.a=rand(0,6.283);}}
+  P.boltT-=dt;if(P.boltT<=0&&t>YCP.T_A&&t<lead+1.2){P.boltT=0.08;P.bolts=[];var nb=t<YCP.T_C?2:3;
+    for(var b=0;b<nb;b++){var a0=rand(0,6.283),pts=[],r0=18,aa=a0;for(var k=0;k<7;k++){pts.push({x:Math.cos(aa)*r0,y:Math.sin(aa)*r0*1.25});r0+=rand(7,13);aa+=rand(-0.5,0.5);}P.bolts.push(pts);}}
+  if(t>=YCP.T_E-0.25&&t<YCP.T_E&&!P.pre){P.pre=1;w3Sfx("w3_whoosh",0.7);}
+  /* allies one by one */
+  while(P.n<n&&t>=ycpAllyAt(P,P.n))ycpSpawn(P);
+  for(i=0;i<P.cards.length;i++)P.cards[i].t+=dt;
+  for(i=0;i<YC.allies.length;i++){var A=YC.allies[i],f=ycpFormation(i,n),age=t-ycpAllyAt(P,i);
+    if(A.spawnT>0)A.spawnT=Math.max(0,A.spawnT-dt);
+    if(age>0.55)ycSteer(A,f.x,f.y,0,dt,0.75);
+    A.aimAng=A.faceAng=A.bodyAng=age<0.55?1.57:(z?Math.atan2(z.y-A.y,z.x-A.x):-1.57);ycTickTimers(A,dt);}
+  p.aimAng=p.facing=z?Math.atan2(z.y-p.y,z.x-p.x):-1.57;
+  if(z){z.anim+=dt*6;z.face=p.x<z.x?-1:1;}
+  if(t>lead&&!P.bn){P.bn=1;P.banner=0.001;sfx("sting",0.9);}
+  if(P.banner>0)P.banner+=dt;
+  if(t>lead+0.9&&!P.say&&YC.allies.length){P.say=1;P.bub={a:YC.allies[0],txt:"¡No estás solo! ¡Todos a por él!",t:0};}
+  if(P.bub)P.bub.t+=dt;
+  if(t>=lead+1.2&&!P.cl){P.cl=1;sfx("portal",0.5);w3Sfx("w3_blink",0.7);}
+  if(typeof updateFX==="function")updateFX(dt);
+  if(t>=lead+2.6)ycFightStart();
+};
+ycDrawPortal=function(){
+  var P=YC.portal;if(!P)return;var s=toScreen(P.x,P.y),sc=layout.scale,t=P.t,i,k;
+  /* energy cracks on the ground */
+  var cg=clamp(t/YCP.T_A,0,1)*(t<YCP.T_C?1:clamp(1-(t-YCP.T_C)/1.2,0,1));
+  if(cg>0){ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";var pulse=0.6+0.4*Math.sin(t*14);
+    for(k=0;k<2;k++){ctx.strokeStyle=k?"rgba(255,240,255,"+(0.7*pulse*cg)+")":"rgba(170,90,255,"+(0.35*pulse*cg)+")";ctx.lineWidth=(k?1.2:3.5)*sc;ctx.beginPath();
+      for(i=0;i<P.cracks.length;i++){var C=P.cracks[i],m=Math.max(1,Math.round(clamp(t/YCP.T_A,0,1)*(C.length-1)));ctx.moveTo(s.x,s.y);for(var j=1;j<=m;j++)ctx.lineTo(s.x+C[j].x*sc,s.y+C[j].y*sc);}ctx.stroke();}
+    ctx.restore();}
+  var o=P.open;if(o<=0.01)return;var R=40*o*sc,cyy=s.y-R*1.05;
+  /* pulsing light pool + vortex */
+  ctx.save();ctx.globalCompositeOperation="lighter";var pl=0.75+0.25*Math.sin(t*9);
+  ctx.globalAlpha=0.32*o*pl;ctx.drawImage(glowSpr("#b388ff"),s.x-R*2.2,s.y-R*0.6,R*4.4,R*1.2);
+  ctx.globalAlpha=0.38*o;ctx.drawImage(glowSpr("#7c4dff"),s.x-R*1.8,cyy-R*1.8,R*3.6,R*3.6);ctx.restore();
+  var spr=YCP.spr||ycpSprite();
+  ctx.save();ctx.translate(s.x,cyy);ctx.scale(0.66,1.05);
+  ctx.rotate(t*3.2);ctx.drawImage(spr,-R,-R,R*2,R*2);
+  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.55;ctx.rotate(-t*5.6);ctx.drawImage(spr,-R*0.72,-R*0.72,R*1.44,R*1.44);ctx.restore();
+  /* spiralling particles */
+  ctx.save();ctx.globalCompositeOperation="lighter";var gs=[glowSpr("#e1bee7"),glowSpr("#b388ff"),glowSpr("#ffffff")];
+  for(i=0;i<P.fx.length;i++){var q=P.fx[i],rr=q.r*sc*Math.max(0.35,o),qx=s.x+Math.cos(q.a)*rr*0.75,qy=cyy+Math.sin(q.a)*rr*1.05,d=(5+3*q.s)*sc;ctx.globalAlpha=0.75*clamp(q.r/40,0.2,1)*Math.min(1,o*1.4);ctx.drawImage(gs[q.c],qx-d,qy-d,d*2,d*2);}
+  ctx.restore();
+};
+ycDrawPortalOver=function(){
+  var P=YC.portal;if(!P)return;var sc=layout.scale,t=P.t,n=P.ids.length,lead=ycpAllyAt(P,n-1)+0.7,i;
+  /* lightning around the vortex (over the characters) */
+  if(P.bolts.length&&P.open>0.05){var s=toScreen(P.x,P.y),R=40*P.open*sc,cx=s.x,cy=s.y-R*1.05;ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineJoin="round";
+    for(var k=0;k<2;k++){ctx.strokeStyle=k?"rgba(255,255,255,0.95)":"rgba(190,120,255,0.55)";ctx.lineWidth=(k?1.4:4.5)*sc;ctx.beginPath();
+      for(i=0;i<P.bolts.length;i++){var B=P.bolts[i];ctx.moveTo(cx+B[0].x*sc*P.open,cy+B[0].y*sc*P.open);for(var j=1;j<B.length;j++)ctx.lineTo(cx+B[j].x*sc*P.open,cy+B[j].y*sc*P.open);}ctx.stroke();}ctx.restore();}
+  /* purple pulse vignette while the portal charges */
+  if(t<lead&&t>YCP.T_A*0.5){ctx.save();ctx.globalAlpha=0.05+0.03*Math.sin(t*9);ctx.fillStyle="#311b92";ctx.fillRect(0,0,SW,SH);ctx.restore();}
+  /* cinema bars (in fast, out with the pull-back) */
+  var hb=hellLetterbox(clamp(t/0.5,0,1)*(t>lead+0.6?clamp(1-(t-lead-0.6)/0.8,0,1):1))||0;
+  /* small names over the allies */
+  for(i=0;i<YC.allies.length;i++){var a=YC.allies[i],s1=toScreen(a.x,a.y),kk=clamp(1-a.spawnT/0.35,0,1);ctx.save();ctx.globalAlpha=kk;ctx.font="900 "+Math.round(11*Math.min(1.3,sc))+"px system-ui";ctx.textAlign="center";ctx.lineJoin="round";ctx.strokeStyle="rgba(0,0,0,0.85)";ctx.lineWidth=3;var ny=s1.y-w3SprH(1.15)-4*sc;ctx.strokeText(a.name.toUpperCase(),s1.x,ny);ctx.fillStyle=a.role.col;ctx.fillText(a.name.toUpperCase(),s1.x,ny);ctx.restore();}
+  /* the name card of the ally that just arrived (slides in from the left, above the bottom bar) */
+  for(i=0;i<P.cards.length;i++){var C=P.cards[i];if(C.t>1.05)continue;var ain=smooth01(C.t/0.18),aout=1-smooth01((C.t-0.85)/0.2),al=ain*aout;if(al<=0)continue;
+    var fs=Math.round(Math.min(46,SH*0.11)),x0=SW*0.06-(1-ain)*SW*0.25,y0=SH-hb-SH*0.05;
+    ctx.save();ctx.globalAlpha=al;ctx.fillStyle="rgba(0,0,0,0.55)";ctx.beginPath();ctx.moveTo(x0-12,y0-fs*1.25);ctx.lineTo(x0+fs*7.4,y0-fs*1.25);ctx.lineTo(x0+fs*6.8,y0+fs*0.45);ctx.lineTo(x0-12,y0+fs*0.45);ctx.closePath();ctx.fill();
+    ctx.fillStyle=C.col;ctx.fillRect(x0-12,y0-fs*1.25,6,fs*1.7);
+    ctx.textAlign="left";ctx.lineJoin="round";ctx.font="900 "+fs+"px system-ui";ctx.strokeStyle="rgba(0,0,0,0.9)";ctx.lineWidth=6;ctx.strokeText(C.name,x0+4,y0-fs*0.15);ctx.fillStyle="#ffffff";ctx.fillText(C.name,x0+4,y0-fs*0.15);
+    ctx.font="700 "+Math.round(fs*0.36)+"px system-ui";ctx.fillStyle=C.col;ctx.fillText(C.sub.toUpperCase()+"  ·  SE UNE A LA BATALLA",x0+6,y0+fs*0.28);ctx.restore();}
+  /* arrival burst + the big flash */
+  if(P.burst>0){ctx.save();ctx.globalAlpha=0.18*P.burst/0.32;ctx.fillStyle="#f3e5f5";ctx.fillRect(0,0,SW,SH);ctx.restore();}
+  if(P.flash>0){ctx.save();ctx.globalAlpha=Math.min(1,P.flash);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,SW,SH);ctx.restore();}
+  /* tense-pause caption */
+  if(t>YCP.T_C+0.2&&t<YCP.T_E){var ca=smooth01((t-YCP.T_C-0.2)/0.3)*(1-smooth01((t-YCP.T_E+0.25)/0.25));ctx.save();ctx.globalAlpha=ca;ctx.textAlign="center";ctx.font="italic 700 "+Math.round(Math.min(18,SH*0.045))+"px system-ui";ctx.fillStyle="#ede7f6";ctx.strokeStyle="rgba(0,0,0,0.8)";ctx.lineWidth=4;ctx.strokeText("Algo se acerca…",SW/2,SH*0.24);ctx.fillText("Algo se acerca…",SW/2,SH*0.24);ctx.restore();}
+  if(P.banner>0){var b=P.banner,a2=clamp(b/0.25,0,1)*clamp((2.6-b)/0.4,0,1),zoom=1+0.35*(1-smooth01(b/0.3));ctx.save();ctx.globalAlpha=a2;ctx.translate(SW/2,SH*0.3);ctx.scale(zoom,zoom);ctx.textAlign="center";ctx.lineJoin="round";
+    ctx.font="900 "+Math.round(Math.min(40,SH*0.1))+"px system-ui";ctx.strokeStyle="rgba(0,0,0,0.9)";ctx.lineWidth=8;ctx.strokeText("¡LLEGAN LOS REFUERZOS!",0,0);ctx.fillStyle="#e1bee7";ctx.fillText("¡LLEGAN LOS REFUERZOS!",0,0);
+    ctx.font="italic 700 "+Math.round(Math.min(16,SH*0.042))+"px system-ui";ctx.lineWidth=4;var sub=YC.allies.map(function(a){return a.name;}).join(" · ");ctx.strokeText(sub,0,26);ctx.fillStyle="#ede7f6";ctx.fillText(sub,0,26);ctx.restore();}
+  if(P.bub&&P.bub.t<2.2){var A=P.bub.a,s2=toScreen(A.x,A.y);cabBubble(s2.x,s2.y-w3SprH(1.15)-14*sc,P.bub.txt,Math.min(1.3,Math.max(0.85,sc*0.85)),P.bub.t<0.15?0.6+0.4*P.bub.t/0.15:1,"#4a148c");}
+};
+/* a tap skips the portal cinematic only once it has been seen before */
+window.addEventListener("pointerdown",function(){try{if(game&&game.state==="yc_portal"&&YC.portal&&YC.portal.seen>0)ycpSkip();}catch(e){}},true);
+(function(){var _st=window.__yc.state;window.__yc.state=function(){var o=_st.apply(this,arguments);var P=YC.portal;o.portal=P?{t:+P.t.toFixed(2),n:P.n,open:+P.open.toFixed(2),banner:P.banner>0}:null;return o;};window.__yc.portalSkip=ycpSkip;})();
