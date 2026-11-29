@@ -165,6 +165,8 @@ function fillEllipse(c,x,y,rx,ry){c.save();c.translate(x,y);c.scale(rx,ry);c.beg
 function roundRect(c,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.min(Math.abs(r)||0,w/2,h/2);c.beginPath();if(r<=0){c.rect(x,y,w,h);return;}c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function xpForLevel(lv){return (80+lv*45+lv*lv*8)|0;}
 function seeded(seed){var s=seed|0;return function(){s^=s<<13;s^=s>>>17;s^=s<<5;return ((s<0?~s+1:s)%100000)/100000;};}
+/* v22.2: the stored profile exactly as it was before this page touched it (for byte-identical migration backups) */
+var BZ_PROF_RAW=null;try{BZ_PROF_RAW=localStorage.getItem("bz_profile");}catch(e){}
 function lsGet(k,def){try{var v=localStorage.getItem(k);if(v==null)return def;return JSON.parse(v);}catch(e){return k in memStore?memStore[k]:def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){memStore[k]=v;}}
 function loadHeroChoice(){var h=lsGet("bz_hero","classic");if(h==="brasa")h="gompa";selectedHero=(h&&HEROES.some(function(x){return x.id===h;}))?h:"classic";}

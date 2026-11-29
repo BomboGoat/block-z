@@ -311,7 +311,8 @@ PROF_DEF.v=7;PROF_DEF.set.master=1;
 function profMigrate7(p){
   if(!p)return p;
   if((p.v|0)<7){
-    try{lsSet("bz_profile_v6_backup",JSON.parse(JSON.stringify(p)));}catch(e){}
+    /* backup = the v6 save exactly as stored before this page loaded (falls back to the loaded copy) */
+    try{var raw=BZ_PROF_RAW?JSON.parse(BZ_PROF_RAW):null;if(!localStorage.getItem("bz_profile_v6_backup"))lsSet("bz_profile_v6_backup",raw&&(raw.v|0)===6?raw:JSON.parse(JSON.stringify(p)));}catch(e){}
     p.set=p.set&&typeof p.set==="object"?p.set:{};
     if(!(p.set.master>=0&&p.set.master<=1))p.set.master=1;
     p.v=7;p._migratedFrom6=Date.now();
