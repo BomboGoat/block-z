@@ -660,10 +660,9 @@ function startBoss(z,line,bab,pitch){
   if(z.isHome){sfx("laugh");startMusic("home");z.loom=1;}
   else if(z.isColossus){sfx("growl");sfx("foot_heavy");startMusic("colo");}
   else startMusic("final");
-  try{babbleSpeak(bab,{pitch:pitch||90,gap:0.13});}catch(e){}
 }
 function speakColossus(){
-  try{if(game&&game.colossus){game.colossus.bubbleText="";game.colossus.bubbleFull="¡Vamos a gamblear!";game.colossus.bubbleIdx=0;game.colossus.bubbleT=0;}babbleSpeak("Va va vamos a gam gam blear",{pitch:88,gap:0.13});}catch(e){}
+  try{if(game&&game.colossus){game.colossus.bubbleText="";game.colossus.bubbleFull="¡Vamos a gamblear!";game.colossus.bubbleIdx=0;game.colossus.bubbleT=0;}}catch(e){}
 }
 function onWaveCleared(){if(game.bossFight){startMusic("play");game.bossFight=0;}if(game.portals)game.portals.length=0;game.gorgon=null;if(game.wave>=9){game.state="victory";grantAccountXP(((game.player.runXP*0.25)|0)+50);layoutMenuButtons();sfx("clear");return;}game.state="upgrade";skipDtClamp=1;sfx("clear");game.rerollLeft=1;if(game.player&&game.player.secondWind)game.player.hp=Math.min(game.player.maxHp,game.player.hp+game.player.maxHp*0.2);pickUpgradeChoices();if(typeof upgradeOpened==="function")upgradeOpened();}
 function rollRarity(luck){

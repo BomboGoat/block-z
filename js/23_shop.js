@@ -648,7 +648,7 @@ function drawEndChest(x,y,w,h,lr){
     if(land>=1&&lr.revS===1){lr.revS=2;try{sfx("cx_whoosh");}catch(e3){}}
     /* rarity glow + rays (rainbow for Asombroso) */
     ctx.save();ctx.beginPath();roundRect(ctx,x,y,w,h,14);ctx.clip();
-    if(rb||lr.chest==="epico"){chRays(px,py,rb?14:10,w*0.8,(rb?0.5:0.35)*(1-land*0.6),function(k){return rb?rainbowCol(MT,k*26):C.c;},MT*0.7,0.1);}
+    if(rb||lr.chest==="epico"){/* v22.1.1: chRays was removed in v21.2 -> cached sprite rays (same look, no per-frame gradients) */ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(rb?0.5:0.35)*(1-land*0.6)*a;ctx.translate(px,py);ctx.rotate(MT*0.7);var RR=w*0.8;ctx.drawImage(cfxRays(rb?"rainbow":C.c,rb?14:10),-RR,-RR,RR*2,RR*2);ctx.restore();}
     ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.6*a;var gl=glowSpr(rb?"#ffffff":C.c);ctx.drawImage(gl,px-sc*1.2,py-sc*1.1,sc*2.4,sc*2.2);ctx.restore();
     var im=chestImg(lr.chest,0);if(im){var bo=u<1?0:Math.sin(clamp((t-0.5)/0.3,0,1)*Math.PI)*0.08*(1-land),iw=sc*(1+bo),ih=iw*im.height/im.width;ctx.drawImage(im,px-iw/2,py-ih/2,iw,ih);}
     /* the big chest stays on show once its copy is in the slot */
