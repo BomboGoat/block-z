@@ -125,6 +125,27 @@ function m23BakeTitle(C){
   }catch(e){}
 }
 (function(){var _ll=lobbyLayer;lobbyLayer=function(dim){var C=_ll.apply(this,arguments);if(C&&!dim&&!C.m23&&C.bg&&C.bg.getContext)m23BakeTitle(C);return C;};})();
+/* perf (v23.0): the profile chip is rendered into a cached bitmap and only redrawn when its contents change */
+(function(){
+  var _raw=m23Chip,CH=null;
+  m23Chip=function(x,y){
+    var w=Math.min(236,SW*0.29),h=48,K=dpr||1,hero=selectedHero||"classic",k=Math.round(mPressK("prof_chip")*100)/100;
+    var ttl=PROF.eq&&PROF.eq.title&&PROF.titles&&PROF.titles[PROF.eq.title];
+    var key=[m23Name(),account.level,account.xp,account.xpToNext,hero,equippedSkin(hero),ttl||"",Math.round(w),K,k].join("|");
+    if(!CH||CH.key!==key){
+      var c=CH&&CH.c||document.createElement("canvas"),pad=6;c.width=Math.ceil((w+pad*2)*K);c.height=Math.ceil((h+pad*2)*K);
+      var g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(K,0,0,K,0,0);
+      var saved=ctx,_mh=mHit;ctx=g;mHit=function(){};
+      try{_raw(pad,pad);}catch(e){}finally{ctx=saved;mHit=_mh;}
+      /* a thumbnail still loading must not be frozen into the cache */
+      var th=typeof skinThumb==="function"?skinThumb(hero,equippedSkin(hero),36):null;
+      CH={key:th?key:"",c:c,pad:pad};
+    }
+    ctx.drawImage(CH.c,x-CH.pad,y-CH.pad,CH.c.width/K,CH.c.height/K);
+    mHit("prof_chip",x,y,w,h);
+    return w;
+  };
+})();
 /* ---------- new main menu ---------- */
 var M23_TILES=[["shop","TIENDA","🛒","red"],["pass","PASE","🎖️","teal"],["missions","MISIONES","📜","gold"],["heroes","HÉROES","🦸","blue"],["unlocks","MEJORAS","🎁","purple"],["achievements","LOGROS","🏆","gold"],["stats","RÉCORDS","📊","teal"],["profile","PERFIL","👤","blue"],["settings","AJUSTES","⚙️","dark"]];
 function m23ColGeom(){var s=layout.safe,colW=Math.min(330,Math.max(250,SW*0.37)),colX=SW-s.r-12-colW;return {colW:colW,colX:colX};}
