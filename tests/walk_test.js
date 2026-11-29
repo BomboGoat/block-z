@@ -9,6 +9,8 @@ const fs=require("fs"),path=require("path");const MASK64=fs.readFileSync(path.jo
 const port=process.argv[2]||8897,WORLDS=(process.argv[3]||"1,2,3").split(",").map(Number);
 const W3_BRIDGES=[["NW bridge",[340,207],[447,246]],["NE bridge",[663,247],[771,209]],["W bridge",[320,390],[442,335]],["E bridge",[690,338],[805,384]],
  ["S bridge (Puente de Ceniza)",[553,372],[553,465]],["Forja-Obsidiana bridge",[228,215],[228,345]],["Osario-Agujas bridge",[881,218],[881,358]]];
+/* W1/W2 bridges: centrelines read from the painted decks (map.bridges are axis-aligned boxes, not crossing directions) */
+const W12_BRIDGES={1:[["Puente de piedra",[555,455],[555,535]],["Puente oeste",[335,285],[352,378]],["Puente sureste",[650,455],[730,400]]],2:[["Puente helado",[575,448],[575,586]]]};
 const W3_GAPS=[["temple: left spikes gap",[438,321],[497,289]],["temple: right spikes gap (behind the crystal bodies)",[612,300],[668,285]],["temple: west of left spikes",[433,250],[433,330]],
  ["temple: east of right spikes",[672,250],[672,330]],["temple: front walkway W-E",[440,262],[665,262]],["temple: between spikes and centre circle L",[500,270],[500,345]],
  ["temple: between spikes and centre circle R",[605,270],[605,345]],["temple: south spike sides",[515,352],[590,352]],
@@ -23,7 +25,7 @@ for(const W of WORLDS){
  await p.evaluate((W)=>{if(W===2)__w2.select(2);if(W===3){menuGo("levels");menuAction({id:"l3"});}selectedHero="classic";startGame();if(W===3&&window.__w3b)__w3b.skip();const g=__game();g.zombies=[];g.spawnQueue=[];},W);
  await p.waitForTimeout(500);
  if(W===3)await p.evaluate(async(b64)=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const M=new Uint8Array(c.width*c.height);for(let i=0;i<M.length;i++)M[i]=d[i*4]>127?1:0;window.__floor={w:c.width,h:c.height,M};},MASK64);
- const res=await p.evaluate(([W,B3,G3])=>{
+ const res=await p.evaluate(([W,B3,G3,W12])=>{
    const out=[];const g=__game();
    const F=window.__floor;function onLava(x,y){if(F){/* 1 px tolerance: the centre may touch the traced edge */for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const xi=Math.round(x)+ox,yi=Math.round(y)+oy;if(xi>=0&&yi>=0&&xi<F.w&&yi<F.h&&F.M[yi*F.w+xi])return false;}return true;}return sampleType(x,y)===1;}
    function drive(ax,ay,bx,by,r,asPlayer){
@@ -39,9 +41,7 @@ for(const W of WORLDS){
    }
    let bridges=[];
    if(W===3)bridges=B3.map(a=>({n:a[0],a:a[1],b:a[2]}));
-   else (map.bridges||[]).forEach((q,i)=>{const lng=q.w>=q.d||q.w>=q.h?"x":"y",h=q.d||q.h;
-     if(lng==="x")bridges.push({n:(q.name||("bridge "+(q.id||i))),a:[q.x-14,q.y+h/2],b:[q.x+q.w+14,q.y+h/2]});
-     else bridges.push({n:(q.name||("bridge "+(q.id||i))),a:[q.x+q.w/2,q.y-14],b:[q.x+q.w/2,q.y+h+14]});});
+   else bridges=(W12[W]||[]).map(a=>({n:a[0],a:a[1],b:a[2]}));
    const R=[["hero",10.7,1],["enemy12",12,0],["giant",13.9,1],["gompaBig",17.7,1]];
    for(const br of bridges){
      const dx=br.b[0]-br.a[0],dy=br.b[1]-br.a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,row={n:br.n,kind:"bridge"};
@@ -52,7 +52,7 @@ for(const W of WORLDS){
        row[nm]={lanes:pass,tried:tried,centre:!!c.ok,lava:lava+(c.lava||0)};}
      out.push(row);}
    if(W===3)for(const gp of G3){const row={n:gp[0],kind:"gap"};for(const [nm,r,pl] of R){const s=drive(gp[1][0],gp[1][1],gp[2][0],gp[2][1],r,pl),t=drive(gp[2][0],gp[2][1],gp[1][0],gp[1][1],r,pl);row[nm]={ok:!!(s.ok&&t.ok),start:s.start&&t.start,lava:(s.lava||0)+(t.lava||0),left:[s.left,t.left]};}out.push(row);}
-   return out;},[W,W3_BRIDGES,W3_GAPS]);
+   return out;},[W,W3_BRIDGES,W3_GAPS,W12_BRIDGES]);
  for(const r of res){
    let bad=[];
    if(r.kind==="bridge"){if(!(r.hero.centre&&r.hero.lanes>=3))bad.push("hero blocked");if(r.hero.lava)bad.push("hero on lava/water x"+r.hero.lava);}
