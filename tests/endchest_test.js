@@ -1,9 +1,10 @@
 /* node tests/endchest_test.js <port> [outdir] — v22.1.1 regression: the end-of-game chest reveal must render for every rarity
-   (poco / epico / asombroso / slots full) in World 1 (Vorgath ending) and World 2 (real Ymir victory -> level_done).
+   (poco / epico / asombroso / slots full) in World 1 (Vorgath ending), World 2 (real Ymir victory -> level_done) and
+   World 3 (v23.0: Yoshi Infernal victory -> purification -> CONTINUARÁ card -> level_done).
    Stays on the level_done screen 3.5 s (the reveal starts 0.35 s after it opens; the old QA left too early) and fails on any page error. */
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
 const fs=require("fs");const port=process.argv[2]||8897,out=process.argv[3]||"/tmp/endchest";fs.mkdirSync(out,{recursive:true});
-const RAR=(process.argv[4]||"poco,epico,asombroso,full").split(","),WORLDS=(process.argv[5]||"1,2").split(",").map(Number);
+const RAR=(process.argv[4]||"poco,epico,asombroso,full").split(","),WORLDS=(process.argv[5]||"1,2,3").split(",").map(Number);
 (async()=>{const b=await chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
 let fails=0;
 for(const W of WORLDS)for(const R of RAR){
@@ -15,9 +16,15 @@ for(const W of WORLDS)for(const R of RAR){
    PROF.chests=R==="full"?[{r:"poco"},{r:"poco"},{r:"epico"},{r:"poco"}].map((c,i)=>Object.assign({},PROF.chests&&PROF.chests[i]||{},c)):[null,null,null,null];
    if(R==="full"){/* fill through the game's own grant so slot objects have the real shape */PROF.chests=[null,null,null,null];for(let i=0;i<4;i++)chestGrant(i===2?"epico":"poco");}
    const rr=R==="full"?"poco":R;window.chestRoll=function(){return rr;};
-   if(W===2&&PROF.worlds.w2){PROF.worlds.w2.ymir=0;}profSave();if(W===2){__w2.load();__cab.load();}},[R,W]);
+   if(W===2&&PROF.worlds.w2){PROF.worlds.w2.ymir=0;}if(W===3){PROF.worlds.w2done=1;PROF.worlds.w3.yoshi=1;}profSave();if(W===2){__w2.load();__cab.load();}if(W===3)__w3.load();},[R,W]);
  let end="?";
- if(W===2){
+ if(W===3){
+  for(let i=0;i<80;i++){if(await p.evaluate(()=>__w3.state().ready))break;await p.waitForTimeout(250);}
+  await p.evaluate(()=>{menuGo("levels");menuAction({id:"l3"});selectedHero="classic";startGame();});await p.waitForTimeout(500);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(300);
+  await p.evaluate(()=>{const g=__game();g.player.hp=g.player.maxHp=1e9;g.zombies=[];g.spawnQueue=[];g.wave=9;g.state="countdown";g.countdown=0;beginCombat();});await p.waitForTimeout(600);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(800);
+  await p.evaluate(()=>{const b=__game().boss;b.hp=1;hurtZombie(b,50,b.x,1);});await p.waitForTimeout(1500);await p.evaluate(()=>__w3b.skip());await p.waitForTimeout(600);await p.evaluate(()=>__w3b.storyEnd());
+  for(let i=0;i<40;i++){const st=await p.evaluate(()=>__game().state);if(st==="level_done")break;await p.waitForTimeout(250);}
+ }else if(W===2){
   for(let i=0;i<80;i++){if(await p.evaluate(()=>__w2.state().img&&__w2z.ready()&&__cab.state().ready))break;await p.waitForTimeout(250);}
   await p.evaluate(()=>{__w2.select(2);selectedHero="classic";startGame();const g=__game();g.countdown=0;if(g.state==="countdown")beginCombat();g.zombies=[];g.spawnQueue=[];startWave(9);});
   await p.waitForTimeout(400);

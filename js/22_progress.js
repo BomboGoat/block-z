@@ -15,8 +15,8 @@ function skinImg(file){
   var o=SKIN_IMG[file];if(o)return o.ok?o.im:null;
   o=SKIN_IMG[file]={im:new Image(),ok:0,tries:0};
   o.im.onload=function(){if(o.im.width){o.ok=1;SKIN_LOADED++;if(typeof menuDirty!=="undefined")menuDirty=1;}};
-  o.im.onerror=function(){if(++o.tries<4)setTimeout(function(){o.im.src="assets/spr/skins/"+file+".webp?v=22.2&r="+o.tries;},1500*o.tries);};
-  o.im.src="assets/spr/skins/"+file+".webp?v=22.2";return null;
+  o.im.onerror=function(){if(++o.tries<4)setTimeout(function(){o.im.src="assets/spr/skins/"+file+".webp?v=23.0&r="+o.tries;},1500*o.tries);};
+  o.im.src="assets/spr/skins/"+file+".webp?v=23.0";return null;
 }
 function skinIsReal(id){return !!REAL_SKINS[id];}
 /* warm every normal-size sprite of one skin (menu preview, countdown) */
@@ -98,7 +98,7 @@ var CHEST={
   asombroso:{n:"Asombroso",c:"rainbow",c2:"#004d40",img:"chest_a",p:4,coins:[420,650],pxp:400,skin:100,pcs:[8,10],pcsP:100}
 };
 var CHEST_IMG={};
-function chestImg(k,open){var key=CHEST[k].img+(open?"_open":"");var o=CHEST_IMG[key];if(o)return o.width?o:null;o=CHEST_IMG[key]=new Image();o.onload=function(){if(typeof menuDirty!=="undefined")menuDirty=1;};o.src="assets/ui/"+key+".webp?v=22.2";return null;}
+function chestImg(k,open){var key=CHEST[k].img+(open?"_open":"");var o=CHEST_IMG[key];if(o)return o.width?o:null;o=CHEST_IMG[key]=new Image();o.onload=function(){if(typeof menuDirty!=="undefined")menuDirty=1;};o.src="assets/ui/"+key+".webp?v=23.0";return null;}
 var CHEST_TH={};
 function chestThumb(k,w){var key=k+"|"+Math.round(w),c=CHEST_TH[key];if(c)return c;var im=chestImg(k,0);if(!im)return null;var K=Math.min(2,dpr||1);c=document.createElement("canvas");c.width=Math.ceil(w*K);c.height=Math.ceil(w*im.height/im.width*K);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c._w=w;c._h=w*im.height/im.width;return (CHEST_TH[key]=c);}
 function chestRoll(min){var r=Math.random()*100;var k=r<CHEST.asombroso.p?"asombroso":r<CHEST.asombroso.p+CHEST.epico.p?"epico":"poco";if(min==="epico"&&k==="poco")k="epico";return k;}
@@ -142,12 +142,12 @@ function chestOpenStart(r,slot){
 /* ---------- missions ---------- */
 var MISS_DAILY=[
   {t:"kill",n:[120,180,250],x:150,d:"Elimina {n} zombis"},{t:"play",n:[2,3],x:120,d:"Juega {n} partidas"},
-  {t:"ulti",n:[3,5,8],x:150,d:"Usa la ulti {n} veces"},{t:"round",n:[4,5,6],x:180,d:"Llega a la ronda {n}"},
+  {t:"ulti",n:[3,5,8],x:150,d:"Usa el Superataque {n} veces"},{t:"round",n:[4,5,6],x:180,d:"Llega a la ronda {n}"},
   {t:"boss",n:[1,2],x:200,d:"Derrota {n} jefe{s}"},{t:"winh",n:[1],x:250,d:"Gana una partida con {h}"},{t:"win",n:[1],x:220,d:"Gana una partida"}
 ];
 var MISS_WEEKLY=[
   {t:"kill",n:[1200,1800],x:600,d:"Elimina {n} zombis"},{t:"play",n:[10,14],x:500,d:"Juega {n} partidas"},
-  {t:"ulti",n:[25,40],x:550,d:"Usa la ulti {n} veces"},{t:"boss",n:[6,9],x:650,d:"Derrota {n} jefes"},
+  {t:"ulti",n:[25,40],x:550,d:"Usa el Superataque {n} veces"},{t:"boss",n:[6,9],x:650,d:"Derrota {n} jefes"},
   {t:"win",n:[3,5],x:800,d:"Gana {n} partidas"},{t:"hell",n:[1],x:900,d:"Derrota a Vorgath"},{t:"round",n:[8],x:600,d:"Llega a la ronda {n}"}
 ];
 var MISS_ICON={kill:"🧟",play:"🎮",ulti:"🌟",round:"🌊",boss:"👹",winh:"🦸",win:"🏆",hell:"🌀"};
@@ -159,7 +159,7 @@ function missMake(pool,k){
     out.push(m);}
   return out;
 }
-function missText(m){return m.d.replace("{n}",fmtN(m.n)).replace("{s}",m.n>1?"s":"").replace("{h}",p21HeroName(m.h));}
+function missText(m){return String(m.d).replace("Usa la ulti","Usa el Superataque").replace("{n}",fmtN(m.n)).replace("{s}",m.n>1?"s":"").replace("{h}",p21HeroName(m.h));}
 function missRefresh(){
   var M=PROF.miss,dk=dayKey(),wk=weekKey(),ch=0;
   if(M.day!==dk){M.day=dk;M.daily=missMake(MISS_DAILY,3);ch=1;}
