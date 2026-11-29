@@ -476,11 +476,12 @@ function drawWalkLegs(look,anim,pose,H,W,fx,fy,waist){ /* kept as a no-op alias 
 
 /* v22.2: white silhouette of an art entry, baked once per sprite on its first hit */
 function artWhiteEntry(e){
-  if(!e||!e.img)return null;if(e._wh&&e._whI===e.img)return e._wh;
-  var iw=e.img.naturalWidth||e.img.width,ih=e.img.naturalHeight||e.img.height;if(!(iw>0&&ih>0))return null;
-  var c=document.createElement("canvas");c.width=iw;c.height=ih;var g=c.getContext("2d");
-  g.drawImage(e.img,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#ffffff";g.fillRect(0,0,iw,ih);
-  var w={};for(var k in e)if(k.charAt(0)!=="_")w[k]=e[k];w.img=c;e._wh=w;e._whI=e.img;return w;
+  if(!e||!e.img)return null;var img=e.img,c=img._v22wh;
+  if(!c){var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!(iw>0&&ih>0))return null;
+    c=document.createElement("canvas");c.width=iw;c.height=ih;var g=c.getContext("2d");
+    g.drawImage(img,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#ffffff";g.fillRect(0,0,iw,ih);
+    try{img._v22wh=c;}catch(er){return null;}}
+  return {img:c,meta:e.meta,flip:e.flip,key:e.key,name:e.name};
 }
 function tryDrawArt(wx,wy,look,ang,anim,opts){
   opts=opts||{};

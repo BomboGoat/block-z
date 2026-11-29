@@ -79,7 +79,7 @@ function explodeAt(x,y,r,dmg,opts){
 function findNearestZombie(p,range,fast){
   var best=null,bestD=range||CFG.AUTO_RANGE*(p.rangeMul||1),i,z,d;
   for(i=0;i<game.zombies.length;i++){
-    z=game.zombies[i];if(z.dead||z.dying||z.ghost)continue;d=dist(p.x,p.y,z.x,z.y);if(d>=bestD)continue;
+    z=game.zombies[i];if(z.dead||z.dying||z.ghost||z.hp<=0)continue;d=dist(p.x,p.y,z.x,z.y);if(!(d<bestD))continue; /* v22.2: NaN-safe, never targets a zombie already killed this frame */
     if(!fast){
       if(d>36&&typeof inCamView==="function"&&!inCamView(z.x,z.y,-18))continue;
       if(d>40&&hiddenInBush(z.x,z.y,p))continue;if(d>28&&!hasLOS(p.x,p.y,z.x,z.y))continue;
