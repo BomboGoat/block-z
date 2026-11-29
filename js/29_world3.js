@@ -100,7 +100,7 @@ function w3On(){return typeof WORLD!=="undefined"&&(WORLD.cur===3||W3.want)&&!(t
   /* round 10 in hell: no abyss portal, Yoshi waits at the temple */
   var _hop=hellOpenPortal;hellOpenPortal=function(){if(w3On()&&typeof _hellStartWave==="function")return _hellStartWave(9);return _hop.apply(this,arguments);};
   /* the demons are big: on the narrow bridges their terrain radius is capped (bosses already use their own cap) */
-  var _tr=terrR;terrR=function(ent,rad){var r=_tr.apply(this,arguments);if(WORLD.cur===3&&ent&&ent.type&&!ent.isBoss&&game&&ent!==game.player&&r>12)return 12;return r;};
+  var _tr=terrR;terrR=function(ent,rad){var r=_tr.apply(this,arguments);if(WORLD.cur===3&&ent&&ent.type&&(!ent.isBoss||ent.w3b)&&game&&ent!==game.player&&r>12)return 12;return r;};
 })();
 /* ---------- area names ---------- */
 function w3InPoly(x,y,P){var c=0,i,j;for(i=0,j=P.length-1;i<P.length;j=i++){var xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
