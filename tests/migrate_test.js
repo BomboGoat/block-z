@@ -3,7 +3,7 @@
    add set.master=1, write the v6 backup byte-identical when coming from v6 (v5/v4 backups when older), survive a reload
    and persist a master-volume change, with no page errors. */
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
-const NEWP=process.argv[2]||"8897",OLDP=process.argv[3]||"8922",LBL=process.argv[4]||"22.1.1",NEWVER=process.env.NEWVER||"23.3";
+const NEWP=process.argv[2]||"8897",OLDP=process.argv[3]||"8922",LBL=process.argv[4]||"22.1.1",NEWVER=process.env.NEWVER||"23.4";
 (async()=>{const b=await chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox"]});
 let c=await b.newContext({viewport:{width:915,height:412}});let p=await c.newPage();
 await p.goto(`http://127.0.0.1:${OLDP}/index.html`,{waitUntil:"networkidle"});await p.waitForTimeout(1500);
