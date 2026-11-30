@@ -404,3 +404,20 @@ Yoshi cave — allied heroes arrival + final fight (v23.2): "Final Stand"
   Source: https://opengameart.org/content/final-stand-0
   License: CC0 1.0 Universal
   File: assets/mus2/allies.mp3 (whole file (designed loop), 42.67 s)
+
+v23.4 additions — enemy death voices (all CC0 1.0 Universal, processed for Block Z)
+---------------------------------------------------------------------------------
+Files: assets/sfx/dz_mobs.mp3 (19 enemy families x 3-4 variants + soft hit grunts) and
+       assets/sfx/dz_boss.mp3 (14 boss death screams). Every clip is a new mix: pitch/speed changes,
+       distortion, filtering, layering and synthesized reverb, plus Block Z's own synthesized layers
+       (ice cracks, shatter, frost hiss, lava hiss, rock crumble, chains, bubbles, wing flaps,
+       mammoth trumpet, rumbles). Build script: report_v234/tools/build_dsfx.py (not shipped).
+  "Zombies Sound Pack" — artisticdude — https://opengameart.org/content/zombies-sound-pack — CC0
+  "Zomby sfx pack" — saturn91 (saturn91.dev) — https://opengameart.org/content/zomby-sfx-pack — CC0
+  "80 CC0 creature SFX" and "80 CC0 creature SFX #2" — rubberduck —
+      https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2 — CC0
+  "Death sounds" — Exewin — https://opengameart.org/content/death-sounds-0 — CC0
+  "Dog sounds" — pauliuw — https://opengameart.org/content/dog-sounds — CC0
+  "Dog Snarl Grunt Grumble" — qubodup — https://opengameart.org/content/dog-snarl-grunt-grumble — CC0
+  "Undead Moans" — AntumDeluge — https://opengameart.org/content/undead-moans — CC0
+  Gorgon's death also reuses assets/sfx/gorgon_roar.mp3 (CC0, credited above).
