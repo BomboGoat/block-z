@@ -17,7 +17,7 @@
 var YC={img:null,loading:0,inside:0,q:null,fall:null,portal:null,fight:0,allies:[],hpMul:1,tgt:null,tgtT:0,stats:null,ent:0};
 var YC_ROLE={classic:{pref:150,melee:0,col:"#ffd54f"},trueno:{pref:140,melee:0,col:"#82b1ff"},neizan:{pref:125,melee:0,col:"#ff8a65"},gompa:{pref:105,melee:0,col:"#a5d6a7"},mr:{pref:44,melee:1,col:"#ce93d8"}};
 function ycOn(){return typeof WORLD!=="undefined"&&WORLD.cur===3&&typeof YC_DATA!=="undefined";}
-function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=23.4";})();}
+function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=23.5";})();}
 function ycReady(){return !!(YC.img&&typeof w3Ready==="function"&&w3Ready());}
 function ycReset(){
   if(YC.inside&&typeof W3!=="undefined"&&W3.img&&typeof ART!=="undefined"){ART.arena=W3.img;if(typeof W3_DATA!=="undefined")MAP_DATA=W3_DATA;}

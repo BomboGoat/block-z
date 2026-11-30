@@ -21,7 +21,7 @@ var WS231_W=[
 /* card art: small portrait crops of each painted map (assets/ui/ws1-3.webp, precached), so locked worlds show their painting too */
 var WS231_IMG=[null,null,null];
 function ws231Img(i){
-  if(i<3){var im=WS231_IMG[i];if(!im){im=WS231_IMG[i]=new Image();im.src="assets/ui/ws"+(i+1)+".webp?v=23.4";}if(im.complete&&im.naturalWidth)return im;}
+  if(i<3){var im=WS231_IMG[i];if(!im){im=WS231_IMG[i]=new Image();im.src="assets/ui/ws"+(i+1)+".webp?v=23.5";}if(im.complete&&im.naturalWidth)return im;}
   return ws231ImgMap(i);}
 function ws231ImgMap(i){
   if(i===0)return (typeof WORLD!=="undefined"&&WORLD.w1Img)||(typeof W3!=="undefined"&&W3.w1Img)||(typeof ART!=="undefined"&&ART.arena)||(typeof GFX!=="undefined"&&GFX.arena)||null;
@@ -159,7 +159,7 @@ var V231M={tr:{
 /* loop lengths (s) come from report_v231/tools/make_loops.py (bar-aligned loop points, see CREDITS.txt) */
 function v231World(){return typeof WORLD!=="undefined"&&WORLD.cur===3?3:typeof WORLD!=="undefined"&&WORLD.cur===2?2:1;}
 function v231Fetch(k){var T=V231M.tr[k];if(!T||V231M.ab[k]||V231M.buf[k]||V231M.fetching[k])return;V231M.fetching[k]=1;
-  try{fetch("assets/mus2/"+T.f+".mp3?v=23.4").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){V231M.fetching[k]=0;V231M.ab[k]=ab;if(audio.beds&&audio.beds[k]&&audio.beds[k].wanted)v231Decode(k);}).catch(function(){V231M.fetching[k]=0;});}catch(e){V231M.fetching[k]=0;}}
+  try{fetch("assets/mus2/"+T.f+".mp3?v=23.5").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){V231M.fetching[k]=0;V231M.ab[k]=ab;if(audio.beds&&audio.beds[k]&&audio.beds[k].wanted)v231Decode(k);}).catch(function(){V231M.fetching[k]=0;});}catch(e){V231M.fetching[k]=0;}}
 function v231Keep(){/* which decoded buffers may stay: the playing/wanted ones + the next boss */
   var keep={},b=audio.beds||{};for(var k in V231M.tr)if(b[k]&&(b[k].wanted||b[k].src2))keep[k]=1;var nb=v231NextBoss();if(nb)keep[nb]=1;return keep;}
 function v231Decode(k){
