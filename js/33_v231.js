@@ -96,8 +96,12 @@ function drawLevels(){
   /* warm the big map of an unlocked world while the player looks at the cards (same as before) */
   if(typeof w2LoadImg==="function"&&!ws231ImgMap(1)&&typeof w2Unlocked==="function"&&w2Unlocked())w2LoadImg();
   if(typeof w3LoadImg==="function"&&!ws231ImgMap(2)&&typeof w3Unlocked==="function"&&w3Unlocked())w3LoadImg();
-  for(var i=0;i<n;i++){
-    var D=WS231_W[i],S=ws231State(i),x=x0+i*(cw+gap),ent=enterK(i*0.55),e2=1-Math.pow(1-ent,3),k=mPressK(D.id)*(0.9+0.1*e2);
+  for(var i=0;i<n;i++)ws231Card(i,x0+i*(cw+gap),y,cw,ch,fs,t);
+}
+/* v23.5: one world card (used by the chapter layout in 39_v235.js too) */
+function ws231Card(i,x,y,cw,ch,fs,t){
+  {
+    var D=WS231_W[i],S=ws231State(i),ent=enterK(i*0.55),e2=1-Math.pow(1-ent,3),k=mPressK(D.id)*(0.9+0.1*e2);
     var bob=S.ok?Math.sin(t*1.6+i*1.3)*1.5:0,yy=y+(1-e2)*46+bob;
     ctx.save();ctx.globalAlpha=ent;ctx.translate(x+cw/2,yy+ch/2);ctx.scale(k,k);ctx.translate(-cw/2,-ch/2);
     /* soft themed glow under unlocked cards (cheap: two offset fills, no shadowBlur) */
