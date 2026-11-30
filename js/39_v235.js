@@ -28,3 +28,9 @@ function bellHitSfx(b,z,big){
   if(playSfxBuf("sx_bell_hit"+(v+1),(big?0.75:0.55)*dv,rate)){BELLSFX.hLast=t;BELLSFX.st.hit++;}
 }
 window.__bell={stats:function(){return JSON.parse(JSON.stringify(BELLSFX.st));},ready:function(){return !!(audio.sfxBuf&&audio.sfxBuf.sx_bell_hit1&&audio.sfxBuf.sx_bell_throw1);}};
+/* the hero's own pain voice: at most one every 0.5 s in combat (in big hordes it fired ~1/s, every hero) */
+(function(){var _s=sfx,last=-9;
+  sfx=function(name){
+    if(name==="hurt"&&typeof game!=="undefined"&&game&&game.state==="playing"&&audio&&audio.ctx){var t=audio.ctx.currentTime;if(t-last<0.5){BELLSFX.st.skip++;return;}last=t;}
+    return _s.apply(this,arguments);};
+})();
