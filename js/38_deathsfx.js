@@ -7,9 +7,9 @@
    pre-decoded atlases (assets/sfx/dz_mobs.mp3, dz_boss.mp3) played with offset/duration: no extra buffers,
    no per-kill allocation beyond one source + gain node.
    Horde safety: max 6 death voices at once (oldest mob voice is faded out and replaced), max 2 per family,
-   110 ms cooldown per family, quieter with distance; soft hit grunts are rare (global 0.3 s cooldown, max 2).
+   110 ms cooldown per family, quieter with distance; soft hit grunts are rare (v23.5: global 0.7 s cooldown, 20 %, 2 s per zombie, max 2).
    The player's own death sound and every other sfx are untouched. */
-var DSFX={MAX:6,CAT_CAP:2,CD:0.11,HMAX:2,HCD:0.3,act:[],last:{},lastV:{},bus:null,loading:0,
+var DSFX={MAX:6,CAT_CAP:2,CD:0.11,HMAX:2,HCD:0.7,act:[],last:{},lastV:{},bus:null,loading:0,
   st:{plays:0,boss:0,hurt:0,cd:0,cap:0,steal:0,maxAct:0,noBuf:0,by:{}},kz:[]};
 SFX_FILES.dz_mobs="assets/sfx/dz_mobs.mp3";SFX_FILES.dz_boss="assets/sfx/dz_boss.mp3";
 function dsLoad(){
@@ -108,7 +108,7 @@ function dsHurt(z,dmg){
   var cat=big?(z.isThanos||z.w3b?"h_demonio":(z.w3b==="cerbero"||z.cab==="sugar")?"h_bestia":"h_grande"):DS_HURT[dsCat(z)];
   if(cat===undefined)cat="h_zombi";if(!cat)return;
   if(big){if(!(dmg>=z.maxHp*0.035))return;if(sfxRand()>0.5)return;z._dsH=t+3;}
-  else{if(sfxRand()>0.3)return;z._dsH=t+1.2;}
+  else{if(sfxRand()>0.2)return;z._dsH=t+2;}
   var nm=dsVariant(cat);if(!nm)return;
   if(dsPlay(nm,cat,(big?0.5:0.36)*dsDistVol(z),1+(sfxRand()-0.5)*0.14,"hurt"))DSFX.hLast=t;
 }
