@@ -421,3 +421,9 @@ Files: assets/sfx/dz_mobs.mp3 (19 enemy families x 3-4 variants + soft hit grunt
   "Dog Snarl Grunt Grumble" — qubodup — https://opengameart.org/content/dog-snarl-grunt-grumble — CC0
   "Undead Moans" — AntumDeluge — https://opengameart.org/content/undead-moans — CC0
   Gorgon's death also reuses assets/sfx/gorgon_roar.mp3 (CC0, credited above).
+
+v23.5 additions
+Gompa's dumbbells — swing whoosh (assets/sfx/sx_bell_throw1-2.mp3) and metal clank/thud impact
+  (assets/sfx/sx_bell_hit1-3.mp3): synthesized for Block Z (filtered noise sweep, free-free bar modes, sine thud),
+  no recordings used. Generator: report_v235/tools/synth_bell.py. Released with the game (own work / CC0).
+  The old effort grunt (grunt.mp3) is no longer played on Gompa's throws.
