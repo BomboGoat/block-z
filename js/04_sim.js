@@ -175,7 +175,8 @@ function fireGompa(p,n){
     b.pierce=0;b.bounce=0;b.bell=1;b.spinA=Math.random()*6;b.spinV=13+Math.random()*4;b.hit=new Set();b.heavy=p.heavyBell?1:0;
         if(p.fireAmmo)b.fire=1;if(p.iceAmmo)b.ice=1;if(p.poisonAmmo)b.poison=1;
     game.bullets.push(b);}
-  sfx("grunt");
+  /* v23.5: metal swing whoosh instead of the yelling grunt on every throw */
+  if(typeof bellThrowSfx==="function")bellThrowSfx(p);
   if(typeof maybeShockN==="function")maybeShockN(p);
 }
 function fireMeleeHero(p,n){

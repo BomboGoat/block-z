@@ -771,7 +771,7 @@ function updateBullets(dt){
       if(dist(x0+sgx*tq,y0+sgy*tq,z.x,z.y)<z.r+b.r){
         if(b.hit)b.hit.add(z);
         hurtZombie(z,b.damage,b.x,0,b.cannon||b.knife||b.bell?{quiet:1}:undefined);
-        if(b.bell){sfx("thud");if(typeof bellImpact==="function")bellImpact(b,z);}
+        if(b.bell){if(typeof bellHitSfx==="function")bellHitSfx(b,z);else sfx("thud");if(typeof bellImpact==="function")bellImpact(b,z);}
         if(b.knock&&typeof zKnock==="function")zKnock(z,b);
         if(b.knife&&typeof fireHitBurst==="function")fireHitBurst(z.x,z.y);
         if(b.fire)z.burn=Math.max(z.burn||0,b.knife?1.6:1.4);if(b.ice)z.slow=1.6;if(b.poison)z.poison=2;
