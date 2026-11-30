@@ -91,14 +91,14 @@ function dsDistVol(z){
 function dsDeath(z){
   var cat=dsCat(z);if(!cat||cat.indexOf("b_")===0)return 0;
   var nm=dsVariant(cat);if(!nm)return 0;
-  var rate=1+(sfxRand()-0.5)*0.16,vol=0.62*(0.82+sfxRand()*0.18)*dsDistVol(z);
+  var rate=1+(sfxRand()-0.5)*0.16,vol=0.9*(0.82+sfxRand()*0.18)*dsDistVol(z);
   if(z.elite){rate*=0.9;vol*=1.12;}
   return dsPlay(nm,cat,vol,rate,"mob");
 }
 function dsBoss(z){
   if(!z||z._dsBoss)return 0;var k="b_"+dsBossKey(z);
   if(!DS_TAB.boss[k])k="b_jefe_final";
-  z._dsBoss=1;return dsPlay(k,k,0.95,1,"boss");
+  z._dsBoss=1;return dsPlay(k,k,1.2,1,"boss");
 }
 function dsHurt(z,dmg){
   if(!z||z.dead||z.dying||!(z.hp>0)||!audio||!audio.ctx)return;
@@ -110,7 +110,7 @@ function dsHurt(z,dmg){
   if(big){if(!(dmg>=z.maxHp*0.035))return;if(sfxRand()>0.5)return;z._dsH=t+3;}
   else{if(sfxRand()>0.3)return;z._dsH=t+1.2;}
   var nm=dsVariant(cat);if(!nm)return;
-  if(dsPlay(nm,cat,(big?0.42:0.3)*dsDistVol(z),1+(sfxRand()-0.5)*0.14,"hurt"))DSFX.hLast=t;
+  if(dsPlay(nm,cat,(big?0.5:0.36)*dsDistVol(z),1+(sfxRand()-0.5)*0.14,"hurt"))DSFX.hLast=t;
 }
 (function(){
   /* the shared groan inside killZombie becomes the family voice; the body splat stays as a soft layer */
