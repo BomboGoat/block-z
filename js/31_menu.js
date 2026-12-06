@@ -9,7 +9,7 @@
 var M23={mus:{url:"assets/mus/menu23.mp3",pre:0.5,len:60,buf:null,ab:null,src:null,loading:0,fail:0},tab:0,inp:null,nameRect:null,motes:null,vig:null,u:1};
 /* ---------- music: decoded buffer, loopStart/loopEnd exactly one loop apart (pre/post-roll in the file absorbs decoder offsets) ---------- */
 function m23FetchMusic(){var M=M23.mus;if(M.ab||M.loading||M.fail)return;M.loading=1;
-  try{fetch(M.url+"?v=23.5").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
+  try{fetch(M.url+"?v=24.0").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){M.ab=ab;M.loading=0;m23DecodeMusic();}).catch(function(){M.loading=0;M.fail=1;});}catch(e){M.loading=0;M.fail=1;}}
 function m23DecodeMusic(){var M=M23.mus;if(M.buf||!M.ab||!audio.ctx||M.decoding)return;M.decoding=1;var ab=M.ab;M.ab=null;
   function ok(b){M.buf=b;M.decoding=0;m23InstallBed();}function bad(){M.decoding=0;M.fail=1;}
   try{var pr=audio.ctx.decodeAudioData(ab,ok,bad);if(pr&&pr.catch)pr.catch(bad);}catch(e){bad();}}
@@ -194,12 +194,12 @@ drawMenuTitle=function(){
 MENU_ST.profile=1;
 function m23Totals(){
   var P=PROF.pst||{},T={games:0,wins:0,kills:0,bosses:0,time:0,coins:0,xp:0,best:0},k;
-  ["w1","w2","w3"].forEach(function(w){var r=P[w];if(!r)return;T.games+=r.games|0;T.wins+=r.wins|0;T.kills+=r.kills|0;T.bosses+=r.bosses|0;T.time+=+r.time||0;T.coins+=r.coins|0;T.xp+=r.xp|0;T.best=Math.max(T.best,r.bestRound|0);});
+  ["w1","w2","w3","w4"].forEach(function(w){var r=P[w];if(!r)return;T.games+=r.games|0;T.wins+=r.wins|0;T.kills+=r.kills|0;T.bosses+=r.bosses|0;T.time+=+r.time||0;T.coins+=r.coins|0;T.xp+=r.xp|0;T.best=Math.max(T.best,r.bestRound|0);});
   var L=P.legacy||{};T.kills+=L.kills|0;T.bosses+=L.bosses|0;T.time+=+L.time||0;
   T.best=Math.max(T.best,PROF.stats&&PROF.stats.bestRound|0);
   return T;
 }
-function m23HeroTot(id){var P=PROF.pst||{},R={games:0,wins:0,kills:0,bestRound:0,bosses:0,time:0,bestTime:0};["w1","w2","w3"].forEach(function(w){var h=P[w]&&P[w].heroes&&P[w].heroes[id];if(!h)return;R.games+=h.games|0;R.wins+=h.wins|0;R.kills+=h.kills|0;R.bosses+=h.bosses|0;R.time+=+h.time||0;R.bestRound=Math.max(R.bestRound,h.bestRound|0);if(h.bestTime&&(!R.bestTime||h.bestTime<R.bestTime))R.bestTime=h.bestTime;});return R;}
+function m23HeroTot(id){var P=PROF.pst||{},R={games:0,wins:0,kills:0,bestRound:0,bosses:0,time:0,bestTime:0};["w1","w2","w3","w4"].forEach(function(w){var h=P[w]&&P[w].heroes&&P[w].heroes[id];if(!h)return;R.games+=h.games|0;R.wins+=h.wins|0;R.kills+=h.kills|0;R.bosses+=h.bosses|0;R.time+=+h.time||0;R.bestRound=Math.max(R.bestRound,h.bestRound|0);if(h.bestTime&&(!R.bestTime||h.bestTime<R.bestTime))R.bestTime=h.bestTime;});return R;}
 function m23Clock(s){s=Math.round(s||0);if(!s)return "—";var m=Math.floor(s/60),ss=s%60;return m+":"+(ss<10?"0":"")+ss;}
 function m23Cells(x,y,w,h,cells,cols){
   var gap=6,rows=Math.ceil(cells.length/cols),cw=(w-gap*(cols-1))/cols,ch=Math.min(48,(h-gap*(rows-1))/rows),i;

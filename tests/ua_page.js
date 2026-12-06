@@ -37,9 +37,9 @@ function spots(p,kind){
   var out=[],i,a;
   if(kind==="close"){for(i=0;i<5;i++){a=-0.8+i*0.4;out.push([p.x+Math.cos(a)*34,p.y+Math.sin(a)*34]);}}
   else if(kind==="far"){var R=UA._far||360;for(i=0;i<3;i++){a=-0.12+i*0.12;out.push([p.x+Math.cos(a)*R,p.y+Math.sin(a)*R]);}}
-  else if(kind==="one"){out.push([p.x+90,p.y]);}
+  else if(kind==="one"){out.push([p.x+(p.hero==="wajallo"?45:90),p.y]);}
   else if(kind==="spread"){for(i=0;i<5;i++)out.push([p.x+70+i*150,p.y+(i%2?10:-10)]);}
-  else {for(i=0;i<8;i++){a=-0.9+i*0.26;var r=70+(i%3)*28;out.push([p.x+Math.cos(a)*r,p.y+Math.sin(a)*r]);}}
+  else {var ck=p.hero==="wajallo"?0.55:1;/* v24: Wajallo is a short-reach brawler, his crowd stands within punch range */for(i=0;i<8;i++){a=-0.9+i*0.26;var r=(70+(i%3)*28)*ck;out.push([p.x+Math.cos(a)*r,p.y+Math.sin(a)*r]);}}
   return out;
 }
 UA.run=function(hero,cardId,scen,pre,opts){

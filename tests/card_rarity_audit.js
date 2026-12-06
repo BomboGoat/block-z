@@ -10,7 +10,7 @@ const port=process.argv[2]||8897,out=process.argv[3]||"/tmp/cra";fs.mkdirSync(ou
  const pg=await b.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
  await pg.goto(`http://127.0.0.1:${port}/index.html?t=${Date.now()}`,{waitUntil:"networkidle"});await pg.waitForTimeout(1500);
  const R=await pg.evaluate(()=>{
-  const LOW={fireCooldown:1,cdMul:1,armorMul:1};const HEROES=["classic","trueno","mr","gompa","neizan"];
+  const LOW={fireCooldown:1,cdMul:1,armorMul:1};const HEROES=["classic","trueno","mr","gompa","neizan","wajallo"];
   const rows=[],fails=[];
   function fresh(h){const p=createPlayer();applyHero(p,h);p.hp=p.maxHp*0.5;game.player=p;return p;}
   function snap(p){const o={};for(const k in p){const v=p[k];if(typeof v==="number")o[k]=v;}return o;}

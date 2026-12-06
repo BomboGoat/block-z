@@ -419,7 +419,7 @@ function updateCam(dt){
   var hw=worldW()*0.5,hh=worldH()*0.5;
   game.camX=clamp(game.camX,hw+8,CFG.MAP_W-hw-8);
   game.camY=clamp(game.camY,hh+8,CFG.MAP_H-hh-8);
-  if(game.shake>0){game.camX+=(Math.random()-0.5)*game.shake;game.camY+=(Math.random()-0.5)*game.shake;}
+  if(game.shake>0){if(typeof g24Shake==="function")g24Shake();else{game.camX+=(Math.random()-0.5)*game.shake;game.camY+=(Math.random()-0.5)*game.shake;}}
 }
 function updateTitle(dt){
   game.menuT+=dt;
@@ -816,7 +816,7 @@ function updateProjectiles(dt){
 }
 function updateFX(dt){
   var i,p;
-  for(i=game.particles.length-1;i>=0;i--){p=game.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.kind===8?-20:p.kind===7?220:p.kind===6||p.kind===4?-50:40)*dt;if(p.kind===7||p.kind===9)p.rot=(p.rot||0)+(p.spin||0)*dt;if(p.life<=0){particlePool.push(game.particles.splice(i,1)[0]);}}
+  for(i=game.particles.length-1;i>=0;i--){p=game.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!(p.kind>=11&&p.kind<=13&&typeof g24PartUpdate==="function"&&g24PartUpdate(p,dt)))p.vy+=(p.kind===8?-20:p.kind===7?220:p.kind===6||p.kind===4?-50:40)*dt;if(p.kind===7||p.kind===9)p.rot=(p.rot||0)+(p.spin||0)*dt;if(p.life<=0){particlePool.push(game.particles.splice(i,1)[0]);}}
   for(i=game.floatTexts.length-1;i>=0;i--){p=game.floatTexts[i];p.life-=dt;p.y-=20*dt;if(p.life<=0){floatPool.push(game.floatTexts.splice(i,1)[0]);}}
   if(game.bolts)for(i=game.bolts.length-1;i>=0;i--){game.bolts[i].life-=dt;if(game.bolts[i].life<=0)game.bolts.splice(i,1);}
   if(game.player&&game.player.boltFlash>0)game.player.boltFlash=Math.max(0,game.player.boltFlash-dt);

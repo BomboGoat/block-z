@@ -17,7 +17,7 @@
 var YC={img:null,loading:0,inside:0,q:null,fall:null,portal:null,fight:0,allies:[],hpMul:1,tgt:null,tgtT:0,stats:null,ent:0};
 var YC_ROLE={classic:{pref:150,melee:0,col:"#ffd54f"},trueno:{pref:140,melee:0,col:"#82b1ff"},neizan:{pref:125,melee:0,col:"#ff8a65"},gompa:{pref:105,melee:0,col:"#a5d6a7"},mr:{pref:44,melee:1,col:"#ce93d8"}};
 function ycOn(){return typeof WORLD!=="undefined"&&WORLD.cur===3&&typeof YC_DATA!=="undefined";}
-function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=23.5";})();}
+function ycLoad(){if(YC.loading||YC.img)return;YC.loading=1;var tries=0;(function go(){var im=new Image();im.onload=function(){YC.img=im;YC.loading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1200*tries);else YC.loading=0;};im.src="assets/env/w3_cave.webp?v=24.0";})();}
 function ycReady(){return !!(YC.img&&typeof w3Ready==="function"&&w3Ready());}
 function ycReset(){
   if(YC.inside&&typeof W3!=="undefined"&&W3.img&&typeof ART!=="undefined"){ART.arena=W3.img;if(typeof W3_DATA!=="undefined")MAP_DATA=W3_DATA;}
@@ -30,7 +30,7 @@ function ycWith(a,fn){var sp=game.player;game.player=a;try{return fn();}finally{
 /* ---------- 1. earthquake on the temple map ---------- */
 function ycQuakeStart(){
   var p=game.player,i;
-  YC.warm=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero;}); /* pre-cut the allies' sprites during the cinematics */
+  YC.warm=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero&&id!=="wajallo";}).slice(0,4); /* pre-cut the allies' sprites during the cinematics */
   game.spawnQueue=[];game.graceT=1e9;for(i=0;i<game.zombies.length;i++)game.zombies[i].dead=1;game.zombies=[];
   game.projectiles.length=0;game.w3fire=[];W3B.fx=[];if(typeof clearFireFx==="function")clearFireFx();
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopGigante==="function"&&p.giantT>0)stopGigante(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
@@ -134,7 +134,7 @@ function ycMakeAlly(id,i,n,P){
   return a;
 }
 function ycPortalStart(){
-  var p=game.player,P=ycPortalPos(),ids=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero;});
+  var p=game.player,P=ycPortalPos(),ids=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero&&id!=="wajallo";}).slice(0,4);
   YC.portal={t:0,x:P.x,y:P.y,ids:ids,n:0,open:0,banner:0};YC.allies=[];
   game.state="yc_portal";try{startMusic("b_allies");}catch(e){}
   w3Sfx("w3_portal",1);sfx("portal",0.9);shake(6);
@@ -445,7 +445,7 @@ function ycpSprite(){
 }
 function ycpAllyAt(P,i){return P.T_E+i*YCP.GAP;}
 ycPortalStart=function(){
-  var p=game.player,P0=ycPortalPos(),ids=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero;}),i;
+  var p=game.player,P0=ycPortalPos(),ids=HEROES.map(function(h){return h.id;}).filter(function(id){return id!==p.hero&&id!=="wajallo";}).slice(0,4),i;
   var P={t:0,x:P0.x,y:P0.y,ids:ids,n:0,open:0,banner:0,T_E:YCP.T_E,fx:[],bolts:[],boltT:0,flash:0,cards:[],cracks:[],ph:"A",cam0:{x:game.camX,y:game.camY},v0:layout.viewW||w3Base()};
   for(i=0;i<9;i++){var a=i/9*6.2832+rand(-0.25,0.25),pts=[{x:0,y:0}],r=0,aa=a;for(var k=0;k<6;k++){r+=rand(10,18);aa+=rand(-0.45,0.45);pts.push({x:Math.cos(aa)*r,y:Math.sin(aa)*r*0.6});}P.cracks.push(pts);}
   for(i=0;i<48;i++)P.fx.push({a:rand(0,6.283),r:rand(30,90),s:rand(0.6,1.4),c:i%3});

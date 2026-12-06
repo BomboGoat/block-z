@@ -427,3 +427,12 @@ Gompa's dumbbells — swing whoosh (assets/sfx/sx_bell_throw1-2.mp3) and metal c
   (assets/sfx/sx_bell_hit1-3.mp3): synthesized for Block Z (filtered noise sweep, free-free bar modes, sine thud),
   no recordings used. Generator: report_v235/tools/synth_bell.py. Released with the game (own work / CC0).
   The old effort grunt (grunt.mp3) is no longer played on Gompa's throws.
+
+v24.0 additions (Capítulo 2 — Reino de las Nubes, hero Wajallo)
+Music (all CC0 / public domain, from OpenGameArt.org; looped + loudness-normalised by report_v24/tools/make_loops_v24.py):
+  assets/mus2/w4.mp3       "Heaven Theme Loop" by beardalaxy — https://opengameart.org/content/heaven-theme-loop (CC0)
+  assets/mus2/cielo.mp3    "Heartfelt Battle (loopable fantasy strings/piano/horn)" by request — https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn (CC0)
+  assets/mus2/serafin.mp3  "The Final Mega Boss" by Umplix — https://opengameart.org/content/the-final-mega-boss (CC0)
+Sound effects: all Capítulo 2 creature/boss voices, thunder, wind, choir, bells and Wajallo's punches/nuke are
+  synthesized at runtime in js/41_world4.js / js/43_wajallo.js (no recordings).
+Art: Wajallo and the cloud-kingdom creatures/bosses and the painted sky map are original art made for Block Z.

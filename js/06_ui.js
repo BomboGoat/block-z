@@ -20,6 +20,7 @@ function drawWorld(){
   drawScorches();
   if(typeof drawPortals==="function")drawPortals();
   drawAmbientLive();
+  if(typeof g24ShadowPass==="function")g24ShadowPass(); /* v24.0 cast shadows under every actor */
   /* y-sort all props + actors */
   /* v22.2: one reused list + pooled sort items (no per-frame garbage); bullets and enemy projectiles are y-sorted
      by their ground point too, so a shot passing behind a tree or wall is hidden by it like everything else */
@@ -58,7 +59,9 @@ function drawWorld(){
   /* bullets / fx above */
   if(menuSt&&game.bullets)for(i=0;i<game.bullets.length;i++)if(onScreen(game.bullets[i].x,game.bullets[i].y,20))drawBullet(game.bullets[i]);
   if(game.grenades)for(i=0;i<game.grenades.length;i++){if(typeof plDrawGrenade==="function"){plDrawGrenade(game.grenades[i]);continue;}var g=game.grenades[i];drawMarker(g.tx,g.ty,28,"#ffeb3b",game.time);var t=clamp(g.t/g.life,0,1),gs=toScreen(g.cx,g.cy);ctx.fillStyle="#37474f";fillEllipse(ctx,gs.x,gs.y-Math.sin(t*Math.PI)*30,5,5);}
-  if(game.particles)for(i=0;i<game.particles.length;i++){var pt=game.particles[i],ps=toScreen(pt.x,pt.y);if(pt.lift)ps.y-=pt.lift;if(ps.x<-30||ps.y<-30||ps.x>SW+30||ps.y>SH+30)continue; /* v22.2: off-screen particles are skipped */var pa=clamp(pt.life/(pt.maxLife||0.4),0,1);ctx.globalAlpha=pa;ctx.fillStyle=pt.color;if(pt.kind===4){fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale,pt.size*0.55*layout.scale);}else if(pt.kind===7){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-2,-1,4,2);ctx.restore();}else if(pt.kind===8){ctx.globalAlpha=pa*0.45;fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale*(1.4-pa),pt.size*0.7*layout.scale);}else if(pt.kind===9){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-pt.size,0,pt.size*2,1.2);ctx.restore();}else fillEllipse(ctx,ps.x,ps.y,pt.size,pt.size*0.7);ctx.globalAlpha=1;}
+  if(game.particles){if(typeof drawParticlesG==="function")drawParticlesG();else{
+  for(i=0;i<game.particles.length;i++){var pt=game.particles[i],ps=toScreen(pt.x,pt.y);if(pt.lift)ps.y-=pt.lift;if(ps.x<-30||ps.y<-30||ps.x>SW+30||ps.y>SH+30)continue; /* v22.2: off-screen particles are skipped */var pa=clamp(pt.life/(pt.maxLife||0.4),0,1);ctx.globalAlpha=pa;ctx.fillStyle=pt.color;if(pt.kind===4){fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale,pt.size*0.55*layout.scale);}else if(pt.kind===7){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-2,-1,4,2);ctx.restore();}else if(pt.kind===8){ctx.globalAlpha=pa*0.45;fillEllipse(ctx,ps.x,ps.y,pt.size*layout.scale*(1.4-pa),pt.size*0.7*layout.scale);}else if(pt.kind===9){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-pt.size,0,pt.size*2,1.2);ctx.restore();}else fillEllipse(ctx,ps.x,ps.y,pt.size,pt.size*0.7);ctx.globalAlpha=1;}
+  }}
   if(typeof drawFireOver==="function")drawFireOver();
   if(game.bolts)for(i=0;i<game.bolts.length;i++)drawBolt(game.bolts[i]);
   if(p&&p.boltFlash>0&&typeof ensureFxSpr==="function"){
