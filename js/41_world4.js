@@ -162,7 +162,7 @@ function w4FxTick(dt){
   for(i=W4.fx.length-1;i>=0;i--){o=W4.fx[i];o.t+=dt;
     if(o.k==="strike"){
       if(!o.done&&o.t>=o.max){o.done=1;o.t2=0;
-        if(!p.dead&&dist(p.x,p.y,o.x,o.y)<o.r+p.r*0.5){hurtPlayer(p,o.dmg);floatText(p.x,p.y-26,"¡ZAS!","#fff59d");}
+        var nearP=!p.dead&&dist(p.x,p.y,o.x,o.y)<o.r+p.r*0.5;if(nearP&&!o.safe){if(p.c24Rod&&!o.boss){p.super=Math.min(superCost(p),(p.super||0)+superCost(p)*0.1);floatText(p.x,p.y-26,"+SÚPER","#fff59d");}else{hurtPlayer(p,o.dmg);floatText(p.x,p.y-26,"¡ZAS!","#fff59d");}}else if(p.c24Rod&&!o.boss&&!o.safe&&dist(p.x,p.y,o.x,o.y)<120)p.super=Math.min(superCost(p),(p.super||0)+superCost(p)*0.1);
         if(o.hz)for(j=0;j<game.zombies.length;j++){z=game.zombies[j];if(z.dead||z.dying||z.isBoss)continue;if(dist(z.x,z.y,o.x,o.y)<o.r+z.r*0.5)hurtZombie(z,Math.round(60+(game.wave|0)*14),o.x,1);}
         if(o.snd&&onScreen(o.x,o.y,60))w4Sfx(o.boss?"w4_thunder":"w4_zap",o.boss?0.55:0.45);shake(o.boss?4:2.5);
         if((game.particles||[]).length<150)for(j=0;j<6;j++)addParticle(o.x,o.y,j%2?"#fff59d":"#81d4fa",0.4,rand(-110,110),rand(-130,-20),rand(2,4),3);}
@@ -333,9 +333,9 @@ function w4HazTick(dt){
   for(i=0;i<W4.runes.length;i++){var A=W4.runes[i];A.flash=Math.max(0,A.flash-dt*1.6);
     if(A.cd>0){A.cd-=dt;if(A.cd<=0){A.cd=0;A.ch=0;}continue;}
     var inside=p&&!p.dead&&dist(A.x,A.y,p.x,p.y)<A.r+4;
-    A.ch=clamp(A.ch+(inside?dt/1.8:-dt/1.2),0,1);
+    A.ch=clamp(A.ch+(inside?dt/1.8*(p.c24Rune?2:1):-dt/1.2),0,1);
     if(inside&&Math.random()<0.4)addParticle(A.x+rand(-A.r,A.r),A.y+rand(-A.r,A.r)*0.6,"#fff59d",0.6,0,rand(-60,-30),rand(2,4),3);
-    if(A.ch>=1){A.ch=1;A.cd=25;A.flash=1;w4Nova(A.x,A.y);}
+    if(A.ch>=1){A.ch=1;A.cd=p.c24Rune?12:25;A.flash=1;w4Nova(A.x,A.y);}
   }
 }
 function w4Nova(x,y){
@@ -364,7 +364,7 @@ function w4DrawGround(){
     ctx.save();ctx.strokeStyle=ready?"rgba(255,241,118,"+(0.45+0.3*pu)+")":"rgba(120,140,170,0.35)";ctx.lineWidth=2*sc;ctx.setLineDash([5*sc,4*sc]);ctx.lineDashOffset=-t*12;ctx.beginPath();ctx.ellipse(s.x,s.y,Rn,Rn*ys,0,0,7);ctx.stroke();ctx.setLineDash([]);
     if(ready&&o.ch>0){ctx.strokeStyle="#81d4fa";ctx.lineWidth=3.5*sc;ctx.beginPath();ctx.ellipse(s.x,s.y,Rn,Rn*ys,0,-Math.PI/2,-Math.PI/2+o.ch*6.283);ctx.stroke();
       ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.25+0.5*o.ch;var gs=Rn*1.4;ctx.drawImage(glowSpr("#fff176"),s.x-gs,s.y-gs*0.8,gs*2,gs*1.6);}
-    if(!ready){var cdu=1-o.cd/25;ctx.strokeStyle="rgba(129,212,250,0.6)";ctx.lineWidth=2*sc;ctx.beginPath();ctx.ellipse(s.x,s.y,Rn*0.6,Rn*0.6*ys,0,-Math.PI/2,-Math.PI/2+cdu*6.283);ctx.stroke();}
+    if(!ready){var cdu=1-o.cd/(game.player&&game.player.c24Rune?12:25);ctx.strokeStyle="rgba(129,212,250,0.6)";ctx.lineWidth=2*sc;ctx.beginPath();ctx.ellipse(s.x,s.y,Rn*0.6,Rn*0.6*ys,0,-Math.PI/2,-Math.PI/2+cdu*6.283);ctx.stroke();}
     ctx.restore();}
   var p=game.player;if(p&&p.w4slow>t&&!p.dead){s=toScreen(p.x,p.y);ctx.globalAlpha=0.45;ctx.drawImage(w4FogSpr(),s.x-16*sc,s.y-30*sc,32*sc,30*sc);ctx.globalAlpha=1;}
 }

@@ -2,7 +2,7 @@
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
 const fs=require("fs"),path=require("path");
 const port=process.argv[2]||8897,out=process.argv[3]||"/tmp/ua";fs.mkdirSync(out,{recursive:true});
-const HEROES=(process.argv[4]||"classic,trueno,mr,gompa,neizan").split(",");
+const HEROES=(process.argv[4]||"classic,trueno,mr,gompa,neizan,wajallo").split(",");
 /* card -> [scenario, metric, comparison, prerequisites]  (">" = must increase, "<" = must decrease) */
 const E={
  dmg:["crowd","dmg",">"],firerate:["crowd","atk",">"],hp:["stat","maxHp",">"],heal:["healnow","hp",">"],speed:["move","dist",">"],
@@ -31,7 +31,11 @@ const E={
  hc_trueno_e:["close","dmg",">"],hc_trueno_m:["crowd","dmg",">"],hc_trueno_l:["crowd","dmg",">",null,{T:9}],
  hc_mr_e:["crowd","dmg",">"],hc_mr_m:["close","dmg",">"],hc_mr_l:["crowd","dmg",">"],
  hc_gompa_e:["close","dmg",">"],hc_gompa_m:["crowd","dmg",">"],hc_gompa_l:["crowd","dmg",">",null,{T:9}],
- hc_neizan_e:["crowd","burn",">"],hc_neizan_m:["crowd","dmg",">"],hc_neizan_l:["crowd","dmg",">",null,{T:9}]
+ hc_neizan_e:["crowd","burn",">"],hc_neizan_m:["crowd","dmg",">"],hc_neizan_l:["crowd","dmg",">",null,{T:9}],
+ /* v24 cards (general + Wajallo; conditional ones are covered by tests/cards24_test.js) */
+ c24_train:["crowd","dmg",">"],c24_iron:["hurt","taken","<"],c24_grace:["crowd","dmg",">"],c24_streak:["kill","dmgPerHit",">"],c24_overkill:["kill","kills",">"],
+ wj_fast:["crowd","atk",">"],wj_long:["far","dmg",">"],wj_wide:["crowd","dmg",">"],wj_heavy:["crowd","knock",">"],wj_wave:["crowd","dmg",">"],wj_code:["crowd","tReady","<",null,{T:16}],
+ hc_wajallo_e:["crowd","dmg",">"],hc_wajallo_m:["close","dmg",">"],hc_wajallo_l:["crowd","dmg",">",null,{T:10}]
 };
 const HERO_E={trueno:{multishot:["crowd","hits",">"],range:["spread","hits",">"]}};
 const SUPER_E=["crowd","dmg",">",null,{T:4}];
