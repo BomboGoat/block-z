@@ -529,7 +529,7 @@ function drawLevels(){
   menuAction=function(h){
     var st=game&&game.state,id=h&&h.id;
     if(st==="levels"&&id==="l4"){
-      if(!w4Unlocked()){WS235.shakeT=MENU.t;try{if(typeof v232Snd==="function")v232Snd("ui_error");else sfx("hurt");}catch(e){}menuToast("🔒 Completa el Capítulo 1 (rescata a Yoshi en el Mundo 3)","#ffd54f");return;}
+      if(!w4Unlocked()){WS235.shakeT=MENU.t;try{if(typeof v232Snd==="function")v232Snd("ui_error");else sfx("hurt");}catch(e){}menuToast("🔒 Capítulo 2: completa antes el Capítulo 1 (rescata a Yoshi en el Mundo 3)","#ffd54f");return;}
       if(!w4Ready()){w4LoadImg();try{sfx("click");}catch(e){}menuToast("Cargando el Reino de las Nubes…","#b3e5fc");var n=0;(function wait(){if(w4Ready()){if(game&&game.state==="levels"&&!W4._autoGo){W4._autoGo=1;menuAction(h);W4._autoGo=0;}return;}if(++n<60)setTimeout(wait,200);})();return;}
       WORLD.sel=4;if(PROF.worlds._w3doneNew){delete PROF.worlds._w3doneNew;profSave();}try{sfx("click");sfx("card");}catch(e){}menuGo("heroes");MENU.heroMode="play";return;
     }
