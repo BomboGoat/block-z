@@ -16,8 +16,14 @@
       / embers), boss wind-up anticipation (squash + pulsing glow), footstep dust, hit sparks.
    4) VFX: bouncing debris chunks, additive spark streaks and embers, per-world blood / goo / ash decals that fade,
       smoother (noise-based) screen shake, hit-stop on heavy kills and big explosions. */
-var G24={on:1,off:{},grade:null,gradeK:"",lp:{},spl:{},fl:[],nfl:0,dust:0,stat:{sh:0,li:0}};
-function g24Q(){return typeof GFX!=="undefined"?(GFX.q|0):2;}
+var G24={on:1,off:{},gov:2,govHi:0,govLo:0,grade:null,gradeK:"",lp:{},spl:{},fl:[],nfl:0,dust:0,stat:{sh:0,li:0}};
+/* effect level = min(GFX.q, governor). In "Auto" the governor sheds the new effects as soon as the frame time
+   rises above budget (and gives them back after a few calm seconds), so a struggling phone runs like v23.5. */
+function g24Q(){if(typeof GFX==="undefined")return 2;var q=GFX.q|0;return GFX.lockQ?q:Math.min(q,G24.gov);}
+function g24Gov(dt){if(typeof GFX==="undefined"||GFX.lockQ){G24.gov=2;return;}var ft=GFX.ft||16;
+  if(ft>20){G24.govHi+=dt;G24.govLo=0;if(G24.govHi>0.8&&G24.gov>0){G24.gov--;G24.govHi=0;}}
+  else if(ft<17.6){G24.govLo+=dt;G24.govHi=0;if(G24.govLo>4&&G24.gov<2){G24.gov++;G24.govLo=0;}}
+  else{G24.govHi=0;G24.govLo=0;}}
 function g24W(){var w=(typeof WORLD!=="undefined"&&WORLD.cur)|0;if(typeof HELL!=="undefined"&&HELL.active)return 5;return w||1;}
 /* ---------- cached sprites ---------- */
 function g24LightSpr(col){
@@ -74,7 +80,7 @@ function g24Grade(){
   var _dv=drawVignette;
   drawVignette=function(){
     if(!game||!G24.on||!(game.player)||(typeof MENU_ST!=="undefined"&&MENU_ST[game.state]))return _dv.apply(this,arguments);
-    if(G24.off.grade)return _dv.apply(this,arguments);
+    if(G24.off.grade||g24Q()<1)return _dv.apply(this,arguments);
     var c=g24Grade();if(!c)return _dv.apply(this,arguments);
     var M=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,0);ctx.setTransform(M);
   };
@@ -89,7 +95,7 @@ var G24L={c:null,g:null,s:1/3};
 function g24LightAt(sx,sy,r,col,a){if(a<=0.01||r<1)return;var g=G24L.g,s=G24L.s;if(!g)return;g.globalAlpha=a>1?1:a;g.drawImage(g24LightSpr(col),(sx-r)*s,(sy-r)*s,r*2*s,r*2*s);G24.stat.li++;}
 /* ---------- the light pass (replaces drawLighting: same call site, no dusk fill — the grade layer does that) ---------- */
 drawLighting=function(){
-  if(!game||G24.off.li)return;var q=g24Q();if(q<1&&!GFX.lights)return;
+  if(!game||G24.off.li)return;var q=g24Q();if(q<1)return;
   var sc=layout.scale,t=game.time||0,i,s,o,fk,p=game.player,w=g24W(),n=0,cap=q>=2?60:24;G24.stat.li=0;
   var bw=Math.ceil(SW*G24L.s)+2,bh=Math.ceil(SH*G24L.s)+2;
   if(!G24L.c){G24L.c=document.createElement("canvas");}
@@ -146,7 +152,7 @@ function g24ShadowPass(){
   var i,z,p=game.player,zs=game.zombies;
   try{
     if(p&&!p.hidden&&p.hp>0)g24ShadowOf(p,p.look,p.bodyAng!=null?p.bodyAng:(p.faceAng!=null?p.faceAng:(p.facing||p.aimAng)),(p.grabbed?26:0)+(p.airH||0),1);
-    if(zs)for(i=0;i<zs.length;i++){z=zs[i];if(z.dead||z.ghost||z.spawnT>0.3)continue;if(!onScreen(z.x,z.y,90))continue;g24ShadowOf(z,z.look,z.aimAng,z.lift||(z.leapT>0?10:0),0);}
+    if(zs)for(i=0;i<zs.length&&G24.stat.sh<16;i++){z=zs[i];if(z.dead||z.ghost||z.spawnT>0.3)continue;if(!onScreen(z.x,z.y,90))continue;g24ShadowOf(z,z.look,z.aimAng,z.lift||(z.leapT>0?10:0),0);}
     if(typeof YC!=="undefined"&&YC.allies)for(i=0;i<YC.allies.length;i++){z=YC.allies[i];if(z&&!z.down&&onScreen(z.x,z.y,90))g24ShadowOf(z,z.look,z.aimAng||0,0,1);}
   }catch(e){}
   ctx.globalAlpha=1;
@@ -159,13 +165,13 @@ var G24_ASH={1:["#9ccc65","#6d4c41","#cfd8dc"],2:["#e1f5fe","#b3e5fc","#ffffff"]
   killZombie=function(z){
     var was=z&&!z.dying&&!z.dead;var r=_kz.apply(this,arguments);
     if(!was||!z.dying||!G24.on)return r;
-    var w=g24W(),q=g24Q(),busy=game.particles&&game.particles.length>130,i;
-    if(!g24NoFall(z)){
+    var w=g24W(),q=g24Q(),busy=game.particles&&game.particles.length>70,i;
+    if(!g24NoFall(z)&&q>=1){
       var p=game.player,dx=z._kbx||(p?z.x-p.x:1),dir=dx>=0?1:-1;
       z._g24={dir:dir,sx:(z._kbx||0)*0.12,sy:(z._kby||0)*0.12,emit:0};z.deathT=0.74;
     }
     /* debris + sparks + a flash of light */
-    if(q>=1&&!busy){var C=G24_ASH[w]||G24_ASH[1];for(i=0;i<(q>=2?5:3);i++){var d=addParticle(z.x,z.y,C[i%C.length],0.9+Math.random()*0.5,rand(-90,90),rand(-60,60),rand(2.2,4),12);if(d){d.lift=8+Math.random()*10;d.lv=rand(120,260);}}}
+    if(q>=1&&!busy){var C=G24_ASH[w]||G24_ASH[1];for(i=0;i<(q>=2?3:2);i++){var d=addParticle(z.x,z.y,C[i%C.length],0.6+Math.random()*0.35,rand(-90,90),rand(-60,60),rand(2.2,4),12);if(d){d.lift=8+Math.random()*10;d.lv=rand(120,260);}}}
     z._g24t=game.time||0;g24Flash(z.x,z.y,z.isBoss?160:44,w===2?"#b3e5fc":w===3?"#ff9100":w===4?"#fff59d":"#ffcc80",z.isBoss?0.6:0.18);
     if((z.type==="tank"||z.type==="armored"||z.elite)&&typeof gfxHitStop==="function")gfxHitStop(0.04,"big");
     return r;
@@ -173,9 +179,9 @@ var G24_ASH={1:["#9ccc65","#6d4c41","#cfd8dc"],2:["#e1f5fe","#b3e5fc","#ffffff"]
   var _hz=hurtZombie;
   hurtZombie=function(z,dmg,fromX,noChain,opts){
     var ok=z&&!z.dying&&!z.dead&&!z.ghost&&!(opts&&opts.quiet);var r=_hz.apply(this,arguments);
-    if(ok&&G24.on&&g24Q()>=1&&game.particles&&game.particles.length<150){
+    if(ok&&G24.on&&g24Q()>=1&&game.particles&&game.particles.length<80){
       var p=game.player,a=Math.atan2(z.y-(opts&&opts.fromY!=null?opts.fromY:p.y),z.x-(fromX!=null?fromX:p.x)),i,w=g24W(),col=w===3?"#ffab40":w===2?"#e1f5fe":w===4?"#fff8e1":"#ffe082";
-      for(i=0;i<2;i++){var sp=addParticle(z.x,z.y,col,0.16+Math.random()*0.08,Math.cos(a+rand(-0.7,0.7))*rand(260,420),Math.sin(a+rand(-0.7,0.7))*rand(200,320),rand(5,9),11);if(sp)sp.lift=14+Math.random()*12;}
+      for(i=0;i<1;i++){var sp=addParticle(z.x,z.y,col,0.16+Math.random()*0.08,Math.cos(a+rand(-0.7,0.7))*rand(260,420),Math.sin(a+rand(-0.7,0.7))*rand(200,320),rand(5,9),11);if(sp)sp.lift=14+Math.random()*12;}
     }
     return r;
   };
@@ -194,7 +200,7 @@ var G24_ASH={1:["#9ccc65","#6d4c41","#cfd8dc"],2:["#e1f5fe","#b3e5fc","#ffffff"]
       ctx.save();ctx.translate(s.x,s.y);ctx.rotate(rot);ctx.scale(1,1-0.12*b);ctx.translate(-s.x,-s.y);
       G24.noSh=1;try{_dz.call(this,z);}finally{G24.noSh=0;ctx.restore();}
       /* dissolve: ash / ice / embers rise off the body while it fades */
-      if(z.deathT<0.42&&g24Q()>=1&&F.emit<5&&game.particles.length<170){F.emit++;var C=G24_ASH[g24W()]||G24_ASH[1],ex=z.x+F.dir*rand(4,16),ap=addParticle(ex,z.y,C[F.emit%C.length],0.7,rand(-14,14),rand(-8,8),rand(1.6,2.8),13);if(ap)ap.lift=rand(4,14);}
+      if(z.deathT<0.42&&g24Q()>=1&&F.emit<3&&game.particles.length<80){F.emit++;var C=G24_ASH[g24W()]||G24_ASH[1],ex=z.x+F.dir*rand(4,16),ap=addParticle(ex,z.y,C[F.emit%C.length],0.7,rand(-14,14),rand(-8,8),rand(1.6,2.8),13);if(ap)ap.lift=rand(4,14);}
       return;
     }
     if(z.isBoss&&!z.dying&&(z.windup||z.windupT>0||z.tele>0)&&G24.on){
@@ -210,7 +216,7 @@ var G24_ASH={1:["#9ccc65","#6d4c41","#cfd8dc"],2:["#e1f5fe","#b3e5fc","#ffffff"]
   update=function(dt){
     var r=_up.apply(this,arguments);
     try{
-      for(var i=0;i<G24.fl.length;i++){var f=G24.fl[i];if(f&&f.life>0)f.life-=dt;}
+      g24Gov(dt||0.016);for(var i=0;i<G24.fl.length;i++){var f=G24.fl[i];if(f&&f.life>0)f.life-=dt;}
       var p=game&&game.player;
       if(G24.on&&p&&game.state==="playing"&&g24Q()>=1&&(Math.abs(p.vx)+Math.abs(p.vy))>40){
         G24.dust-=dt;if(G24.dust<=0){G24.dust=0.24;var w=g24W(),col=w===2?"#f5fbff":w===3?"#6d5d55":w===4?"#ffffff":"#c8b48a",d=addParticle(p.x+rand(-4,4),p.y+2,col,0.5,-p.vx*0.12+rand(-10,10),rand(-6,6),rand(5,7),8);if(d)d.lift=1;}
@@ -224,7 +230,7 @@ var G24_DEC={1:["#5e1414","#3d5a1e","#4a0c0c"],2:["#4a1020","#3b5f86","#2a0a18"]
 addBlood=function(x,y,n){
   if(!game)return;if(!game.bloods)game.bloods=[];var i,w=g24W(),C=G24_DEC[w]||G24_DEC[1];n=Math.min(n||3,5);
   for(i=0;i<n;i++)game.bloods.push({x:x+rand(-8,8),y:y+rand(-5,5),w:rand(5,10),life:7+rand(0,3),maxLife:10,a:rand(0,6.28),c:C[(Math.random()*C.length)|0],v:(Math.random()*6)|0});
-  var cap=g24Q()>=2?60:36;if(game.bloods.length>cap)game.bloods.splice(0,game.bloods.length-cap);
+  var cap=g24Q()>=2?60:g24Q()>=1?36:20;if(game.bloods.length>cap)game.bloods.splice(0,game.bloods.length-cap);
 };
 drawBlood=function(){
   var i,b,s,sc=layout.scale,ys=CFG.YSCALE;if(!game||!game.bloods||G24.off.dec)return;
@@ -248,7 +254,7 @@ function drawParticlesG(){
     else if(pt.kind===7){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-2,-1,4,2);ctx.restore();}
     else if(pt.kind===8){ctx.globalAlpha=pa*0.45;fillEllipse(ctx,ps.x,ps.y,pt.size*sc*(1.4-pa),pt.size*0.7*sc);}
     else if(pt.kind===9){ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-pt.size,0,pt.size*2,1.2);ctx.restore();}
-    else if(pt.kind===12){var ds=pt.size*sc,gs=toScreen(pt.x,pt.y);ctx.globalAlpha=pa*0.35;ctx.fillStyle="#000";fillEllipse(ctx,gs.x+1,gs.y,ds*0.8,ds*0.3);ctx.globalAlpha=Math.min(1,pa*1.5);ctx.fillStyle=pt.color;ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-ds*0.6,-ds*0.4,ds*1.2,ds*0.8);ctx.restore();}
+    else if(pt.kind===12){var ds=pt.size*sc;ctx.globalAlpha=Math.min(1,pa*1.5);ctx.fillStyle=pt.color;ctx.save();ctx.translate(ps.x,ps.y);ctx.rotate(pt.rot||0);ctx.fillRect(-ds*0.6,-ds*0.4,ds*1.2,ds*0.8);ctx.restore();}
     else fillEllipse(ctx,ps.x,ps.y,pt.size,pt.size*0.7);}
   if(add){ctx.globalCompositeOperation="lighter";
     for(i=0;i<P.length;i++){pt=P[i];if(pt.kind!==11&&pt.kind!==13)continue;ps=toScreen(pt.x,pt.y);if(pt.lift)ps.y-=pt.lift;if(ps.x<-30||ps.y<-30||ps.x>SW+30||ps.y>SH+30)continue;
@@ -261,4 +267,4 @@ function drawParticlesG(){
 /* ---------- smoother screen shake: two-octave noise instead of white noise (same amplitude envelope) ---------- */
 function g24Shake(){if(!game||!(game.shake>0))return;var t=(game.time||0),s=game.shake;
   game.camX+=(Math.sin(t*47.3)*0.6+Math.sin(t*91.7+1.3)*0.4)*s*0.55;game.camY+=(Math.sin(t*53.9+2.1)*0.6+Math.sin(t*83.1+0.4)*0.4)*s*0.55;}
-window.__g24=function(){return{q:g24Q(),w:g24W(),sh:G24.stat.sh,li:G24.stat.li,fl:G24.nfl,dec:game&&game.bloods?game.bloods.length:0,on:G24.on};};
+window.__g24=function(){return{q:g24Q(),gov:G24.gov,w:g24W(),sh:G24.stat.sh,li:G24.stat.li,fl:G24.nfl,dec:game&&game.bloods?game.bloods.length:0,on:G24.on};};
