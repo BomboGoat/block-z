@@ -141,12 +141,13 @@ function wjHit(p,C){
     try{playSfxBuf("sx_punch",kick?0.75:0.55,kick?0.72:(C.k==="cross"?0.95:1.12));}catch(e){}
     if(kick){shake(4);if(typeof gfxHitStop==="function")gfxHitStop(0.05,"big");p.wjShield=0.4;p.invuln=Math.max(p.invuln||0,0.4);
       if(p.wjComboHeal!==0){p.hp=Math.min(p.maxHp,p.hp+Math.max(2,Math.round(p.maxHp*(p.wjComboHealV||0.02))));}
-      if(p.wjKickWave){game.novas=game.novas||[];if(typeof w4KickWave==="function")w4KickWave(p,hx,hy,a);else wjKickWave(p,hx,hy,a);}}
+      if(p.wjKickWave){game.novas=game.novas||[];wjKickWave(p,hx,hy,a);}}
     else shake(1.2);
   }else{
     for(i=0;i<2;i++){var dp2=addParticle(hx,hy,"#d7ccc8",0.35,rand(-30,30),rand(-15,15),rand(4,6),8);if(dp2)dp2.lift=1;}
   }
 }
+function wjSay(x,y,t,c){floatText(x,y-34,t,c);}
 function wjKickWave(p,x,y,a){
   /* "Onda de patada" card: the kick also sends a short shock-cone that pushes everything behind the target */
   var i,z;for(i=0;i<game.zombies.length;i++){z=game.zombies[i];if(z.dead||z.dying)continue;var dx=z.x-p.x,dy=z.y-p.y,dd=Math.sqrt(dx*dx+dy*dy);if(dd>140)continue;
@@ -200,8 +201,7 @@ function wjNukeStart(p){
   p.invuln=Math.max(p.invuln||0,5);p.vx=p.vy=0;
   if(typeof stopCombatLoops==="function")try{stopCombatLoops();}catch(e){}
   try{wjSnd("radio",0.8);}catch(e){}
-  if(typeof w4Say==="function")w4Say(p.x,p.y,WJ_LINES.nuke[(Math.random()*WJ_LINES.nuke.length)|0],"#ffecb3",1.6);
-  else floatText(p.x,p.y-34,"¡CUERPO A TIERRA!","#ffecb3");
+  wjSay(p.x,p.y,WJ_LINES.nuke[(Math.random()*WJ_LINES.nuke.length)|0],"#ffecb3");
 }
 var WJ_LINES={nuke:["¡Cuerpo a tierra!","¡Aquí Wajallo, pido bombardeo!","¡A cubierto, que llueve fuego!","¡Esto se va a poner feo!"],
   win:["Misión cumplida.","Ni rastro de zombis.","Así se hace, chaval."]};
@@ -232,7 +232,7 @@ function wjNukeTick(dt){
 function wjNukeEnd(){
   var N=WJ.nuke;if(!N)return;if(!N.hit)wjNukeImpact();WJ.nuke=null;
   try{PROF.cine=PROF.cine||{};PROF.cine.wjnuke=(PROF.cine.wjnuke|0)+1;profSave();}catch(e){}
-  var p=game.player;if(p){p.super=0;p.invuln=Math.max(p.invuln||0,0.8);if(N.kills>=6&&typeof w4Say==="function")w4Say(p.x,p.y,WJ_LINES.win[(Math.random()*3)|0],"#e0e0e0",1.4);}
+  var p=game.player;if(p){p.super=0;p.invuln=Math.max(p.invuln||0,0.8);if(N.kills>=6)wjSay(p.x,p.y,WJ_LINES.win[(Math.random()*3)|0],"#e0e0e0");}
 }
 function wjNukeSkip(){var N=WJ.nuke;if(!N||!N.skip||N.t<0.3)return;if(!N.hit){N.t=1.55;wjNukeImpact();}else if(N.t<3.0)N.t=3.0;}
 function wjDrawNuke(){
