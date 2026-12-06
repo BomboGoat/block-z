@@ -489,7 +489,7 @@ function w4DeathVoice(z){
   if(typeof dsCat==="function"){var _dc=dsCat;dsCat=function(z){if(z&&z.w4&&WORLD.cur===4)return "cielo_"+z.w4.slice(3);return _dc.apply(this,arguments);};}
 })();
 /* ---------- music: the cloud kingdom theme + boss themes (CC0, assets/mus2; loops from report_v24/tools/make_loops_v24.py) ---------- */
-var W4_MUS_LEN={w4:27.05125,cielo:76.76694,serafin:48.0};
+var W4_MUS_LEN={w4:27.05125,cielo:76.8,serafin:48.0};
 (function(){
   if(typeof V231M==="undefined")return;
   V231M.tr.w4bed={f:"w4",len:W4_MUS_LEN.w4,w:4};
