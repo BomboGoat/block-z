@@ -21,12 +21,12 @@ var W3_META={"w3_damned_f":{"file":"assets/spr/w3_damned_f.webp","w":205,"h":360
  "w3_korvath_f":{"file":"assets/spr/w3_korvath_f.webp","w":333,"h":446,"fx":0.49,"fy":0.992,"hx":0.988,"hy":0.77,"ex":0.423,"ey":0.222}};
 function w3LoadSpr(){
   if(W3.sprLoading)return;W3.sprLoading=1;
-  Object.keys(W3_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W3.spr[k]){W3.spr[k]=im;W3.nspr++;}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W3_META[k].file+"?v=23.5"+(tries?"&r="+tries:"");}go();});
+  Object.keys(W3_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W3.spr[k]){W3.spr[k]=im;W3.nspr++;}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W3_META[k].file+"?v=24.0"+(tries?"&r="+tries:"");}go();});
 }
 function w3LoadImg(){
   w3LoadSpr();
   if(W3.img||W3.imgLoading)return;W3.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W3.img=im;W3.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W3.imgLoading=0;};im.src="assets/env/inferno.webp?v=23.5"+(tries?"&r="+tries:"");}catch(e){W3.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W3.img=im;W3.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W3.imgLoading=0;};im.src="assets/env/inferno.webp?v=24.0"+(tries?"&r="+tries:"");}catch(e){W3.imgLoading=0;}}go();
 }
 function w3Ready(){return !!(W3.img&&W3.nspr>=Object.keys(W3_META).length&&typeof W3_DATA!=="undefined");}
 /* ---------- save: profile v8 (World 3, full statistics, player name), versioned with a backup ---------- */
