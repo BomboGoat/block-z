@@ -20,9 +20,13 @@ var G24={on:1,off:{},gov:2,govHi:0,govLo:0,grade:null,gradeK:"",lp:{},spl:{},fl:
 /* effect level = min(GFX.q, governor). In "Auto" the governor sheds the new effects as soon as the frame time
    rises above budget (and gives them back after a few calm seconds), so a struggling phone runs like v23.5. */
 function g24Q(){if(typeof GFX==="undefined")return 2;var q=GFX.q|0;return GFX.lockQ?q:Math.min(q,G24.gov);}
+/* the governor remembers its level between sessions (a weak phone starts light instead of re-learning it every run),
+   and steps down faster when frames are clearly over budget */
+try{var _g24s=localStorage.getItem("bz_g24gov");if(_g24s!=null&&/^[0-2]$/.test(_g24s))G24.gov=+_g24s;}catch(e){}
+function g24GovSave(){try{localStorage.setItem("bz_g24gov",String(G24.gov));}catch(e){}}
 function g24Gov(dt){if(typeof GFX==="undefined"||GFX.lockQ){G24.gov=2;return;}var ft=GFX.ft||16;
-  if(ft>20){G24.govHi+=dt;G24.govLo=0;if(G24.govHi>0.8&&G24.gov>0){G24.gov--;G24.govHi=0;}}
-  else if(ft<17.6){G24.govLo+=dt;G24.govHi=0;if(G24.govLo>4&&G24.gov<2){G24.gov++;G24.govLo=0;}}
+  if(ft>20){G24.govHi+=dt;G24.govLo=0;if(G24.govHi>(ft>26?0.3:0.8)&&G24.gov>0){G24.gov--;G24.govHi=0;g24GovSave();}}
+  else if(ft<17.6){G24.govLo+=dt;G24.govHi=0;if(G24.govLo>4&&G24.gov<2){G24.gov++;G24.govLo=0;g24GovSave();}}
   else{G24.govHi=0;G24.govLo=0;}}
 function g24W(){var w=(typeof WORLD!=="undefined"&&WORLD.cur)|0;if(typeof HELL!=="undefined"&&HELL.active)return 5;return w||1;}
 /* ---------- cached sprites ---------- */
@@ -228,14 +232,15 @@ var G24_ASH={1:["#9ccc65","#6d4c41","#cfd8dc"],2:["#e1f5fe","#b3e5fc","#ffffff"]
 /* ---------- 4) decals: per-world splats that fade ---------- */
 var G24_DEC={1:["#5e1414","#3d5a1e","#4a0c0c"],2:["#4a1020","#3b5f86","#2a0a18"],3:["#1c1210","#3a1a08","#5a2a06"],4:["#b39ddb","#d1c4e9","#90a4ae"],5:["#4a0c0c","#2a0a20","#1a1a1a"]};
 addBlood=function(x,y,n){
-  if(!game)return;if(!game.bloods)game.bloods=[];var i,w=g24W(),C=G24_DEC[w]||G24_DEC[1];n=Math.min(n||3,5);
-  for(i=0;i<n;i++)game.bloods.push({x:x+rand(-8,8),y:y+rand(-5,5),w:rand(5,10),life:7+rand(0,3),maxLife:10,a:rand(0,6.28),c:C[(Math.random()*C.length)|0],v:(Math.random()*6)|0});
-  var cap=g24Q()>=2?60:g24Q()>=1?36:20;if(game.bloods.length>cap)game.bloods.splice(0,game.bloods.length-cap);
+  if(!game)return;if((typeof W2Z!=="undefined"&&W2Z.icy)||(typeof W3Z!=="undefined"&&W3Z.fire))return; /* keep the W2 ice / W3 fire creatures blood-free (their wrappers sit below this replacement) */if(!game.bloods)game.bloods=[];var i,w=g24W(),C=G24_DEC[w]||G24_DEC[1];n=Math.min(n||3,5);
+  var q=g24Q(),lo=q<1;/* Baja: base-sized, short-lived splats (fill cost scales with area on weak GPUs) */
+  for(i=0;i<n;i++)game.bloods.push({x:x+rand(-8,8),y:y+rand(-5,5),w:lo?rand(3,6):rand(5,10),life:lo?3.2+rand(0,1.5):7+rand(0,3),maxLife:10,a:rand(0,6.28),c:C[(Math.random()*C.length)|0],v:(Math.random()*6)|0});
+  var cap=q>=2?60:q>=1?36:20;if(game.bloods.length>cap)game.bloods.splice(0,game.bloods.length-cap);
 };
 drawBlood=function(){
   var i,b,s,sc=layout.scale,ys=CFG.YSCALE;if(!game||!game.bloods||G24.off.dec)return;
   for(i=0;i<game.bloods.length;i++){b=game.bloods[i];if(!onScreen(b.x,b.y,30))continue;s=toScreen(b.x,b.y);
-    var a=clamp(b.life/2.5,0,1)*0.5,sz=(b.w||5)*sc*1.6,spr=g24Splat(b.c||"#5e1414",b.v|0);
+    var a=clamp(b.life/2.5,0,1)*0.5,sz=(b.w||5)*sc*(b.w<6.01&&b.life<5?1.15:1.6),spr=g24Splat(b.c||"#5e1414",b.v|0);
     ctx.globalAlpha=a;ctx.drawImage(spr,s.x-sz,s.y-sz*ys,sz*2,sz*2*ys);}
   ctx.globalAlpha=1;
 };
