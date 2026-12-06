@@ -92,7 +92,7 @@ function w4Isle(x,y){var I=(typeof W4_DATA!=="undefined"&&W4_DATA.islands)||{},k
     var win=kind==="victory"||kind==="hell",first=!g._pstRec,r;
     var st=PROF.stats,keep={wins:st.wins,bestRound:st.bestRound,hell:st.hell,hw:JSON.parse(JSON.stringify(st.heroWins||{}))},round=(g.wave|0)+1,tm=Math.max(0,(g.time||0)-(MENU.runT0||0));
     /* a placeholder record so the World 1-3 statistics wrapper does not book this run as World 1 */
-    if(first)g._pstRec={w:4,hero:p.hero,kills:0,round:0,time:0,bosses:0,win:0,coins:0,xp:0,_ph:1};
+    if(first)g._pstRec={w:4,hero:p.hero,kills:0,round:0,time:0,bosses:0,win:1,coins:0,xp:0,_ph:1};
     var counted=!MENU.runDone;
     r=_re.call(this,win?"victory":kind);
     st.wins=keep.wins;st.bestRound=keep.bestRound;st.hell=keep.hell;st.heroWins=keep.hw;
