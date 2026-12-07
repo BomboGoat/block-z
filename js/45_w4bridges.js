@@ -61,7 +61,7 @@ function w4rbTick(dt){
   }
   for(var i=W4RB.sp.length-1;i>=0;i--){var o=W4RB.sp[i];o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.t>=o.max)W4RB.sp.splice(i,1);}
   var P=W4RB.pend;if(P&&game.state==="playing"&&p){P.t+=dt;var B=W4RB.st[P.key];
-    if(B&&B.mode==="open"&&w3InPoly(p.x,p.y,W4_DATA.islands[W4RB_ISLE[P.key]])){W4RB.pend=null;w4rbArrive(P.key);}}
+    var IP=W4_DATA.islands&&W4_DATA.islands[W4RB_ISLE[P.key]];if(B&&B.mode==="open"&&IP&&w3InPoly(p.x,p.y,IP)){W4RB.pend=null;w4rbArrive(P.key);}}
 }
 function w4rbCine(C,dt,p){
   var t=C.t,S=W4RB.st[C.key];
