@@ -9,7 +9,7 @@ var BELLSFX={tLast:-9,hLast:-9,lastT:-1,lastH:-1,st:{throw:0,hit:0,skip:0}};
   ks.forEach(function(k){SFX_FILES[k]="assets/sfx/"+k+".mp3";});
   function load(){audio.sfxRaw=audio.sfxRaw||{};
     ks.forEach(function(k){if(audio.sfxRaw[k]||(audio.sfxBuf&&audio.sfxBuf[k]))return;
-      fetch(SFX_FILES[k]+"?v=24.3").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx)decodeFetchedSfx();}}).catch(function(){});});}
+      fetch(SFX_FILES[k]+"?v=24.4").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx)decodeFetchedSfx();}}).catch(function(){});});}
   try{load();}catch(e){}
 })();
 function bellPick(n,last){var v=(sfxRand()*n)|0;if(v===last)v=(v+1)%n;return v;}
