@@ -547,9 +547,9 @@ function w3DrawCine(){
   var a=clamp(t/0.5,0,1)*(t>end-0.4?clamp((end-t)/0.4,0,1):1),hb=hellLetterbox(a),bsc=Math.min(1.5,Math.max(0.9,sc*0.9)),p=game.player;
   if(C.bub){var x,y,col;
     if(C.who===0){var ps=toScreen(p.x,p.y);x=ps.x;y=ps.y-w3SprH(1.05)-6*sc;col="#1565c0";}
-    else if(C.who===1){var yx=C.k==="kid"?C.yx:game.boss?game.boss.x:p.x,yy=C.k==="kid"?C.yy:game.boss?game.boss.y:p.y,yl=C.k==="kid"?C.yl:0,ys2=toScreen(yx,yy);x=ys2.x+10*sc;y=ys2.y-w3SprH(1.0)-yl*sc-6*sc;col="#5d4037";}
-    else{var K=C.k==="kid"?{x:C.kx,y:C.ky,lift:C.kl}:W3B.korv||{x:552,y:254,lift:0},ks=toScreen(K.x,K.y);x=ks.x+Math.min(SW*0.24,190);y=ks.y-w3SprH(2.6)*0.62-(K.lift||0)*sc;col="#b71c1c";}
-    var pop=C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1;cabBubble(clamp(x,130,SW-130),clamp(y,hb+40,SH-hb-6),C.bub,bsc*(C.who===2?1.05:0.95),pop,col);}
+    else if(C.who===1){var yx=C.k==="kid"?C.yx:game.boss?game.boss.x:p.x,yy=C.k==="kid"?C.yy:game.boss?game.boss.y:p.y,yl=C.k==="kid"?C.yl:0,ys2=toScreen(yx,yy);x=ys2.x;y=ys2.y-w3SprH(C.k==="kid"?0.85:1.0)-yl*sc-2*sc;col="#5d4037";}
+    else{var K=C.k==="kid"?{x:C.kx,y:C.ky,lift:C.kl}:W3B.korv||{x:552,y:254,lift:0},ks=toScreen(K.x,K.y);x=ks.x;y=ks.y-w3SprH(2.6)*0.9-(K.lift||0)*sc;var fy=ks.y-(K.lift||0)*sc;col="#b71c1c";}
+    var pop=C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1;cabBubble(x,y,C.bub,bsc*(C.who===2?1.05:0.95),pop,col,{top:hb+6,bot:SH-hb-6,fy:C.who===2?fy:null});}
   if(C.flash>0){ctx.fillStyle=C.k==="win"?"rgba(255,250,230,"+clamp(C.flash,0,1)+")":"rgba(255,235,220,"+clamp(C.flash,0,1)+")";ctx.fillRect(0,0,SW,SH);}
   if(C.k==="kid"&&t>7.8){var ta=clamp((t-7.8)/0.4,0,1)*(t>9.6?clamp((10-t)/0.4,0,1):1);
     ctx.save();ctx.fillStyle="rgba(10,0,0,"+(0.45*ta)+")";ctx.fillRect(0,hb,SW,SH-hb*2);ctx.restore();

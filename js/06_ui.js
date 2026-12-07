@@ -147,11 +147,7 @@ function drawZ(z){
   if(z.isHome&&z.windup==="dive")drawMarker(z.tx,z.ty,40,"#ff1744",game.time);
   if(z.bubbleText&&game.state!=="boss_intro"){
     var bs=toScreen(z.x,z.y-z.r);
-    ctx.font="bold 14px system-ui";ctx.textAlign="center";
-    var tw=ctx.measureText(z.bubbleText).width+16;
-    ctx.fillStyle="rgba(0,0,0,0.75)";roundRect(ctx,bs.x-tw/2,bs.y-z.h*layout.scale-36,tw,26,8);ctx.fill();
-    ctx.fillStyle="#ffe082";ctx.fillText(z.bubbleText,bs.x,bs.y-z.h*layout.scale-18);
-    ctx.textAlign="left";
+    if(typeof cabBubble==="function")cabBubble(bs.x,bs.y-z.h*layout.scale-6,z.bubbleText,Math.min(1.25,Math.max(0.85,layout.scale*0.85)),1,null,{dark:1});
   }
   if(z.isBoss&&!z.isColossus&&!z.isHome){var i2;for(i2=0;i2<(z.rings||[]).length;i2++)drawSlamRing(z.x,z.y,z.rings[i2].r,"rgba(229,57,53,0.7)");if(z.windup==="slam")drawSlamTele(z,91);}
   ctx.globalAlpha=1;
