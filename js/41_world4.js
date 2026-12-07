@@ -13,12 +13,12 @@ function w4LoadSpr(){
   if(typeof w3LoadSpr==="function")w3LoadSpr(); /* Yoshi's sprites (story) */
   Object.keys(W4_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W4.spr[k]){W4.spr[k]=im;W4.nspr++;
     /* the shared portrait dialogue (tdDialog) reads W3.spr / W3_META: register the cloud sprites there too (keeps w3Ready's count honest) */
-    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W4_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W4_META[k].file+"?v=24.0"+(tries?"&r="+tries:"");}go();});
+    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W4_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W4_META[k].file+"?v=24.1"+(tries?"&r="+tries:"");}go();});
 }
 function w4LoadImg(){
   w4LoadSpr();if(typeof wjLoad==="function")wjLoad();
   if(W4.img||W4.imgLoading)return;W4.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky2.webp?v=24.0"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky2.webp?v=24.1"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
 }
 function w4Ready(){return !!(W4.img&&W4.nspr>=Object.keys(W4_META).length&&typeof W4_DATA!=="undefined");}
 /* ---------- save: profile v9 (Capítulo 2, hero unlocks), versioned with a backup ---------- */
