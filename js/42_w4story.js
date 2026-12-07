@@ -473,7 +473,7 @@ function w4StoryEnd(){
 })();
 /* ---------- drawing ---------- */
 function w4bDraw(z){
-  var S=W4_BOSS[z.w4b],sc=layout.scale,t=game.time||0,a=z.dying&&z.w4b!=="serafin"?clamp(z.deathT/1.2,0,1):(z.w4fade!=null?z.w4fade:1),lift=z.lift||0,face=z.face||1;
+  var S=W4_BOSS[z.w4b],sc=layout.scale,t=game.time||0,a=z.dying&&z.w4b!=="serafin"?clamp(z.deathT/(BANIM.on?0.55:1.2),0,1):(z.w4fade!=null?z.w4fade:1),lift=z.lift||0,face=z.face||1;
   var bob=Math.sin(z.anim*1.2)*0.02,h=w4SprH(S.H);
   if(z.st&&/_w$/.test(z.st))h*=1+0.035*Math.sin(t*30);
   if((z.p2||z.ph>=2)&&!z.dying){var gp=toScreen(z.x,z.y);ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(z.ph===3?0.34:0.22)+0.1*Math.sin(t*5);var g2=h*0.6;ctx.drawImage(glowSpr(z.w4b==="serafin"?"#fff59d":z.w4b==="reina"?"#f48fb1":"#81d4fa"),gp.x-g2,gp.y-h*0.78-lift*sc,g2*2,g2*1.6);ctx.restore();}

@@ -450,7 +450,7 @@ function w3StoryEnd(){
 })();
 /* ---------- drawing ---------- */
 function w3bDraw(z){
-  var S=W3_BOSS[z.w3b],sc=layout.scale,t=game.time||0,a=z.dying&&z.w3b!=="yoshi"?clamp(z.deathT/1.2,0,1):1,lift=z.lift||0,face=z.face||1;
+  var S=W3_BOSS[z.w3b],sc=layout.scale,t=game.time||0,a=z.dying&&z.w3b!=="yoshi"?clamp(z.deathT/(BANIM.on?0.55:1.2),0,1):1,lift=z.lift||0,face=z.face||1;
   if(z.w3b==="yoshi"&&(z.cute||z.mutP<1||(W3B.cine&&W3B.cine.k==="win"))){
     var C=W3B.cine,u=z.mutP||0,sh=(z.shk||0)*sc,dx=sh?rand(-sh,sh):0,s=toScreen(z.x,z.y);
     if(C&&C.k==="win"&&!z.cute){var pu=C.pur||0;ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=Math.min(1,pu*1.2);var gs=(50+90*pu)*sc;ctx.drawImage(glowSpr("#fff59d"),s.x-gs,s.y-gs*1.2,gs*2,gs*2);ctx.restore();
