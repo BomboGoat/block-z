@@ -105,7 +105,7 @@ drawHeroes=function(){
     ctx.restore();mHit("skin"+i,xx2,yy2,ts,ts,i);}
   y+=rowsN*ts+(rowsN-1)*gp;
   if(focDef){var fok=skinOk(h.id,focDef),fpcs=PROF.pieces&&PROF.pieces[h.id+":"+focDef.id]||0,R=typeof RAR!=="undefined"&&focDef.rar?RAR[focDef.rar]:null;
-    var st2=fok?(focDef.id===eqId?"✔ Equipado":"Toca para equipar"):focDef.gem?"💎 "+focDef.gem+" en la TIENDA"+(fpcs?" · 🧩 "+fpcs+"/"+focDef.pc:""):focDef.ex?(fpcs?"🧩 "+fpcs+"/"+focDef.pc+" · ":"")+"🎁 Cofre/Pase":(focDef.cost?"🪙 "+focDef.cost:"Nivel "+focDef.lv)+(fpcs?" · 🧩 "+fpcs+"/"+focDef.pc:"");
+    var st2=fok?(focDef.id===eqId?"✔ Equipado":"Toca para equipar"):focDef.cap2?"🏆 Completa el Capítulo 2":focDef.gem?"💎 "+focDef.gem+" en la TIENDA"+(fpcs?" · 🧩 "+fpcs+"/"+focDef.pc:""):focDef.ex?(fpcs?"🧩 "+fpcs+"/"+focDef.pc+" · ":"")+"🎁 Cofre/Pase":(focDef.cost?"🪙 "+focDef.cost:"Nivel "+focDef.lv)+(fpcs?" · 🧩 "+fpcs+"/"+focDef.pc:"");
     var iy=y+12;mText(focDef.name,ix,iy,11,"#fff","left","900",2.5);ctx.font="900 11px system-ui";var nw=ctx.measureText(focDef.name).width;
     if(R){mText(R.n.toUpperCase(),ix+nw+8,iy,8.5,typeof rarCol==="function"?rarCol(focDef.rar):"#fff","left","900",2.2);}
     mText(st2,ix+iw,iy,9,fok?(focDef.id===eqId?"#ffd54f":"#b9f6ca"):focDef.gem?"#80deea":"#cfc6df","right","800",2.2);}
