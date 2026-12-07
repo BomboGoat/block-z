@@ -13,12 +13,12 @@ function w4LoadSpr(){
   if(typeof w3LoadSpr==="function")w3LoadSpr(); /* Yoshi's sprites (story) */
   Object.keys(W4_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W4.spr[k]){W4.spr[k]=im;W4.nspr++;
     /* the shared portrait dialogue (tdDialog) reads W3.spr / W3_META: register the cloud sprites there too (keeps w3Ready's count honest) */
-    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W4_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W4_META[k].file+"?v=24.4"+(tries?"&r="+tries:"");}go();});
+    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W4_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W4_META[k].file+"?v=24.5"+(tries?"&r="+tries:"");}go();});
 }
 function w4LoadImg(){
   w4LoadSpr();if(typeof wjLoad==="function")wjLoad();
   if(W4.img||W4.imgLoading)return;W4.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky2.webp?v=24.4"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky2.webp?v=24.5"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
 }
 function w4Ready(){return !!(W4.img&&W4.nspr>=Object.keys(W4_META).length&&typeof W4_DATA!=="undefined");}
 /* ---------- save: profile v9 (Capítulo 2, hero unlocks), versioned with a backup ---------- */
@@ -501,7 +501,7 @@ var W4_MUS_LEN={w4:27.05125,cielo:76.8,serafin:48.0};
 /* ---------- level select: Capítulo 2 opens with the cloud kingdom ---------- */
 if(typeof WS231_W!=="undefined")WS231_W[3]={id:"l4",n:4,name:"Mundo 4",sub:"Reino de las Nubes",tag:"Cielo y querubines",c1:"#fff1a8",c2:"#4a8fd8",btn:["#8fd3ff","#3f97e6","#1d5a9e"],mote:"star",lock:"Completa el Capítulo 1"};
 (function(){
-  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===3){var im=W4.mini;if(!im){im=W4.mini=new Image();im.src="assets/env/sky2_mini.webp?v=24.4";}if(im.complete&&im.naturalWidth)return im;return W4.img||null;}return _wi.apply(this,arguments);};}
+  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===3){var im=W4.mini;if(!im){im=W4.mini=new Image();im.src="assets/env/sky2_mini.webp?v=24.5";}if(im.complete&&im.naturalWidth)return im;return W4.img||null;}return _wi.apply(this,arguments);};}
   if(typeof ws231State==="function"){var _ws=ws231State;ws231State=function(i){if(i===3){var a=w4Unlocked(),s=PROF.worlds.w4||{};return {ok:a?1:0,won:(s.wins|0)>0?1:0,wins:s.wins|0,best:s.best|0,isNew:!!PROF.worlds._w3doneNew};}return _ws.apply(this,arguments);};}
 })();
 function drawLevels(){
