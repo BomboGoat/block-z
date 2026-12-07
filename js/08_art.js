@@ -515,6 +515,16 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
   var H=artTargetH(look,sc)*(opts.scale||1),W=H*(m.w/m.h);
   var hover=look&&look.kind==="home";
   if(!(opts.noShadow))drawArtShadow(s,e,W,H,look,bob,opts);
+  var _ba=typeof banimArt==="function"?banimArt(e,look,opts):null; /* v24.4: animated boss (pose frames + part rig) */
+  if(_ba){
+    if(!hover)bob=0;
+    var _bH=H;if(BANIM_KEY[e.name]&&BANIM_RIG[_ba])_bH=H*BANIM_RIG[_ba].H/m.h;
+    ctx.save();ctx.translate(s.x+lungeX,s.y+bob-(opts.lift||0)*sc+lungeY);
+    if(opts.dying)ctx.globalAlpha*=clamp((opts.dieP||0)*1.4,0,1);
+    if(e.flip)ctx.scale(-1,1);
+    banimDraw(_ba,BANIM.cur,_bH,opts.flash?1:0,look.tint||null);
+    ctx.restore();ctx.globalAlpha=1;
+  }else{
   var M0=rigOn&&ctx.getTransform?ctx.getTransform():null,rigHand=null;
   ctx.save();
   ctx.translate(s.x+lungeX,s.y+bob-(opts.lift||0)*sc+lungeY);
@@ -540,6 +550,7 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
     ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
   }
   ctx.restore();ctx.globalAlpha=1;
+  }
   /* anchors */
   var hx=(m.hx!=null?m.hx:0.78),hy=(m.hy!=null?m.hy:0.62);
   hx=0.5+(hx-0.5)*0.86; /* pull hand slightly inward to the palm */
