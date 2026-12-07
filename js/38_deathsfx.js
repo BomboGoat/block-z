@@ -16,7 +16,7 @@ function dsLoad(){
   if(DSFX.loading)return;DSFX.loading=1;audio.sfxRaw=audio.sfxRaw||{};
   ["dz_mobs","dz_boss"].forEach(function(k){
     if(audio.sfxRaw[k]||(audio.sfxBuf&&audio.sfxBuf[k]))return;
-    fetch(SFX_FILES[k]+"?v=24.2").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){
+    fetch(SFX_FILES[k]+"?v=24.3").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){
       if(ab){audio.sfxRaw[k]=ab;if(audio.ctx)decodeFetchedSfx();}else DSFX.loading=0;
     }).catch(function(){DSFX.loading=0;});
   });
