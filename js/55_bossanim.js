@@ -194,5 +194,7 @@ function banimArt(e,look,opts){
   wrapSpr("w3DrawSpr",function(){return typeof W3_META!=="undefined"?W3_META:{};});
   wrapSpr("w4DrawSpr",function(){return typeof W4_META!=="undefined"?W4_META:{};});
   if(typeof ymEyes==="function"){var _ye=ymEyes;ymEyes=function(){if(BANIM.noEyes)return;return _ye.apply(this,arguments);};}
+  /* W1 bosses vanish 0.45 s after the kill: give animated bosses 1.2 s so the collapse reads (visual only, the kill/score/XP happen as before) */
+  if(typeof killZombie==="function"){var _kz=killZombie;killZombie=function(z){var was=z&&!z.dying&&!z.dead,r=_kz.apply(this,arguments);if(was&&z.dying&&BANIM.on&&z.isBoss&&z._ba&&!z.cab&&!z.w3b&&!z.w4b&&!z.isThanos&&z.deathT<1.2)z.deathT=1.2;return r;};}
   window.__banim={state:function(){var z=game&&game.boss;return z&&z._ba?{m:z._ba.m,f:z._ba.f,p:z._ba.p,key:z._ba.key,spd:z._ba.spd}:null;},on:function(v){BANIM.on=v?1:0;},load:banimLoad,ok:BANIM.ok};
 })();
