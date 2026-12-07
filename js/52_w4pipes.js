@@ -12,7 +12,7 @@ var ARN_LIT={grifo:"#ff9aa4",reina:"#ffd8f4",nimbor:"#c9e8ff",serafin:"#fff4b8"}
 var ARN_DK={grifo:"#7a0f24",reina:"#7a1c63",nimbor:"#0d3a7a",serafin:"#8a5a00"};
 var ARN_T={grifo:["NIDO DEL GRIFO","Mega arena · Tubería roja"],reina:["PÉRGOLA DE CELESTIA","Mega arena · Tubería rosa"],nimbor:["OJO DE LA TORMENTA","Mega arena · Tubería azul"],serafin:["TRONO DE LUZ","Mega arena · Tubería amarilla"]};
 function arnOn(){return typeof WORLD!=="undefined"&&WORLD.cur===4&&typeof W4A_DATA!=="undefined"&&typeof W4_DATA!=="undefined"&&!(typeof HELL!=="undefined"&&HELL.active);}
-function arnLoad(){if(ARN.loading||typeof W4A_DATA==="undefined")return;ARN.loading=1;Object.keys(W4A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){ARN.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w4a_"+k+".webp?v=24.5";}go();});}
+function arnLoad(){if(ARN.loading||typeof W4A_DATA==="undefined")return;ARN.loading=1;Object.keys(W4A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){ARN.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w4a_"+k+".webp?v=24.5.1";}go();});}
 function arnSaveOrig(){if(ARN.orig)return;ARN.orig={tx:W4P.tx,ty:W4P.ty};for(var k in W4_BOSS)ARN.orig[k]={cx:W4_BOSS[k].cx,cy:W4_BOSS[k].cy};}
 function arnRestoreOrig(){var O=ARN.orig;if(!O)return;W4P.tx=O.tx;W4P.ty=O.ty;for(var k in W4_BOSS)if(O[k]){W4_BOSS[k].cx=O[k].cx;W4_BOSS[k].cy=O[k].cy;}}
 /* main-map pipe spots: just in front of where the boss used to wait on its island */
