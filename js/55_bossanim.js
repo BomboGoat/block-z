@@ -11,6 +11,14 @@ var BANIM_CFG={
   sugar_mut_f:{bfx:0.431,bfy:0.901,sk:{bark:"roar",howl:"roar",charge:"atk",lunge:"atk",jump:"atk"},wk:{bark:"roar",howl:"roar"},gait:{la:0.42,aa:0,st:22,lean:0.03,bob:0.018}},
   reina_f:{bfx:0.451,bfy:0.991,sk:{blink:"roar",clone:"roar",fan:"atk",slash:"atk",nova:"roar",rain:"atk",bliz:"roar"},gait:{la:0,aa:0.10,st:34,lean:0.05,bob:0.012}},
   mamut_f:{bfx:0.44,bfy:0.991,sk:{stomp:"atk",charge:"atk",jump:"atk",sum:"roar"},wk:{charge:"wind",stomp:"wind",sum:"roar"},gait:{la:0.30,aa:0,st:30,lean:0.02,bob:0.012,heavy:1}},
+  w3_cerbero_f:{bfx:0.516,bfy:0.992,sk:{bark:"roar",howl:"roar",breath:"roar",lunge:"atk",dash:"atk",charge:"atk"},wk:{howl:"roar",bark:"roar"},gait:{la:0.36,aa:0,st:24,lean:0.03,bob:0.02}},
+  w3_carcelera_f:{bfx:0.497,bfy:0.992,sk:{hook:"atk",spin:"atk",fan:"atk",sum:"roar",phase:"roar"},wk:{sum:"roar"},gait:{la:0.20,aa:0.14,st:30,lean:0.05,bob:0.014}},
+  w3_behemot_f:{bfx:0.478,bfy:0.992,sk:{stomp:"atk",charge:"atk",jump:"atk",rain:"roar",pil:"roar",phase:"roar"},wk:{rain:"roar",pil:"roar"},gait:{la:0.26,aa:0.16,st:30,lean:0.04,bob:0.02,heavy:1}},
+  yoshi_demon_f:{bfx:0.527,bfy:0.992,sk:{bark:"roar",howl:"roar",breath:"roar",lunge:"atk",dash:"atk",charge:"atk",jump:"atk"},wk:{howl:"roar",bark:"roar"},gait:{la:0.40,aa:0,st:20,lean:0.03,bob:0.02}},
+  w4_grifo_f:{bfx:0.511,bfy:0.992,sk:{dive:"atk",dash:"atk",slam:"atk",gust:"roar",scream:"roar",call:"roar"},wk:{gust:"roar",scream:"roar"},gait:{la:0.26,aa:0.16,st:28,lean:0.06,bob:0.02}},
+  w4_reina_f:{bfx:0.417,bfy:0.992,sk:{storm:"roar",fan:"atk",dash:"atk",dive:"atk",volley:"atk",scream:"roar",call:"roar",blink:"roar",ring:"roar"},wk:{scream:"roar",call:"roar",storm:"roar"},gait:{la:0,aa:0.12,st:34,lean:0.05,bob:0.014,fly:1}},
+  w4_nimbor_f:{bfx:0.433,bfy:0.992,sk:{slam:"atk",dash:"atk",storm:"roar",storm2:"roar",ring:"roar",beam:"roar",call:"roar"},wk:{storm:"roar",ring:"roar",beam:"roar"},gait:{la:0,aa:0.14,st:36,lean:0.04,bob:0.016,fly:1}},
+  w4_serafin_f:{bfx:0.334,bfy:0.992,sk:{dash:"atk",dive:"atk",fan:"atk",volley:"atk",halo:"roar",beam:"roar",ring:"roar",call:"roar",blink:"roar"},wk:{halo:"roar",beam:"roar"},gait:{la:0,aa:0.12,st:34,lean:0.05,bob:0.014,fly:1}},
   ymir_f:{bfx:0.551,bfy:0.992,alt:{cast:"ymir_cast_f"},sk:{fist:"atk",sweep:"atk",spk:"atk",raise:"cast",ava:"cast",beam:"cast",bliz:"roar",rain:"cast",phase:"roar"},wk:{fist:"cast",raise:"cast",ava:"cast",beam:"cast",sweep:"wind",spk:"wind",bliz:"cast",rain:"cast"},gait:{la:0.24,aa:0.14,st:32,lean:0.05,bob:0.016,heavy:1}}
 };
 /* sprite key used by a draw call -> rig base */
@@ -197,7 +205,7 @@ function banimArt(e,look,opts){
   /* W1 bosses vanish 0.45 s after the kill: give animated bosses 1.2 s so the collapse reads (visual only, the kill/score/XP happen as before) */
   if(typeof killZombie==="function"){var _kz=killZombie;killZombie=function(z){var was=z&&!z.dying&&!z.dead,r=_kz.apply(this,arguments);if(was&&z.dying&&BANIM.on&&z.isBoss&&z._ba&&!z.cab&&!z.w3b&&!z.w4b&&!z.isThanos&&z.deathT<1.2)z.deathT=1.2;return r;};}
   /* preload this world's boss art a moment after the run starts (lazy-load stays as the fallback) */
-  var BANIM_WB={1:["colossus_f","icaro_f","gorgon_f","final_f","vorgath_walk_f"],2:["sugar_mut_f","reina_f","mamut_f","ymir_f","final_f"]};
+  var BANIM_WB={1:["colossus_f","icaro_f","gorgon_f","final_f","vorgath_walk_f"],2:["sugar_mut_f","reina_f","mamut_f","ymir_f","final_f"],3:["w3_cerbero_f","w3_carcelera_f","w3_behemot_f","yoshi_demon_f"],4:["w4_grifo_f","w4_reina_f","w4_nimbor_f","w4_serafin_f"]};
   if(typeof startGame==="function"){var _sg=startGame;startGame=function(){var r=_sg.apply(this,arguments);try{var w=(typeof WORLD!=="undefined"&&WORLD.cur)||1,L=BANIM_WB[w]||[];setTimeout(function(){L.forEach(function(b,i){setTimeout(function(){if(BANIM_RIG[b])banimLoad(b);},i*400);});},1500);}catch(e){}return r;};}
   window.__banim={state:function(){var z=game&&game.boss;return z&&z._ba?{m:z._ba.m,f:z._ba.f,p:z._ba.p,key:z._ba.key,spd:z._ba.spd}:null;},on:function(v){BANIM.on=v?1:0;},load:banimLoad,ok:BANIM.ok};
 })();
