@@ -3,7 +3,7 @@
 /* v20.5.1: storm (tormenta), blood moon (luna de sangre) and the wheat fire (fuego) were removed too; fog and giant
    poison stay removed. Only the two pickup events remain (supply crate, treasure), and not every round. */
 var EVENT_DEFS={
-  caja:{name:"Caja de suministros",banner:"¡Caja de suministros!",icon:"📦",mild:1,dur:[20,28],col:"#ffd54f"},
+  caja:{name:"Caja de suministros",banner:"¡Ha aparecido una caja de suministros!",icon:"",mild:1,dur:[20,28],col:"#ffd54f"},
   tesoro:{name:"Tesoro",banner:"¡Tesoro en las ruinas!",icon:"💎",mild:1,dur:[20,28],col:"#ffe082"}
 };
 function randRange(a,b){return a+Math.random()*(b-a);}
@@ -106,7 +106,7 @@ function activateEvent(ev){
   game.eventBanner=ev.banner;game.eventIcon=ev.icon||(ev.def&&ev.def.icon)||"";game.eventBannerT=2.4;
   if(ev.id==="tormenta"||ev.id==="luna"){if(typeof sfx==="function")sfx("storm");}
   if(ev.id==="fuego"&&ev.field){ev.field.burned=1;game._burnedWheat=ev.field;if(typeof fireStart==="function")fireStart(ev);else if(typeof sfx==="function")sfx("explode");}
-  if(ev.id==="caja"||ev.id==="tesoro"){if(typeof sfx==="function")sfx("sting");}
+  if(ev.id==="tesoro"||(ev.id==="caja"&&typeof supSfxSpawn!=="function")){if(typeof sfx==="function")sfx("sting");}
 }
 function endEvent(ev){
   ev.alive=0;
@@ -172,14 +172,15 @@ function updateEvents(dt){
     if((ev.id==="caja"||ev.id==="tesoro")&&!ev.picked&&p){
       if(dist(p.x,p.y,ev.x,ev.y)<22+p.r){
         ev.picked=1;ev.t=0.01;
-        if(ev.id==="tesoro"||Math.random()<0.5){
+        if(ev.id==="caja"&&typeof supPickup==="function"){supPickup(ev);}
+        else if(ev.id==="tesoro"||Math.random()<0.5){
           p.hp=Math.min(p.maxHp,(p.hp||0)+40);
           if(typeof floatText==="function")floatText(p.x,p.y-20,"+40", "#69f0ae");
         }else{
           p._evtDmg=1.35;p._evtDmgT=12;
           if(typeof floatText==="function")floatText(p.x,p.y-20,"¡Potencia!", "#ffd54f");
         }
-        if(typeof sfx==="function")sfx("level");
+        if(!(ev.id==="caja"&&typeof supPickup==="function")&&typeof sfx==="function")sfx("level");
       }
       /* zombies contest: damage the crate */
       if(game.zombies)for(j=0;j<game.zombies.length;j++){
@@ -212,6 +213,7 @@ function drawEventsUnder(){
     }
     if((ev.id==="caja"||ev.id==="tesoro")&&!ev.picked){
       s=toScreen(ev.x,ev.y);
+      if(ev.id==="caja"&&typeof supDrawCrateGround==="function"){supDrawCrateGround(ev,s,sc,ys);continue;}
       ctx.fillStyle="rgba(0,0,0,0.3)";fillEllipse(ctx,s.x+2,s.y+4,12*sc,6*sc);
       ctx.fillStyle=ev.id==="tesoro"?"#ffd54f":"#8d6e4a";
       ctx.fillRect(s.x-10*sc,s.y-14*sc,20*sc,16*sc);

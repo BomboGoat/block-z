@@ -311,7 +311,7 @@ function updatePlayerMove(p,dt,safe){
   if(input.keys.ArrowDown||input.keys.s||input.keys.S)my+=1;
   if(input.joy){mx+=input.jx;my+=input.jy;}
   var m=Math.sqrt(mx*mx+my*my);if(m>1){mx/=m;my/=m;m=1;}
-  var spd=CFG.PLAYER_SPEED*(CFG.MOVE||1)*(p.speedMul||1);if(p.laserT>0)spd*=0.4;if(typeof terrainSpeedMul==='function')spd*=terrainSpeedMul(p.x,p.y);
+  var spd=CFG.PLAYER_SPEED*(CFG.MOVE||1)*(p.speedMul||1);if(p._supSpd)spd*=p._supSpd; /* v24.6 supply modifier */if(p.laserT>0)spd*=0.4;if(typeof terrainSpeedMul==='function')spd*=terrainSpeedMul(p.x,p.y);
   if(p.giantT>0&&!(p.giantLeapT>0))spd*=0.78;
   if(p.giantLeapT>0){
     if(typeof updateGigante==="function")updateGigante(p,dt);
