@@ -7,8 +7,8 @@
    (bridge closes when you're back on the main islands, Wajallo's cage after Celestia, upgrade cards).
    Same map-swap technique as the W3 temple doors (HELL.building + MAP_DATA + ART.arena + buildMap). No save changes. */
 var ARN={in:null,wait:null,trans:null,exitOpen:0,img:{},loading:0,pp:{},placed:0,orig:null,park:null,beat:{},sp:[],shrink:1,spin:0,lift:0,alpha:1};
-var ARN_COL={grifo:"#ff4258",reina:"#ff6fd2",nimbor:"#3aa2ff",serafin:"#ffcc1f"};
-var ARN_LIT={grifo:"#ffc4cb",reina:"#ffd8f4",nimbor:"#c9e8ff",serafin:"#fff4b8"};
+var ARN_COL={grifo:"#ff2b3d",reina:"#ff6fd2",nimbor:"#3aa2ff",serafin:"#ffcc1f"};
+var ARN_LIT={grifo:"#ff9aa4",reina:"#ffd8f4",nimbor:"#c9e8ff",serafin:"#fff4b8"};
 var ARN_DK={grifo:"#7a0f24",reina:"#7a1c63",nimbor:"#0d3a7a",serafin:"#8a5a00"};
 var ARN_T={grifo:["NIDO DEL GRIFO","Mega arena · Tubería roja"],reina:["PÉRGOLA DE CELESTIA","Mega arena · Tubería rosa"],nimbor:["OJO DE LA TORMENTA","Mega arena · Tubería azul"],serafin:["TRONO DE LUZ","Mega arena · Tubería amarilla"]};
 function arnOn(){return typeof WORLD!=="undefined"&&WORLD.cur===4&&typeof W4A_DATA!=="undefined"&&typeof W4_DATA!=="undefined"&&!(typeof HELL!=="undefined"&&HELL.active);}
