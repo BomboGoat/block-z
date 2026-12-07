@@ -668,7 +668,7 @@ function ymDrawCine(){
   var C=CAB.cine,z=game.boss;if(!C||!z)return;var t=C.t,sc=layout.scale;
   var a=clamp(t/0.5,0,1)*(t>7.6?clamp((8.0-t)/0.4,0,1):1),hb=hellLetterbox(a);
   var bsc=Math.min(1.5,Math.max(0.9,sc*0.9));
-  if(C.bub){var s=toScreen(z.x,z.y),pop=C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1;cabBubble(clamp(s.x,120,SW-120),Math.max(hb+30,s.y-ymSprH()-10*sc),C.bub,bsc,pop,"#0d47a1");}
+  if(C.bub){var s=toScreen(z.x,z.y),pop=C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1;cabBubble(s.x,s.y-ymSprH()*0.95,C.bub,bsc,pop,"#0d47a1",{top:hb+6,bot:SH-hb-6});}
   if(C.flash>0){ctx.fillStyle="rgba(235,250,255,"+clamp(C.flash,0,1)+")";ctx.fillRect(0,0,SW,SH);}
   if(t>6.3){ymNameCard("YMIR","EL REY DEL INVIERNO ETERNO",clamp((t-6.3)/0.3,0,1)*(t>7.6?clamp((8.0-t)/0.4,0,1):1),hb);}
   if(C.skip&&t>0.4&&t<7.2){ctx.save();ctx.globalAlpha=0.6;ctx.font="12px system-ui";ctx.fillStyle="#fff";ctx.textAlign="right";ctx.fillText("Toca para saltar",SW-layout.safe.r-14,SH-8);ctx.restore();}
@@ -685,7 +685,7 @@ function ymNameCard(name,sub,a,hb){
 }
 function ymDrawWin(){
   var C=CAB.cine;if(!C)return;var t=C.t,sc=layout.scale,a=clamp(t/0.4,0,1)*(t>5.8?clamp((6.2-t)/0.4,0,1):1),hb=hellLetterbox(a);
-  if(C.bub){var s=toScreen(C.x,C.y);cabBubble(clamp(s.x,120,SW-120),Math.max(hb+30,s.y-ymSprH()-10*sc),C.bub,Math.min(1.5,Math.max(0.9,sc*0.9)),C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1,"#0d47a1");}
+  if(C.bub){var s=toScreen(C.x,C.y);cabBubble(s.x,s.y-ymSprH()*0.95,C.bub,Math.min(1.5,Math.max(0.9,sc*0.9)),C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1,"#0d47a1",{top:hb+6,bot:SH-hb-6});}
   if(C.flash>0){ctx.fillStyle="rgba(240,252,255,"+clamp(C.flash,0,1)+")";ctx.fillRect(0,0,SW,SH);}
   if(t>3.0){var ta=clamp((t-3.0)/0.35,0,1)*(t>5.8?clamp((6.2-t)/0.4,0,1):1);
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.22*ta;var gl=ctx.createLinearGradient(0,hb,0,SH*0.5);gl.addColorStop(0,"#69f0ae");gl.addColorStop(0.5,"#4fc3f7");gl.addColorStop(1,"rgba(179,136,255,0)");ctx.fillStyle=gl;ctx.fillRect(0,hb,SW,SH*0.5);ctx.restore();
