@@ -112,7 +112,7 @@ function arnTransUpdate(dt){
 var _arnArrive=null;
 function arnBossStart(key){var D=W4A_DATA[key];_arnArrive(key);
   if(W4.arena){W4.arena.P=D.poly;W4.arena.cx=D.center.x;W4.arena.cy=D.center.y;}}
-function arnFinishOut(key){ARN.beat[key]=1;ARN.exitOpen=0;try{w4ArenaEnd();}catch(e){}if(key==="reina")try{w4WajStart();}catch(e){}}
+function arnFinishOut(key){ARN.beat[key]=1;ARN.exitOpen=0;try{w4ArenaEnd();}catch(e){}try{if(W4RB.st[key])W4RB.st[key].done=1;}catch(e){}if(key==="reina")try{w4WajStart();}catch(e){}}
 function arnDrawTrans(){
   var T=ARN.trans;if(!T)return;var col=ARN_COL[T.key];
   /* colour flash around the swap */
@@ -140,7 +140,7 @@ function arnDrawHUD(){
   w4rbArrive=function(key){if(arnOn()&&W4A_DATA[key]&&ARN.img[key]&&ARN.pp[key]){ARN.wait=key;game.message="✨ ¡Entra en la tubería "+(ARN_T[key][1].split("Tubería ")[1]||"")+"!";game.messageTimer=2.5;arnOpenSfx();return;}return _arnArrive.apply(this,arguments);};
   var _bd=w4BossDialog;w4BossDialog=function(k){
     if(ARN.in===k&&k!=="serafin"){var lines=(W4_LINES.defeat[k]||[]).map(w4Line),D=W4A_DATA[k];
-      var done=function(){ARN.exitOpen=1;game.banner="¡LA TUBERÍA DE SALIDA SE HA ABIERTO!";game.bannerT=2.2;arnOpenSfx();if(W4.arena){W4.arena.drop=1;W4.arena.dropT=0;}};
+      var done=function(){ARN.exitOpen=1;game.banner="¡LA TUBERÍA DE SALIDA SE HA ABIERTO!";game.bannerT=2.2;arnOpenSfx();};
       if(lines.length&&typeof tdDialog==="function")tdDialog(lines,done,{cam:{x:D.center.x,y:D.center.y}});else done();return;}
     return _bd.apply(this,arguments);};
   var _wc=onWaveCleared;onWaveCleared=function(){if(arnOn()&&((ARN.in&&ARN.in!=="serafin")||ARN.trans))return;return _wc.apply(this,arguments);};
