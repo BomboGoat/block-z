@@ -518,6 +518,7 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
   var _ba=typeof banimArt==="function"?banimArt(e,look,opts):null; /* v24.4: animated boss (pose frames + part rig) */
   if(_ba){
     if(!hover)bob=0;
+    var fx=m.fx!=null?m.fx:0.5, fy=m.fy!=null?m.fy:1;
     var _bH=H;if(BANIM_KEY[e.name]&&BANIM_RIG[_ba])_bH=H*BANIM_RIG[_ba].H/m.h;
     ctx.save();ctx.translate(s.x+lungeX,s.y+bob-(opts.lift||0)*sc+lungeY);
     if(opts.dying)ctx.globalAlpha*=clamp((opts.dieP||0)*1.4,0,1);
