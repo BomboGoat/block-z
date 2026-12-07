@@ -15,7 +15,7 @@ var TD={
   rounds:{2:0,5:1,7:2},
   title:["Perrera del Cancerbero","Mazmorra de la Carcelera","Forja del Behemot"],
   sub:["Huele a azufre… y a perro","Cadenas por todas partes…","El suelo arde bajo tus pies…"],
-  files:["assets/env/w3int_cerbero.webp?v=24.2","assets/env/w3int_carcelera.webp?v=24.2","assets/env/w3int_behemot.webp?v=24.2"],
+  files:["assets/env/w3int_cerbero.webp?v=24.3","assets/env/w3int_carcelera.webp?v=24.3","assets/env/w3int_behemot.webp?v=24.3"],
   img:[],loading:0,open:-1,inside:-1,won:0,wonT:0,trans:null,beat:{},msgT:0,openT:0,park:null,winT:-1,placed:0
 };
 function tdOn(){return typeof WORLD!=="undefined"&&WORLD.cur===3&&typeof W3D_DATA!=="undefined"&&!(typeof HELL!=="undefined"&&HELL.active);}

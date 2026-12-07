@@ -73,35 +73,45 @@ function w4rbCine(C,dt,p){
 }
 /* ---------- drawing ---------- */
 function w4rbQuad(a,b,c,d){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();}
+/* v24.3: opaque rainbow deck (no see-through bands, no "lighter" sheen block, no shadowBlur, no ghost
+   shadow quad). Thickness is a single darkened slab quad; ends are inset and capped with soft cloud puffs
+   so they don't sit as hard squares on the grass. All fills are cheap quads/strokes (governor q0 skips
+   lamps, shimmer and the extra puff at each edge). */
+var W4RB_PUFF=null;
+function w4rbPuff(){if(W4RB_PUFF)return W4RB_PUFF;var cv=document.createElement("canvas");cv.width=cv.height=64;var g=cv.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,"rgba(255,255,255,0.95)");gr.addColorStop(0.55,"rgba(255,250,255,0.55)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);W4RB_PUFF=cv;return cv;}
 function w4rbDrawOne(k,S){
-  var s=w4rbSeg(k);if(!s)return;var sc=layout.scale,t=game.time||0;
+  var s=w4rbSeg(k);if(!s)return;var sc=layout.scale,t=game.time||0,q=typeof g24Q==="function"?g24Q():2;
   var u=S.mode==="build"?S.u:1,al=S.mode==="fade"?1-S.f:1;if(u<=0.001||al<=0)return;
-  var dx=s.x1-s.x0,dy=s.y1-s.y0,L=Math.sqrt(dx*dx+dy*dy),nx=-dy/L,ny=dx/L,hw=s.w/2,ex=s.x0+dx*u,ey=s.y0+dy*u;
-  if(!onScreen((s.x0+ex)/2,(s.y0+ey)/2,L*0.6+40))return;
+  var dx=s.x1-s.x0,dy=s.y1-s.y0,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,hw=s.w/2,Lu=L*u;
+  var ins=Math.min(10,L*0.08),x0=s.x0+ux*ins,y0=s.y0+uy*ins,x1=s.x0+ux*Math.max(ins,Lu-(u>0.98?ins:0)),y1=s.y0+uy*Math.max(ins,Lu-(u>0.98?ins:0));
+  if(!onScreen((x0+x1)/2,(y0+y1)/2,L*0.6+40))return;
   function W(x,y){return toScreen(x,y);}
   ctx.save();ctx.globalAlpha=al;
-  /* shadow cast on the clouds far below */
-  ctx.fillStyle="rgba(40,50,110,0.22)";w4rbQuad(W(s.x0+nx*hw,s.y0+ny*hw+26),W(ex+nx*hw,ey+ny*hw+26),W(ex-nx*hw,ey-ny*hw+26),W(s.x0-nx*hw,s.y0-ny*hw+26));ctx.fill();
-  /* underside thickness */
-  ctx.fillStyle="rgba(255,255,255,0.35)";w4rbQuad(W(s.x0+nx*hw,s.y0+ny*hw),W(ex+nx*hw,ey+ny*hw),W(ex+nx*hw,ey+ny*hw+5),W(s.x0+nx*hw,s.y0+ny*hw+5));ctx.fill();
-  /* six bands */
-  var i,n=W4RB_COL.length;
-  for(i=0;i<n;i++){var a0=-hw+2*hw*i/n,a1=-hw+2*hw*(i+1)/n;ctx.fillStyle=W4RB_COL[i];ctx.globalAlpha=al*0.88;
-    w4rbQuad(W(s.x0+nx*a0,s.y0+ny*a0),W(ex+nx*a0,ey+ny*a0),W(ex+nx*a1,ey+ny*a1),W(s.x0+nx*a1,s.y0+ny*a1));ctx.fill();}
-  /* glossy sheen sweeping along the deck */
-  ctx.globalCompositeOperation="lighter";
-  var sw=((t*0.45)%1.4)-0.2;if(sw>0&&sw<u){var q0=Math.max(0,sw-0.08),q1=Math.min(u,sw+0.08);ctx.globalAlpha=al*0.35;ctx.fillStyle="#ffffff";
-    w4rbQuad(W(s.x0+dx*q0+nx*hw,s.y0+dy*q0+ny*hw),W(s.x0+dx*q1+nx*hw,s.y0+dy*q1+ny*hw),W(s.x0+dx*q1-nx*hw,s.y0+dy*q1-ny*hw),W(s.x0+dx*q0-nx*hw,s.y0+dy*q0-ny*hw));ctx.fill();}
-  /* light rails on both sides (the sides are solid) */
-  ctx.globalAlpha=al*(0.75+0.25*Math.sin(t*5));ctx.strokeStyle="#ffffff";ctx.lineWidth=2.6*sc;ctx.shadowColor="#ffffff";ctx.shadowBlur=8*sc;
-  var r1=W(s.x0+nx*hw,s.y0+ny*hw),r2=W(ex+nx*hw,ey+ny*hw),r3=W(s.x0-nx*hw,s.y0-ny*hw),r4=W(ex-nx*hw,ey-ny*hw);
-  ctx.beginPath();ctx.moveTo(r1.x,r1.y);ctx.lineTo(r2.x,r2.y);ctx.moveTo(r3.x,r3.y);ctx.lineTo(r4.x,r4.y);ctx.stroke();ctx.shadowBlur=0;
-  /* posts */
-  var m=Math.max(2,Math.round(L*u/26));for(i=0;i<=m;i++){var q=i/m*u,px=s.x0+dx*q,py=s.y0+dy*q,A=W(px+nx*hw,py+ny*hw),B=W(px-nx*hw,py-ny*hw);ctx.fillStyle="rgba(255,255,255,0.9)";
-    ctx.beginPath();ctx.arc(A.x,A.y-2*sc,2.2*sc,0,7);ctx.arc(B.x,B.y-2*sc,2.2*sc,0,7);ctx.fill();}
-  /* building head */
-  if(S.mode==="build"){var H=W(ex,ey),R=(26+8*Math.sin(t*20))*sc;var g=ctx.createRadialGradient(H.x,H.y,0,H.x,H.y,R);g.addColorStop(0,"rgba(255,255,255,0.95)");g.addColorStop(0.4,"rgba(255,240,180,0.5)");g.addColorStop(1,"rgba(255,240,180,0)");
-    ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(H.x,H.y,R,0,7);ctx.fill();}
+  /* solid slab (thickness) — a single opaque dark quad, offset down in screen space */
+  var th=5,A=W(x0+nx*hw,y0+ny*hw),B=W(x1+nx*hw,y1+ny*hw),C=W(x1-nx*hw,y1-ny*hw),D=W(x0-nx*hw,y0-ny*hw);
+  ctx.fillStyle="#3a2458";w4rbQuad({x:A.x,y:A.y+th},{x:B.x,y:B.y+th},{x:C.x,y:C.y+th},{x:D.x,y:D.y+th});ctx.fill();
+  /* six opaque bands with a slight overlap so the AA doesn't leave hairline seams */
+  var i,n=W4RB_COL.length,ov=0.7;
+  for(i=0;i<n;i++){var a0=-hw+2*hw*i/n-(i?ov:0),a1=-hw+2*hw*(i+1)/n+(i<n-1?ov:0);
+    ctx.fillStyle=W4RB_COL[i];w4rbQuad(W(x0+nx*a0,y0+ny*a0),W(x1+nx*a0,y1+ny*a0),W(x1+nx*a1,y1+ny*a1),W(x0+nx*a1,y0+ny*a1));ctx.fill();}
+  /* soft shimmer (source-over, never "lighter") */
+  if(q>=1){var sw=((t*0.4)%1.6)-0.3;if(sw>0&&sw<u){var q0=Math.max(ins/L,sw-0.07),q1=Math.min(u-ins/L,sw+0.07);if(q1>q0){
+    ctx.globalAlpha=al*0.16;ctx.fillStyle="#ffffff";
+    w4rbQuad(W(s.x0+dx*q0+nx*hw,s.y0+dy*q0+ny*hw),W(s.x0+dx*q1+nx*hw,s.y0+dy*q1+ny*hw),W(s.x0+dx*q1-nx*hw,s.y0+dy*q1-ny*hw),W(s.x0+dx*q0-nx*hw,s.y0+dy*q0-ny*hw));ctx.fill();ctx.globalAlpha=al;}}}
+  /* light rails: faint wide stroke + thin core, no shadowBlur */
+  ctx.lineCap="round";ctx.strokeStyle="#ffffff";ctx.beginPath();ctx.moveTo(A.x,A.y-2*sc);ctx.lineTo(B.x,B.y-2*sc);ctx.moveTo(D.x,D.y-2*sc);ctx.lineTo(C.x,C.y-2*sc);
+  ctx.globalAlpha=al*0.22;ctx.lineWidth=5*sc;ctx.stroke();ctx.globalAlpha=al*(0.85+0.15*Math.sin(t*5));ctx.lineWidth=1.8*sc;ctx.stroke();
+  /* posts (+ coloured lamp on q>=1) */
+  var m=Math.max(2,Math.round((Lu-2*ins)/30));for(i=0;i<=m;i++){var qq=ins+(Lu-2*ins)*i/m;if(u<0.98&&i===m)break;var px=s.x0+ux*qq,py=s.y0+uy*qq,P1=W(px+nx*hw,py+ny*hw),P2=W(px-nx*hw,py-ny*hw);
+    ctx.globalAlpha=al;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(P1.x,P1.y-2*sc,2*sc,0,7);ctx.arc(P2.x,P2.y-2*sc,2*sc,0,7);ctx.fill();
+    if(q>=1){ctx.globalAlpha=al*0.22;ctx.fillStyle=W4RB_COL[i%6];ctx.beginPath();ctx.arc(P1.x,P1.y-2*sc,4.2*sc,0,7);ctx.arc(P2.x,P2.y-2*sc,4.2*sc,0,7);ctx.fill();}}
+  /* cloud puffs at the island joints */
+  var pf=w4rbPuff(),pr=(s.w*(q>=1?0.34:0.28))*sc;ctx.globalAlpha=al*0.8;
+  function puffs(x,y,ph,full){var j,j0=full?-1:0,j1=full?1:0;for(j=j0;j<=j1;j++){var Q=W(x+nx*hw*0.85*j,y+ny*hw*0.85*j),r=pr*(j?0.75:1)*(1+0.06*Math.sin(t*2+ph+j));ctx.drawImage(pf,Q.x-r,Q.y-r*0.7,2*r,1.4*r);}}
+  puffs(s.x0,s.y0,0,q>=1);if(u>0.98)puffs(s.x1,s.y1,1.7,q>=1);
+  if(S.mode==="build"){var H=W(s.x0+dx*u,s.y0+dy*u),R=(15+4*Math.sin(t*20))*sc,g=ctx.createRadialGradient(H.x,H.y,0,H.x,H.y,R);g.addColorStop(0,"rgba(255,255,255,0.9)");g.addColorStop(0.35,"rgba(255,228,92,0.55)");g.addColorStop(0.7,"rgba(255,92,138,0.2)");g.addColorStop(1,"rgba(156,123,255,0)");
+    ctx.globalAlpha=al;ctx.fillStyle=g;ctx.beginPath();ctx.arc(H.x,H.y,R,0,7);ctx.fill();}
   ctx.restore();
 }
 function w4rbDraw(){

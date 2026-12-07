@@ -19,7 +19,7 @@ delete CAB_META.rey;
 CAB_BOSS.ymir={name:"YMIR",tag:"El Rey del Invierno Eterno",hp:7200,r:30,h:100,speed:44,dmg:16,mus:"final",H:3.6,spr:"ymir"};
 CAB_KEYS[3]="ymir";CAB.title[3]="Iglú de Ymir";
 (function(){ /* if the cabin loader already ran, fetch the new sprites too */
-  if(CAB.loading)["ymir","ymir_cast"].forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){CAB.spr[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=CAB_META[k].file+"?v=24.2"+(tries?"&r="+tries:"");}go();});
+  if(CAB.loading)["ymir","ymir_cast"].forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){CAB.spr[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=CAB_META[k].file+"?v=24.3"+(tries?"&r="+tries:"");}go();});
 })();
 var YM_ULTRA={
   ventisca:{n:"CORAZÓN DE VENTISCA",u:"TORMENTA POLAR",c:"#4fc3f7",c2:"#e1f5fe",cd:7,
@@ -30,7 +30,7 @@ var YM_ULTRA={
     d:["-45% de daño recibido","+12% velocidad, inmune al frío"],ud:"Cada 6 s: un puño de hielo gigante"}
 };
 var YM_IDS=["ventisca","boreal","glaciar"];
-function ymLoadArt(){YM_IDS.forEach(function(k){if(YM.art[k])return;var im=new Image();im.onload=function(){YM.art[k]=im;};im.src="assets/ui/ultra_"+k+".webp?v=24.2";YM.art[k]=0;});}
+function ymLoadArt(){YM_IDS.forEach(function(k){if(YM.art[k])return;var im=new Image();im.onload=function(){YM.art[k]=im;};im.src="assets/ui/ultra_"+k+".webp?v=24.3";YM.art[k]=0;});}
 (function(){var _l=cabLoad;cabLoad=function(){ymLoadArt();return _l.apply(this,arguments);};})();
 /* ---------- save: profile v6 (ultra picks + Ymir wins), versioned with a backup ---------- */
 PROF_DEF.v=6;PROF_DEF.ultra={};
