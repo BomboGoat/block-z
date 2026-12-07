@@ -53,7 +53,8 @@ function txEnemyBar(x,y,w,h,f){f=f<0?0:f>1?1:f;var r=h/2;
     var p=game.player,s=layout.safe;if(!p)return r;var x=s.l+10,y=s.t+8,w=Math.min(228,SW*0.34),fr=clamp(p.hp/p.maxHp,0,1);
     if(fr>0)txBarGloss(x+10,y+9,Math.max(7,(w-20)*fr),13,0);txBarGloss(x+10,y+9,w-20,13,10);
     var b=game.boss;if(b&&!b.dead&&!b.dying&&game.bossFight&&game.state!=="boss_intro"){var bw=Math.min(360,SW-200),bx=(SW-bw)/2,by=s.t+(game.eventBannerT>0?40:8);
-      if(b.isThanos&&typeof HELL!=="undefined"&&HELL.active){bw=Math.min(300,SW-400);bx=(SW-bw)/2;by=SH-s.b-36;}txBarGloss(bx,by+13,bw,9,8);}
+      if(b.isThanos&&typeof HELL!=="undefined"&&HELL.active){bw=Math.min(300,SW-400);bx=(SW-bw)/2;by=SH-s.b-36;}
+      if(typeof hudBossLayout==="function"){var BL2=hudBossLayout(b);bx=BL2.bx;by=BL2.by;bw=BL2.bw;}txBarGloss(bx,by+13,bw,9,8);}
   }catch(e){}return r;};}
 })();
 /* ---------- 3) living ground overlays ---------- */

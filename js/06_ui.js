@@ -754,8 +754,10 @@ function drawHUD(){
     var bw=Math.min(360,SW-200),bx=(SW-bw)/2,by=s.t+(game.eventBannerT>0?40:8),bh=9;
     /* v20.2.2: in the hell arena the Thanos bar sits bottom-centre (between the sticks) so his head is never hidden */
     if(boss.isThanos&&typeof HELL!=="undefined"&&HELL.active){bw=Math.min(300,SW-400);bx=(SW-bw)/2;by=SH-s.b-36;}
+    /* v24.6: place the bar in the free gap between the player panel and the pause button (safe-area aware) */
+    if(typeof hudBossLayout==="function"){var BL=hudBossLayout(boss);bx=BL.bx;by=BL.by;bw=BL.bw;}
     ctx.fillStyle="rgba(10,0,0,0.78)";roundRect(ctx,bx-4,by,bw+8,28,8);ctx.fill();
-    ctx.textAlign="center";ctx.fillStyle="#ffd54f";hudFont("bold",10);ctx.fillText(boss.bName||"JEFE",SW/2,by+9);
+    ctx.textAlign="center";ctx.fillStyle="#ffd54f";hudFont("bold",10);ctx.fillText(boss.bName||"JEFE",bx+bw/2,by+9);
     ctx.fillStyle="#3a0000";roundRect(ctx,bx,by+13,bw,bh,4);ctx.fill();
     ctx.fillStyle="#e53935";roundRect(ctx,bx,by+13,bw*clamp(boss.hp/boss.maxHp,0,1),bh,4);ctx.fill();
     ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=1;roundRect(ctx,bx,by+13,bw,bh,4);ctx.stroke();

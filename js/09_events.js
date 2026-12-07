@@ -259,7 +259,7 @@ function drawEventsOver(){
 function drawEventBanner(){
   if(!game||!game.eventBanner||game.eventBannerT<=0)return;
   var T=game.eventBannerT,ba=T>2.22?(2.4-T)/0.18:T<0.28?T/0.28:1;
-  var by=layout.safe.t+8,bh=36,bw,tx=game.eventBanner,icon=game.eventIcon||"";
+  var by=typeof hudBannerRect==="function"?hudBannerRect().y:layout.safe.t+8,bh=36,bw,tx=game.eventBanner,icon=game.eventIcon||"";
   var label=icon?icon+"  "+tx:tx;
   ctx.save();ctx.globalAlpha=ba;ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.font="bold 16px system-ui,Segoe UI,sans-serif";
