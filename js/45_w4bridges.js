@@ -73,35 +73,61 @@ function w4rbCine(C,dt,p){
 }
 /* ---------- drawing ---------- */
 function w4rbQuad(a,b,c,d){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();}
+/* v24.3: the deck is a pre-rendered texture per bridge (soft-blended opaque bands, plank lines, trim, feathered ends)
+   drawn with one affine drawImage, over a darker slab offset down so it reads as a solid bridge instead of a flat
+   see-through sticker; no shadow quad, no shadowBlur, no white sheen block, cloud puffs where it meets the islands */
+var W4RB_TX={};
+function w4rbHex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function w4rbTex(k,L,w){var c=W4RB_TX[k];if(c&&c.L===L&&c.w===w)return c;
+  var R=2,TW=Math.min(1600,Math.ceil(L*R)),TH=Math.ceil(w*R),rx=TW/L,i,y,n=W4RB_COL.length,cols=W4RB_COL.map(w4rbHex);
+  function mk(dark){var cv=document.createElement("canvas");cv.width=TW;cv.height=TH;var g=cv.getContext("2d");
+    for(y=0;y<TH;y++){var f=(y+0.5)/TH*n-0.5,i0=Math.max(0,Math.min(n-1,Math.floor(f))),i1=Math.min(n-1,i0+1),tt=Math.max(0,Math.min(1,f-i0)),
+      e=tt<0.35?0:tt>0.65?1:(tt-0.35)/0.3,a=cols[i0],b=cols[i1],m=dark?0.55:1,
+      cr=(a[0]+(b[0]-a[0])*e)*m,cg=(a[1]+(b[1]-a[1])*e)*m,cb=(a[2]+(b[2]-a[2])*e)*m;
+      g.fillStyle="rgb("+(cr|0)+","+(cg|0)+","+(cb|0)+")";g.fillRect(0,y,TW,1);}
+    if(!dark){var gl=g.createLinearGradient(0,0,0,TH);gl.addColorStop(0,"rgba(255,255,255,0.30)");gl.addColorStop(0.45,"rgba(255,255,255,0.06)");gl.addColorStop(0.55,"rgba(255,255,255,0)");gl.addColorStop(1,"rgba(60,40,120,0.16)");g.fillStyle=gl;g.fillRect(0,0,TW,TH);
+      g.fillStyle="rgba(255,255,255,0.20)";for(i=13;i<L-6;i+=13)g.fillRect(i*rx,0,Math.max(1,0.9*rx),TH);
+      g.fillStyle="rgba(90,60,150,0.10)";for(i=13;i<L-6;i+=13)g.fillRect(i*rx+rx,0,Math.max(1,0.9*rx),TH);
+      g.fillStyle="rgba(255,255,255,0.92)";g.fillRect(0,0,TW,Math.max(2,2.2*R));g.fillRect(0,TH-Math.max(2,2.2*R),TW,Math.max(2,2.2*R));}
+    /* feather both ends into the island ground */
+    var fe=Math.min(0.12,16/L);g.globalCompositeOperation="destination-in";var ge=g.createLinearGradient(0,0,TW,0);
+    ge.addColorStop(0,"rgba(0,0,0,0)");ge.addColorStop(fe,"rgba(0,0,0,1)");ge.addColorStop(1-fe,"rgba(0,0,0,1)");ge.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=ge;g.fillRect(0,0,TW,TH);
+    return cv;}
+  c={L:L,w:w,top:mk(0),slab:mk(1),TW:TW,TH:TH};W4RB_TX[k]=c;return c;}
+var W4RB_PUFF=null;
+function w4rbPuff(){if(W4RB_PUFF)return W4RB_PUFF;var cv=document.createElement("canvas");cv.width=cv.height=64;var g=cv.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,"rgba(255,255,255,0.95)");gr.addColorStop(0.55,"rgba(255,250,255,0.6)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);W4RB_PUFF=cv;return cv;}
 function w4rbDrawOne(k,S){
-  var s=w4rbSeg(k);if(!s)return;var sc=layout.scale,t=game.time||0;
+  var s=w4rbSeg(k);if(!s)return;var sc=layout.scale,t=game.time||0,YS=CFG.YSCALE,q=typeof g24Q==="function"?g24Q():2;
   var u=S.mode==="build"?S.u:1,al=S.mode==="fade"?1-S.f:1;if(u<=0.001||al<=0)return;
-  var dx=s.x1-s.x0,dy=s.y1-s.y0,L=Math.sqrt(dx*dx+dy*dy),nx=-dy/L,ny=dx/L,hw=s.w/2,ex=s.x0+dx*u,ey=s.y0+dy*u;
+  var dx=s.x1-s.x0,dy=s.y1-s.y0,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,hw=s.w/2,ex=s.x0+dx*u,ey=s.y0+dy*u,Lu=L*u;
   if(!onScreen((s.x0+ex)/2,(s.y0+ey)/2,L*0.6+40))return;
   function W(x,y){return toScreen(x,y);}
+  var T=w4rbTex(k,Math.round(L),Math.round(s.w)),P0=W(s.x0,s.y0),cw=Math.max(1,T.TW*u),th=6*sc;
   ctx.save();ctx.globalAlpha=al;
-  /* shadow cast on the clouds far below */
-  ctx.fillStyle="rgba(40,50,110,0.22)";w4rbQuad(W(s.x0+nx*hw,s.y0+ny*hw+26),W(ex+nx*hw,ey+ny*hw+26),W(ex-nx*hw,ey-ny*hw+26),W(s.x0-nx*hw,s.y0-ny*hw+26));ctx.fill();
-  /* underside thickness */
-  ctx.fillStyle="rgba(255,255,255,0.35)";w4rbQuad(W(s.x0+nx*hw,s.y0+ny*hw),W(ex+nx*hw,ey+ny*hw),W(ex+nx*hw,ey+ny*hw+5),W(s.x0+nx*hw,s.y0+ny*hw+5));ctx.fill();
-  /* six bands */
-  var i,n=W4RB_COL.length;
-  for(i=0;i<n;i++){var a0=-hw+2*hw*i/n,a1=-hw+2*hw*(i+1)/n;ctx.fillStyle=W4RB_COL[i];ctx.globalAlpha=al*0.88;
-    w4rbQuad(W(s.x0+nx*a0,s.y0+ny*a0),W(ex+nx*a0,ey+ny*a0),W(ex+nx*a1,ey+ny*a1),W(s.x0+nx*a1,s.y0+ny*a1));ctx.fill();}
-  /* glossy sheen sweeping along the deck */
-  ctx.globalCompositeOperation="lighter";
-  var sw=((t*0.45)%1.4)-0.2;if(sw>0&&sw<u){var q0=Math.max(0,sw-0.08),q1=Math.min(u,sw+0.08);ctx.globalAlpha=al*0.35;ctx.fillStyle="#ffffff";
-    w4rbQuad(W(s.x0+dx*q0+nx*hw,s.y0+dy*q0+ny*hw),W(s.x0+dx*q1+nx*hw,s.y0+dy*q1+ny*hw),W(s.x0+dx*q1-nx*hw,s.y0+dy*q1-ny*hw),W(s.x0+dx*q0-nx*hw,s.y0+dy*q0-ny*hw));ctx.fill();}
-  /* light rails on both sides (the sides are solid) */
-  ctx.globalAlpha=al*(0.75+0.25*Math.sin(t*5));ctx.strokeStyle="#ffffff";ctx.lineWidth=2.6*sc;ctx.shadowColor="#ffffff";ctx.shadowBlur=8*sc;
-  var r1=W(s.x0+nx*hw,s.y0+ny*hw),r2=W(ex+nx*hw,ey+ny*hw),r3=W(s.x0-nx*hw,s.y0-ny*hw),r4=W(ex-nx*hw,ey-ny*hw);
-  ctx.beginPath();ctx.moveTo(r1.x,r1.y);ctx.lineTo(r2.x,r2.y);ctx.moveTo(r3.x,r3.y);ctx.lineTo(r4.x,r4.y);ctx.stroke();ctx.shadowBlur=0;
-  /* posts */
-  var m=Math.max(2,Math.round(L*u/26));for(i=0;i<=m;i++){var q=i/m*u,px=s.x0+dx*q,py=s.y0+dy*q,A=W(px+nx*hw,py+ny*hw),B=W(px-nx*hw,py-ny*hw);ctx.fillStyle="rgba(255,255,255,0.9)";
-    ctx.beginPath();ctx.arc(A.x,A.y-2*sc,2.2*sc,0,7);ctx.arc(B.x,B.y-2*sc,2.2*sc,0,7);ctx.fill();}
-  /* building head */
-  if(S.mode==="build"){var H=W(ex,ey),R=(26+8*Math.sin(t*20))*sc;var g=ctx.createRadialGradient(H.x,H.y,0,H.x,H.y,R);g.addColorStop(0,"rgba(255,255,255,0.95)");g.addColorStop(0.4,"rgba(255,240,180,0.5)");g.addColorStop(1,"rgba(255,240,180,0)");
-    ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(H.x,H.y,R,0,7);ctx.fill();}
+  /* solid slab (the bridge's thickness), then the deck on top */
+  ctx.save();ctx.transform(ux*sc,uy*YS*sc,nx*sc,ny*YS*sc,P0.x,P0.y+th);ctx.drawImage(T.slab,0,0,cw,T.TH,0,-hw,Lu,s.w);ctx.restore();
+  ctx.save();ctx.transform(ux*sc,uy*YS*sc,nx*sc,ny*YS*sc,P0.x,P0.y);ctx.drawImage(T.top,0,0,cw,T.TH,0,-hw,Lu,s.w);
+  /* soft shimmer travelling along the deck (full quality only) */
+  if(q>=1){var sw=((t*0.4)%1.6)-0.3;if(sw>-0.1&&sw<u+0.1){var c0=Math.max(0,(sw-0.12))*L,c1=Math.min(Lu,(sw+0.12)*L);if(c1>c0){
+    var gs=ctx.createLinearGradient(c0,0,c1,0);gs.addColorStop(0,"rgba(255,255,255,0)");gs.addColorStop(0.5,"rgba(255,255,255,0.22)");gs.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=gs;ctx.fillRect(c0,-hw+2,c1-c0,s.w-4);}}}
+  ctx.restore();
+  /* light rails: a wide faint glow stroke + a thin core (no shadowBlur) */
+  var f0=Math.min(Lu,10),r1=W(s.x0+ux*f0+nx*hw,s.y0+uy*f0+ny*hw),r2=W(ex-ux*f0*(u>0.98?1:0)+nx*hw,ey-uy*f0*(u>0.98?1:0)+ny*hw),r3=W(s.x0+ux*f0-nx*hw,s.y0+uy*f0-ny*hw),r4=W(ex-ux*f0*(u>0.98?1:0)-nx*hw,ey-uy*f0*(u>0.98?1:0)-ny*hw);
+  ctx.lineCap="round";ctx.strokeStyle="#ffffff";ctx.beginPath();ctx.moveTo(r1.x,r1.y-2*sc);ctx.lineTo(r2.x,r2.y-2*sc);ctx.moveTo(r3.x,r3.y-2*sc);ctx.lineTo(r4.x,r4.y-2*sc);
+  ctx.globalAlpha=al*0.22;ctx.lineWidth=6*sc;ctx.stroke();ctx.globalAlpha=al*(0.85+0.15*Math.sin(t*5));ctx.lineWidth=1.8*sc;ctx.stroke();
+  /* posts with a little lamp */
+  var i,m=Math.max(2,Math.round(Lu/30));for(i=0;i<=m;i++){var qq=f0+(Lu-2*f0)*i/m;if(u<0.98&&i===m)break;var px=s.x0+ux*qq,py=s.y0+uy*qq,A=W(px+nx*hw,py+ny*hw),B=W(px-nx*hw,py-ny*hw);
+    ctx.globalAlpha=al;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(A.x,A.y-2*sc,2*sc,0,7);ctx.arc(B.x,B.y-2*sc,2*sc,0,7);ctx.fill();
+    if(q>=1){ctx.globalAlpha=al*0.25;ctx.fillStyle=W4RB_COL[i%6];ctx.beginPath();ctx.arc(A.x,A.y-2*sc,4.5*sc,0,7);ctx.arc(B.x,B.y-2*sc,4.5*sc,0,7);ctx.fill();}}
+  /* cloud puffs where the bridge meets the islands */
+  var pf=w4rbPuff(),pr=(s.w*0.34)*sc;ctx.globalAlpha=al*0.8;
+  function puffs(x,y,ph){for(var j=-1;j<=1;j++){var Q=W(x+nx*hw*0.85*j,y+ny*hw*0.85*j),r=pr*(j?0.75:1)*(1+0.06*Math.sin(t*2+ph+j));ctx.drawImage(pf,Q.x-r,Q.y-r*0.7,2*r,1.4*r);}}
+  puffs(s.x0,s.y0,0);if(u>0.98)puffs(s.x1,s.y1,1.7);
+  /* building head: a compact rainbow-tinted spark, not a white blow-out */
+  if(S.mode==="build"){var H=W(ex,ey),R=(15+4*Math.sin(t*20))*sc,g=ctx.createRadialGradient(H.x,H.y,0,H.x,H.y,R);g.addColorStop(0,"rgba(255,255,255,0.9)");g.addColorStop(0.35,"rgba(255,228,92,0.55)");g.addColorStop(0.7,"rgba(255,92,138,0.2)");g.addColorStop(1,"rgba(156,123,255,0)");
+    ctx.globalAlpha=al;ctx.fillStyle=g;ctx.beginPath();ctx.arc(H.x,H.y,R,0,7);ctx.fill();}
   ctx.restore();
 }
 function w4rbDraw(){
