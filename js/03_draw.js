@@ -777,9 +777,10 @@ function drawChar34(wx,wy,look,ang,anim,opts){
   }
   if(opts.hpBar){
     var bx=s.x-18*sc,by=oy-2*bs;
+    if(typeof txEnemyBar==="function"&&TX.on){txEnemyBar(bx,by,36*sc,5*sc,opts.hpBar);}else{
     ctx.fillStyle="#2a0000";roundRect(ctx,bx,by,36*sc,5*sc,2);ctx.fill();
     ctx.fillStyle="#e53935";roundRect(ctx,bx,by,36*sc*opts.hpBar,5*sc,2);ctx.fill();
-    ctx.strokeStyle="#1a140c";ctx.lineWidth=1;roundRect(ctx,bx,by,36*sc,5*sc,2);ctx.stroke();
+    ctx.strokeStyle="#1a140c";ctx.lineWidth=1;roundRect(ctx,bx,by,36*sc,5*sc,2);ctx.stroke();}
   }
 }
 

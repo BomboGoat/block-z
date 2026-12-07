@@ -566,9 +566,10 @@ function tryDrawArt(wx,wy,look,ang,anim,opts){
   opts._artH=H;
   if(opts.hpBar){
     var bx=s.x-22*sc,by=s.y-H-8*sc;
+    if(typeof txEnemyBar==="function"&&TX.on){txEnemyBar(bx,by,44*sc,5*sc,opts.hpBar);}else{
     ctx.fillStyle="#2a0000";roundRect(ctx,bx,by,44*sc,5*sc,2);ctx.fill();
     ctx.fillStyle="#e53935";roundRect(ctx,bx,by,44*sc*opts.hpBar,5*sc,2);ctx.fill();
-    ctx.strokeStyle="#1a140c";ctx.lineWidth=1;roundRect(ctx,bx,by,44*sc,5*sc,2);ctx.stroke();
+    ctx.strokeStyle="#1a140c";ctx.lineWidth=1;roundRect(ctx,bx,by,44*sc,5*sc,2);ctx.stroke();}
   }
   return 1;
 }
