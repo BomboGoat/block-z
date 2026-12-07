@@ -542,7 +542,7 @@ function drawChestOpen(){
     var ready=done||O.rt>=rwDur(cur);
     mText(done?"Toca para cerrar":ready?(big?"Toca para continuar":"Toca para el siguiente"):"Toca para saltar",cx,SH-layout.safe.b-12,11.5,"rgba(255,255,255,"+(0.6+0.4*Math.sin(MT*4))+")","center","800",3);
     if(!done)mText("Saltar todo ›",SW-layout.safe.r-16,layout.safe.t+30,11,"#cfc6df","right","800",3);
-  }else if(O.ph==="charge"){mText("Toca para abrir ya",cx,SH-layout.safe.b-12,11,"rgba(255,255,255,0.5)","center","800",3);}
+  }else if(O.ph==="charge"&&typeof CX2==="undefined"){mText("Toca para abrir ya",cx,SH-layout.safe.b-12,11,"rgba(255,255,255,0.5)","center","800",3);}
   ctx.restore();
   mHit("ov_chest",0,0,SW,SH);
   if(O.ri>=0&&O.ri<n)mHit("ov_chest_skip",SW-layout.safe.r-110,layout.safe.t+12,110,36);

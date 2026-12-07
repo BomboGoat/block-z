@@ -11,21 +11,34 @@ function cx2Riser(dur,r){gxTone(r==="asombroso"?150:200,r==="asombroso"?1100:800
 function cx2Fanfare(){var s=[784,988,1175,1568];for(var i=0;i<s.length;i++)gxTone(s[i],s[i],0.35,0.06,"triangle",i*0.09);}
 function cx2Geo(){var S=Math.min(SH*0.44,200),cy=SH*0.44;return{cx:SW/2,cy:cy,S:S,ly:cy-S*0.12};}
 function cx2Col(O,MT){var r=O.r;if(!r)return "#ffd54f";return r==="asombroso"?rainbowCol(MT):CHEST[r].c;}
-/* --- taps during the charge = build-up steps --- */
+/* --- taps during the charge = build-up steps ---
+   v24.5: the chest opens ONLY after all the taps (2/3/4 by rarity). The old charge timer (O.B) no longer auto-bursts:
+   it is parked at Infinity until the last tap. Taps closer than 60 ms (pointer+touch twins, same frame) are ignored. */
 (function(){var _t=chestOpenTap;chestOpenTap=function(skipAll){var O=P21.open;
   if(O&&O.v2&&O.r&&!skipAll){var TL=CH_TL[O.r],need=CX2.need[O.r]||3;
-    if(O.ph==="drop"||O.ph==="idle"){_t.apply(this,arguments);if(O.ph==="charge"){O.taps=1;O.tapT=O.t;cx2Riser(TL.C,O.r);cx2TapFx(O,need);}return;}
-    if(O.ph==="charge"){O.taps=(O.taps||1)+1;O.tapT=O.t;if(O.taps>=need){O.B=O.t;}else{var d=TL.C*0.75/need;O.tC-=d;O.B-=d;if(O.B<O.t)O.B=O.t;}cx2TapFx(O,need);return;}}
+    if(O.ph==="drop"||O.ph==="idle"){_t.apply(this,arguments);if(O.ph==="charge"){O.taps=1;O.tapT=O.t;O.B=need<=1?O.t+0.08:Infinity;cx2TapFx(O,need);}return;}
+    if(O.ph==="charge"){if(O.tapT!=null&&O.t-O.tapT<0.06)return;if((O.taps||1)>=need)return;
+      O.taps=(O.taps||1)+1;O.tapT=O.t;cx2TapFx(O,need);
+      if(O.taps>=need){O.B=O.t+0.1;O.cxFinal=1;}else O.B=Infinity;return;}}
   return _t.apply(this,arguments);};})();
-function cx2TapFx(O,need){var G=cx2Geo(),k=O.taps||1,col=O.r==="asombroso"?"#ffffff":CHEST[O.r].c;
-  O.pT=O.t;O.pA=0.025+0.02*k;SHAKE.a=Math.max(SHAKE.a,2+k*2);cx2Tick(k,need);chVib(15+k*10);
-  try{cfxBurst(0,10+k*8,G.cx,G.ly,90,260+k*40,0.6,6,[col,"#ffffff"],1,40);}catch(e){}}
+/* charge glow/zoom follow the taps, not the clock: progress is capped at taps/need */
+function cx2Cap(O){if(!O||!O.r||O.ph!=="charge")return;var TL=CH_TL[O.r],need=CX2.need[O.r]||3,cap=TL.C*Math.min(1,(O.taps||1)/need)*(O.cxFinal?1:0.92);if(O.t-O.tC>cap)O.tC=O.t-cap;if(!O.cxFinal&&O.B<1e9)O.B=Infinity;}
+/* per-tap sound: punchy thump + magical shimmer, rising in pitch and weight with every tap */
+function cx2Tap(k,need){var u=k/Math.max(1,need),f=200*Math.pow(2,u*1.3);
+  gxTone(150+u*40,40,0.22+u*0.12,0.42+u*0.25,"sine");gxNoise(0.07+u*0.05,0.22+u*0.2,1800+u*2200);
+  gxTone(f,f*1.5,0.16,0.07+u*0.05,"square");
+  var sh=[1,1.25,1.5,2,2.5];for(var i=0;i<2+k;i++){var q=f*2*sh[i%5]*(i>=5?2:1);gxTone(q,q*1.004,0.22,0.035+u*0.02,"triangle",0.03+i*0.035);}}
+function cx2TapFx(O,need){var G=cx2Geo(),k=O.taps||1,col=O.r==="asombroso"?"#ffffff":CHEST[O.r].c,u=k/need;
+  O.pT=O.t;O.pA=0.03+0.035*k;SHAKE.a=Math.max(SHAKE.a,3+k*3);cx2Tap(k,need);chVib(20+k*18);
+  if(k>=need){gxTone(90,30,0.9,0.5,"sine",0.06);gxTone(300,2400,0.35,0.05,"sawtooth");gxNoise(0.45,0.3,5000);}
+  try{cfxBurst(0,12+k*10,G.cx,G.ly,90,260+k*60,0.6,6+k,[col,"#ffffff"],1,40);}catch(e){}
+  O.cxCr=k;O.cxCrT=O.t;}
 /* --- coins/gems fly to the wallet when they land --- */
 (function(){var _a=rwArrive;rwArrive=function(O,w,cx,cy){_a.apply(this,arguments);try{if(w.k==="coins")gxFly("c",Math.min(14,5+Math.round(w.n/60)),cx,cy,w.n);else if(w.k==="gems")gxFly("g",Math.min(12,3+Math.round(w.n/3)),cx,cy,w.n);}catch(e){}};})();
 (function(){var _s=chestOpenStart;chestOpenStart=function(){GX.add={c:0,g:0};GX.fl.length=0;CX2.dust.length=0;return _s.apply(this,arguments);};
   if(typeof giftOpenStart==="function"){var _g=giftOpenStart;giftOpenStart=function(){GX.add={c:0,g:0};GX.fl.length=0;return _g.apply(this,arguments);};}})();
 /* --- overlay extras --- */
-(function(){var _d=drawChestOpen;drawChestOpen=function(){var O=P21.open;_d.apply(this,arguments);if(!O||!O.v2||P21.open!==O)return;try{cx2Draw(O);}catch(e){}};})();
+(function(){var _d=drawChestOpen;drawChestOpen=function(){var O=P21.open;cx2Cap(O);_d.apply(this,arguments);if(!O||!O.v2||P21.open!==O)return;try{cx2Draw(O);}catch(e){}};})();
 function cx2Draw(O){var G=cx2Geo(),MT=MENU.t||0,t=O.t,r=O.r,col=cx2Col(O,MT),dt=Math.min(0.05,MENU.dt||0.016),i;
   /* landing: dust ring + thump */
   if(r&&O.landT!=null&&!O.cxL){O.cxL=1;cx2Thump();for(i=0;i<22;i++){var a=Math.random()*6.283,sp=60+Math.random()*170;CX2.dust.push({x:G.cx+Math.cos(a)*G.S*0.3,y:G.cy+G.S*0.36+Math.sin(a)*G.S*0.06,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.25-20,r:G.S*(0.1+Math.random()*0.12),l:0,L:0.7+Math.random()*0.5});}}
@@ -36,8 +49,12 @@ function cx2Draw(O){var G=cx2Geo(),MT=MENU.t||0,t=O.t,r=O.r,col=cx2Col(O,MT),dt=
   /* charge: tap ring + progress pips */
   if(r&&O.ph==="charge"){var need=CX2.need[r]||3,tk=O.taps||1;
     if(O.tapT!=null&&t-O.tapT<0.5){var u3=(t-O.tapT)/0.5;ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(1-u3)*0.9;ctx.strokeStyle=col;ctx.lineWidth=8*(1-u3)+2;ctx.beginPath();ctx.ellipse(G.cx,G.ly,G.S*(0.35+u3*0.8),G.S*(0.28+u3*0.6),0,0,6.283);ctx.stroke();ctx.restore();}
+    {var ug=tk/need;ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.18+0.42*ug+0.1*Math.sin(MT*(10+tk*4));var gR=G.S*(0.7+0.5*ug);ctx.drawImage(glowSpr(r==="asombroso"?"#ffffff":CHEST[r].c),G.cx-gR,G.ly-gR*0.8,gR*2,gR*1.6);
+      ctx.strokeStyle=r==="asombroso"?rainbowCol(MT):"#fffbe6";ctx.lineCap="round";var nc=tk*3;for(var ci=0;ci<nc;ci++){var a0=ci*2.399+0.6,L0=G.S*(0.14+0.05*(ci%3))*(0.8+0.35*ug),x0=G.cx+Math.cos(a0)*G.S*0.06,y0=G.ly+G.S*0.16+Math.sin(a0)*G.S*0.05;
+        ctx.globalAlpha=(0.55+0.45*Math.sin(MT*18+ci))*(0.5+0.5*ug);ctx.lineWidth=1.5+ug*2;ctx.beginPath();ctx.moveTo(x0,y0);for(var sg=1;sg<=3;sg++){var aa=a0+((ci*7+sg*3)%5-2)*0.12;ctx.lineTo(x0+Math.cos(aa)*L0*sg/3,y0+Math.sin(aa)*L0*sg/3*0.7);}ctx.stroke();}
+      ctx.restore();}
     var py=G.cy+G.S*0.64,pw=18;ctx.save();for(i=0;i<need;i++){var on=i<tk,px=G.cx+(i-(need-1)/2)*pw*1.6;ctx.fillStyle=on?col:"rgba(255,255,255,0.18)";ctx.strokeStyle="rgba(0,0,0,0.6)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,on?7+1.5*Math.sin(MT*12):6,0,6.283);ctx.fill();ctx.stroke();}ctx.restore();
-    mText("¡TOCA, TOCA!",G.cx,py+22,Math.min(16,SW*0.026),"#ffffff","center","900",4);}
+    mText(tk>=need?"¡AHORA!":"¡TOCA, TOCA!  "+tk+"/"+need,G.cx,py+22,Math.min(16,SW*0.026),"#ffffff","center","900",4);}
   /* burst: light column + god rays + lens star + extra boom */
   if(r&&O.boom){var sB=t-O.boomT;if(!O.cxB){O.cxB=1;cx2Boom(r);}
     if(sB<1.8){var e=1-sB/1.8,bc=r==="asombroso"?CHFX.HUES[((MT*6)|0)%12]:CHEST[r].c,bw=G.S*(0.45+0.55*Math.min(1,sB*5))*(0.6+0.4*e),H=G.ly+40;
