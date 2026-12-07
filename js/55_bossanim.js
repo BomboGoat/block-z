@@ -23,7 +23,7 @@ function banimLoad(base){
   if(C.alt)for(k in C.alt)list.push("@"+C.alt[k]);
   var left=list.length;
   list.forEach(function(nm){var tries=0;function go(){var im=new Image();
-    im.onload=function(){BANIM.img[nm]=im;if(--left<=0)BANIM.ok[base]=2;};
+    im.onload=function(){var fin=function(){BANIM.img[nm]=im;if(--left<=0)BANIM.ok[base]=2;};if(im.decode)im.decode().then(fin,fin);else fin();}; /* decode off the main thread: no hitch on the boss's first frame */
     im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else if(--left<=0)BANIM.ok[base]=2;};
     im.src=nm.charAt(0)==="@"?"assets/spr/"+nm.slice(1)+".webp":"assets/spr/banim/"+nm+".webp";}go();});
   return false;
@@ -196,5 +196,8 @@ function banimArt(e,look,opts){
   if(typeof ymEyes==="function"){var _ye=ymEyes;ymEyes=function(){if(BANIM.noEyes)return;return _ye.apply(this,arguments);};}
   /* W1 bosses vanish 0.45 s after the kill: give animated bosses 1.2 s so the collapse reads (visual only, the kill/score/XP happen as before) */
   if(typeof killZombie==="function"){var _kz=killZombie;killZombie=function(z){var was=z&&!z.dying&&!z.dead,r=_kz.apply(this,arguments);if(was&&z.dying&&BANIM.on&&z.isBoss&&z._ba&&!z.cab&&!z.w3b&&!z.w4b&&!z.isThanos&&z.deathT<1.2)z.deathT=1.2;return r;};}
+  /* preload this world's boss art a moment after the run starts (lazy-load stays as the fallback) */
+  var BANIM_WB={1:["colossus_f","icaro_f","gorgon_f","final_f","vorgath_walk_f"],2:["sugar_mut_f","reina_f","mamut_f","ymir_f","final_f"]};
+  if(typeof startGame==="function"){var _sg=startGame;startGame=function(){var r=_sg.apply(this,arguments);try{var w=(typeof WORLD!=="undefined"&&WORLD.cur)||1,L=BANIM_WB[w]||[];setTimeout(function(){L.forEach(function(b,i){setTimeout(function(){if(BANIM_RIG[b])banimLoad(b);},i*400);});},1500);}catch(e){}return r;};}
   window.__banim={state:function(){var z=game&&game.boss;return z&&z._ba?{m:z._ba.m,f:z._ba.f,p:z._ba.p,key:z._ba.key,spd:z._ba.spd}:null;},on:function(v){BANIM.on=v?1:0;},load:banimLoad,ok:BANIM.ok};
 })();
