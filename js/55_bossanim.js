@@ -11,6 +11,7 @@ var BANIM_CFG={
   sugar_mut_f:{bfx:0.431,bfy:0.901,sk:{bark:"roar",howl:"roar",charge:"atk",lunge:"atk",jump:"atk"},wk:{bark:"roar",howl:"roar"},gait:{la:0.42,aa:0,st:22,lean:0.03,bob:0.018}},
   reina_f:{bfx:0.451,bfy:0.991,sk:{blink:"roar",clone:"roar",fan:"atk",slash:"atk",nova:"roar",rain:"atk",bliz:"roar"},gait:{la:0,aa:0.10,st:34,lean:0.05,bob:0.012}},
   mamut_f:{bfx:0.44,bfy:0.991,sk:{stomp:"atk",charge:"atk",jump:"atk",sum:"roar"},wk:{charge:"wind",stomp:"wind",sum:"roar"},gait:{la:0.30,aa:0,st:30,lean:0.02,bob:0.012,heavy:1}},
+  w3_cerbero_f:{bfx:0.516,bfy:0.992,sk:{bark:"roar",howl:"roar",breath:"roar",lunge:"atk",dash:"atk",charge:"atk"},wk:{howl:"roar",bark:"roar"},gait:{la:0.36,aa:0,st:24,lean:0.03,bob:0.02}},
   ymir_f:{bfx:0.551,bfy:0.992,alt:{cast:"ymir_cast_f"},sk:{fist:"atk",sweep:"atk",spk:"atk",raise:"cast",ava:"cast",beam:"cast",bliz:"roar",rain:"cast",phase:"roar"},wk:{fist:"cast",raise:"cast",ava:"cast",beam:"cast",sweep:"wind",spk:"wind",bliz:"cast",rain:"cast"},gait:{la:0.24,aa:0.14,st:32,lean:0.05,bob:0.016,heavy:1}}
 };
 /* sprite key used by a draw call -> rig base */
