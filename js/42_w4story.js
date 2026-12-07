@@ -12,10 +12,10 @@
    CONTINUARÁ. All cinematics are skippable once seen. Only runs when WORLD.cur===4. */
 var W4B={fx:[],cine:null,story:null,reward:null,post:null,clue:null,adds:0,addT:0,cage:null,dec:{}};
 var W4_BOSS={
-  grifo:{name:"GRIFO PUTREFACTO",tag:"Garras de tormenta, pico de muerte.",hp:1300,r:20,h:60,speed:72,dmg:13,H:2.4,spr:"w4_grifo_f",line:"¡KRRRAAAAAH!",bab:"Krrraaah",pitch:62,isle:"NW",cx:250,cy:178,arena:"NIDO DEL GRIFO",mus:"b_cielo",scream:"w4b_grifo",fly:0},
-  reina:{name:"CELESTIA, LA REINA ARPÍA",tag:"Reina de las plumas negras.",hp:1550,r:16,h:62,speed:66,dmg:12,H:2.45,spr:"w4_reina_f",line:"¿Un humano en mi nido? Qué delicia…",bab:"Un humano en mi nido",pitch:150,isle:"E",cx:850,cy:440,arena:"SANTUARIO DE LA CAMPANA",mus:"b_reina",scream:"w4b_reina",fly:12},
-  nimbor:{name:"NIMBOR, EL COLOSO DE TORMENTA",tag:"El cielo ruge con él.",hp:2550,r:26,h:74,speed:42,dmg:15,H:2.85,spr:"w4_nimbor_f",line:"¡EL CIELO RUGE CONMIGO!",bab:"El cielo ruge conmigo",pitch:48,isle:"NE",cx:850,cy:165,arena:"COLUMNATA ROTA",mus:"b_behemot",scream:"w4b_nimbor",fly:5},
-  serafin:{name:"SERAFÍN CAÍDO",tag:"La luz que olvidó el cielo.",hp:3400,r:18,h:64,speed:70,dmg:14,H:2.6,spr:"w4_serafin_f",line:"Ni la luz ni la sombra te salvarán.",bab:"Ni la luz ni la sombra te salvaran",pitch:96,isle:"C",cx:559,cy:300,arena:"TEMPLO DEL CIELO",mus:"b_serafin",scream:"w4b_serafin",fly:10}
+  grifo:{name:"GRIFO PUTREFACTO",tag:"Garras de tormenta, pico de muerte.",hp:1300,r:20,h:60,speed:72,dmg:13,H:2.4,spr:"w4_grifo_f",line:"¡KRRRAAAAAH!",bab:"Krrraaah",pitch:62,isle:"G",cx:178,cy:188,arena:"NIDO DEL GRIFO",mus:"b_cielo",scream:"w4b_grifo",fly:0},
+  reina:{name:"CELESTIA, LA REINA ARPÍA",tag:"Reina de las plumas negras.",hp:1550,r:16,h:62,speed:66,dmg:12,H:2.45,spr:"w4_reina_f",line:"¿Un humano en mi nido? Qué delicia…",bab:"Un humano en mi nido",pitch:150,isle:"R",cx:903,cy:200,arena:"SANTUARIO DE LA CAMPANA",mus:"b_reina",scream:"w4b_reina",fly:12},
+  nimbor:{name:"NIMBOR, EL COLOSO DE TORMENTA",tag:"El cielo ruge con él.",hp:2550,r:26,h:74,speed:42,dmg:15,H:2.85,spr:"w4_nimbor_f",line:"¡EL CIELO RUGE CONMIGO!",bab:"El cielo ruge conmigo",pitch:48,isle:"N",cx:157,cy:443,arena:"COLUMNATA ROTA",mus:"b_behemot",scream:"w4b_nimbor",fly:5},
+  serafin:{name:"SERAFÍN CAÍDO",tag:"La luz que olvidó el cielo.",hp:3400,r:18,h:64,speed:70,dmg:14,H:2.6,spr:"w4_serafin_f",line:"Ni la luz ni la sombra te salvarán.",bab:"Ni la luz ni la sombra te salvaran",pitch:96,isle:"T",cx:533,cy:150,arena:"TEMPLO DEL CIELO",mus:"b_serafin",scream:"w4b_serafin",fly:10}
 };
 var W4_BKEYS={2:"grifo",5:"reina",7:"nimbor",9:"serafin"};
 var W4_LINES={
@@ -35,7 +35,9 @@ var W4_LINES={
   end:["¡YOSHI! ¡Ya estoy aquí!","¿Una ilusión…? ¡La jaula está vacía!","Su collar… ¡YOSHI!","¿De verdad creías que sería tan fácil? Te espero en el Castillo de las Tormentas."]
 };
 var W4_CLUE_R={1:0,4:1,6:2};
-var W4_CAGE={x:812,y:470};
+var W4_CAGE={x:958,y:192};
+/* v24.1 new archipelago anchors: start plaza (Meseta del Alba) and the Throne of Light */
+var W4P={sx:500,sy:385,tx:533,ty:150};
 function w4SprH(m){return 31*layout.scale*(CFG.CHAR||1)*m;}
 function w4DrawSpr(key,x,y,h,face,o){
   var im=W4.spr[key]||(typeof W3!=="undefined"&&W3.spr[key]),M=W4_META[key]||(typeof W3_META!=="undefined"&&W3_META[key]);if(!im||!M)return;o=o||{};var s=toScreen(x,y),w=h*M.w/M.h,sc=layout.scale;
@@ -56,14 +58,14 @@ function w4bSpawn(key,x,y){
   return z;
 }
 function w4ArenaSpot(S,dx,dy,rad){var x=S.cx+(dx||0),y=S.cy+(dy||0);return w3SpotNear(x,y,0,70,rad||12)||{x:x,y:y};}
-function w4ArenaStart(key){
+function w4ArenaStart(key,keep){
   var S=W4_BOSS[key],p=game.player,i;
   game.spawnQueue=[];game.projectiles.length=0;W4.fx=[];W4B.fx=[];
   for(i=0;i<game.zombies.length;i++){var o=game.zombies[i];if(!o.dead){o.dead=1;}}
   game.zombies=[];
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
-  var ps=w4ArenaSpot(S,0,key==="serafin"?40:34,p.r);p.x=ps.x;p.y=ps.y;p.vx=p.vy=0;try{resolveCircle(p);}catch(e){}if(p.dog){p.dog.x=p.x+10;p.dog.y=p.y+8;}
-  game.camX=p.x;game.camY=p.y-20;
+  if(!keep){var ps=w4ArenaSpot(S,0,key==="serafin"?40:34,p.r);p.x=ps.x;p.y=ps.y;p.vx=p.vy=0;try{resolveCircle(p);}catch(e){}if(p.dog){p.dog.x=p.x+10;p.dog.y=p.y+8;}
+  game.camX=p.x;game.camY=p.y-20;}
   W4.arena={k:key,isle:S.isle,P:W4_DATA.islands[S.isle],cx:S.cx,cy:S.cy,t:0,drop:0};
   W4B.adds=0;W4B.addT=7;
 }
@@ -80,7 +82,7 @@ function w4bAlive(){var n=0,i,z;for(i=0;i<game.zombies.length;i++){z=game.zombie
   beginCombat=function(){
     if(w4On()&&w4Ready()&&W4_BKEYS[game.wave]){
       var key=W4_BKEYS[game.wave];
-      w4WipeStart(key);return;
+      if(typeof w4rbBossRound==="function"&&W4_DATA.rainbow)w4rbBossRound(key);else w4WipeStart(key);return;
     }
     var r=_bc.apply(this,arguments);
     if(w4On()&&w4Ready()&&W4_CLUE_R[game.wave]!=null)w4ClueSpawn(W4_CLUE_R[game.wave]);
@@ -246,7 +248,7 @@ function w4CineGo(C){
 function w4WipeStart(key){w4CineGo({k:"wipe",key:key,t:0,flash:0,bub:"",bubT:0,who:0});w4Sfx("w4_wipe",0.8);}
 function w4IntroStart(){
   var p=game.player;
-  W4B.paws=[];for(var i=0;i<7;i++)W4B.paws.push({x:559+Math.sin(i*1.3)*8+(i%2?6:-6),y:280-i*12});
+  W4B.paws=[];for(var i=0;i<7;i++)W4B.paws.push({x:W4P.sx+Math.sin(i*1.3)*8+(i%2?6:-6),y:W4P.sy-30-i*12});
   w4CineGo({k:"int",t:0,skip:!!(PROF.cine&&PROF.cine.w4int),bub:"",bubT:0,who:0,flash:0,fall:1});
   p.aimAng=p.facing=-1.57;try{startMusic("w4bed");}catch(e){}
 }
@@ -275,7 +277,7 @@ function w4WipeUpdate(C,dt,p){
 function w4IntUpdate(C,dt,p){
   var t=C.t,base=w4Base();
   hellSetView(base*(t<2.8?1.0:t<9.6?0.82:0.82+0.18*smooth01((t-9.6)/0.8)));
-  w4Cam(559,(t<2.8?250:t<5.6?p.y-30:t<9.6?250:p.y-20),1-Math.exp(-3*dt));
+  w4Cam(W4P.sx,(t<2.8?W4P.sy-40:t<5.6?p.y-30:t<9.6?W4P.sy-60:p.y-20),1-Math.exp(-3*dt));
   p.aimAng=p.facing=-1.57;if(p.faceAng!=null)p.faceAng=-1.57;
   /* the hero drops out of the sky onto the rune plaza */
   if(t<2.8)C.fall=1;else if(!C.landed){var u=clamp((t-2.8)/1.3,0,1);C.fall=1-u*u;if(u>=1){C.landed=1;C.fall=0;shake(9);w4Sfx("w4_crumble",0.7);w4Ring(p.x,p.y,220,60,0,"#ffffff",0);for(var i=0;i<14;i++)addParticle(p.x+rand(-10,10),p.y,"#ffffff",0.7,rand(-120,120),rand(-80,-10),rand(4,8),3);}}
@@ -332,15 +334,15 @@ function w4WajUpdate(C,dt,p){
 /* Serafín (round 10) */
 function w4SerStart(){
   var p=game.player,S=W4_BOSS.serafin;
-  var z=w4bSpawn("serafin",559,250);z.lift=120;z.st="cine";z.face=1;
+  var z=w4bSpawn("serafin",W4P.tx,W4P.ty);z.lift=120;z.st="cine";z.face=1;
   game.zombies.push(z);game.boss=z;game.bossSpawned=1;game.bossFight=0;
-  W4B.gcage={x:559,y:226,lift:70,yoshi:1,a:1};
+  W4B.gcage={x:W4P.tx,y:W4P.ty-30,lift:70,yoshi:1,a:1};
   w4CineGo({k:"ser",t:0,skip:!!(PROF.cine&&PROF.cine.w4ser),bub:"",bubT:0,who:0,flash:0});
   try{startMusic("thanos");}catch(e){}
 }
 function w4SerUpdate(C,dt,p){
   var t=C.t,z=game.boss;if(!z){game.state="playing";W4B.cine=null;return;}
-  hellSetView(w4Base()*(t<6.6?0.84:0.84+0.16*smooth01((t-6.6)/0.6)));w4Cam(559,t<6.6?248:300,1-Math.exp(-3*dt));
+  hellSetView(w4Base()*(t<6.6?0.84:0.84+0.16*smooth01((t-6.6)/0.6)));w4Cam(W4P.tx,t<6.6?W4P.ty-4:W4P.ty+40,1-Math.exp(-3*dt));
   p.aimAng=p.facing=Math.atan2(z.y-p.y,z.x-p.x);
   z.lift=t<2.4?120-100*smooth01(t/2.4):W4_BOSS.serafin.fly+Math.sin(t*2.4)*4;z.anim+=dt*4;
   if(t>0.6&&!C.b0){C.b0=1;w4Sfx("w4_choir",0.8);}
@@ -362,7 +364,7 @@ function w4SerafinDefeated(z){
   game.zombies=game.zombies.filter(function(o){return o===z;});game.projectiles.length=0;
   var p=game.player;p.vx=p.vy=0;W4B.doneTime=game.time||0;
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
-  W4B.collar={x:559,y:250,a:0};W4B.paws=[];for(var i=0;i<7;i++)W4B.paws.push({x:559+(i%2?7:-7),y:242-i*8,big:1});
+  W4B.collar={x:W4P.tx,y:W4P.ty,a:0};W4B.paws=[];for(var i=0;i<7;i++)W4B.paws.push({x:W4P.tx+(i%2?7:-7),y:W4P.ty-8-i*8,big:1});
   w4CineGo({k:"end",t:0,skip:!!(PROF.cine&&PROF.cine.w4end),bub:"",bubT:0,who:0,flash:1,portal:0});
   try{startMusic("menu");}catch(e){}
   w4Sfx("w4b_serafin",1);shake(14);
@@ -378,12 +380,12 @@ function w4GrantReward(){
 function w4EndUpdate(C,dt,p){
   var t=C.t,z=game.boss,G=W4B.gcage,base=w4Base();
   hellSetView(base*(t<1.6?1-0.2*smooth01(t/1.6):0.8));
-  w4Cam(t<2?(z?z.x:559):559,t<2?(z?z.y-30:260):t<7.5?250:230,1-Math.exp(-3*dt));
+  w4Cam(t<2?(z?z.x:W4P.tx):W4P.tx,t<2?(z?z.y-30:W4P.ty+10):t<7.5?W4P.ty:W4P.ty-20,1-Math.exp(-3*dt));
   if(z&&t<2.2){z.w4fade=clamp(1-t/2.2,0,1);z.lift=Math.max(0,(z.lift||0)-dt*30);if(Math.random()<0.6)addParticle(z.x+rand(-14,14),z.y-rand(0,46),"#fff59d",0.7,rand(-40,40),rand(-140,-40),rand(2,5),3);}
   if(t>=2.2&&z&&!C.zgone){C.zgone=1;z.dead=1;var i0=game.zombies.indexOf(z);if(i0>=0)game.zombies.splice(i0,1);game.boss=null;game.bossFight=0;C.flash=0.8;w4Sfx("w4_holy",0.8);}
   /* the cage drifts down to the plaza steps */
   if(G){G.lift=Math.max(8,70-60*smooth01((t-0.5)/1.8));}
-  if(t>2.0&&t<4.0){var tx=559,ty=G?G.y+26:280;if(dist(p.x,p.y,tx,ty)>8){var a=Math.atan2(ty-p.y,tx-p.x);moveWithSlide(p,Math.cos(a)*120*dt,Math.sin(a)*120*dt);p.anim=(p.anim||0)+dt*8;}p.aimAng=p.facing=-1.57;}
+  if(t>2.0&&t<4.0){var tx=W4P.tx,ty=G?G.y+26:W4P.ty+30;if(dist(p.x,p.y,tx,ty)>8){var a=Math.atan2(ty-p.y,tx-p.x);moveWithSlide(p,Math.cos(a)*120*dt,Math.sin(a)*120*dt);p.anim=(p.anim||0)+dt*8;}p.aimAng=p.facing=-1.57;}
   if(t>2.3&&!C.h1){C.h1=1;w4Bub(C,W4_LINES.end[0],0);}
   if(t>3.9&&!C.il){C.il=1;if(G){G.dissolve=0.001;}w4Sfx("w4_chime",0.8);C.flash=0.5;}
   if(G&&G.dissolve>0)G.dissolve=Math.min(1,G.dissolve+dt*1.1);
@@ -545,15 +547,15 @@ function w4DrawCine(){
   if(C.k==="int"&&C.fall>0){var ps=toScreen(p.x,p.y),fl=C.fall*SH*0.9;ctx.save();ctx.globalAlpha=0.6;ctx.globalCompositeOperation="lighter";ctx.drawImage(glowSpr("#ffffff"),ps.x-30*sc,ps.y-fl-60*sc,60*sc,80*sc);ctx.restore();
     try{tryDrawArt(p.x,p.y,p.look,-1.57,t,{noShadow:1,lift:fl/sc,scale:p.scale||1,pose:"hurt"});}catch(e){}}
   /* Serafín silhouette over the temple (intro) */
-  if(C.k==="int"&&C.sa>0){var sx=559,sy=150;w4DrawSpr("w4_serafin_f",sx,sy,w4SprH(2.2),1,{alpha:C.sa*0.85,lift:40+Math.sin(t*2)*4,dark:0.55});var ss=toScreen(sx,sy);ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.3*C.sa;var gs=w4SprH(1.6);ctx.drawImage(glowSpr("#fff59d"),ss.x-gs,ss.y-gs*1.9,gs*2,gs*2);ctx.restore();}
+  if(C.k==="int"&&C.sa>0){var sx=W4P.tx,sy=W4P.ty-30;w4DrawSpr("w4_serafin_f",sx,sy,w4SprH(2.2),1,{alpha:C.sa*0.85,lift:40+Math.sin(t*2)*4,dark:0.55});var ss=toScreen(sx,sy);ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.3*C.sa;var gs=w4SprH(1.6);ctx.drawImage(glowSpr("#fff59d"),ss.x-gs,ss.y-gs*1.9,gs*2,gs*2);ctx.restore();}
   /* rainbow portal (ending) */
-  if(C.k==="end"&&C.portal>0){var ps2=toScreen(559,150),R=60*sc*C.portal;ctx.save();var cols=["#ff5252","#ffab40","#ffee58","#69f0ae","#40c4ff","#7c4dff"];for(var k=0;k<cols.length;k++){ctx.globalAlpha=0.75*C.portal;ctx.strokeStyle=cols[k];ctx.lineWidth=4*sc;ctx.beginPath();ctx.ellipse(ps2.x,ps2.y-60*sc,R*(1-k*0.1),R*0.45*(1-k*0.1),Math.sin(t)*0.1,0,7);ctx.stroke();}
+  if(C.k==="end"&&C.portal>0){var ps2=toScreen(W4P.tx,W4P.ty-30),R=60*sc*C.portal;ctx.save();var cols=["#ff5252","#ffab40","#ffee58","#69f0ae","#40c4ff","#7c4dff"];for(var k=0;k<cols.length;k++){ctx.globalAlpha=0.75*C.portal;ctx.strokeStyle=cols[k];ctx.lineWidth=4*sc;ctx.beginPath();ctx.ellipse(ps2.x,ps2.y-60*sc,R*(1-k*0.1),R*0.45*(1-k*0.1),Math.sin(t)*0.1,0,7);ctx.stroke();}
     ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.5*C.portal;ctx.drawImage(glowSpr("#e1f5fe"),ps2.x-R,ps2.y-60*sc-R*0.6,R*2,R*1.2);ctx.restore();}
   if(C.bub){var x,y,col;
     if(C.who===0){var hs=toScreen(p.x,p.y);x=hs.x;y=hs.y-w4SprH(1.05)-6*sc-(C.k==="int"&&C.fall>0?C.fall*SH*0.9:0);col="#1565c0";}
-    else if(C.who===1){var ys2=toScreen(559,170);x=ys2.x+40*sc;y=ys2.y-30*sc;col="#5d4037";}
-    else if(C.who===2){var z=game.boss,zs=z?toScreen(z.x,z.y):toScreen(559,150);x=zs.x+Math.min(SW*0.22,170);y=zs.y-w4SprH(2.4)*0.7-(z?(z.lift||0):40)*sc;col="#f9a825";}
-    else{var pp=toScreen(559,150);x=pp.x;y=pp.y-60*sc-50*sc;col="#b71c1c";}
+    else if(C.who===1){var ys2=toScreen(W4P.tx,W4P.ty-20);x=ys2.x+40*sc;y=ys2.y-30*sc;col="#5d4037";}
+    else if(C.who===2){var z=game.boss,zs=z?toScreen(z.x,z.y):toScreen(W4P.tx,W4P.ty-30);x=zs.x+Math.min(SW*0.22,170);y=zs.y-w4SprH(2.4)*0.7-(z?(z.lift||0):40)*sc;col="#f9a825";}
+    else{var pp=toScreen(W4P.tx,W4P.ty-30);x=pp.x;y=pp.y-60*sc-50*sc;col="#b71c1c";}
     var pop=C.bubT<0.15?0.6+0.4*(C.bubT/0.15):1;cabBubble(clamp(x,130,SW-130),clamp(y,hb+40,SH-hb-6),C.bub,bsc*0.95,pop,col);}
   if(C.flash>0){ctx.fillStyle="rgba(255,255,250,"+clamp(C.flash,0,1)+")";ctx.fillRect(0,0,SW,SH);}
   if(C.k==="int"){

@@ -1,5 +1,5 @@
 /* v24.0 — CAPÍTULO 2 · MUNDO 4 "REINO DE LAS NUBES".
-   A fourth painted map (assets/env/sky.webp + W4_DATA, same 1104x624 grid, hand-traced collision): six floating islands
+   A fourth painted map (assets/env/sky2.webp + W4_DATA, same 1104x624 grid, hand-traced collision): six floating islands
    over a sea of clouds joined by rainbow bridges — the Templo del Cielo in the middle, Jardín de Cristal (NW), Columnata
    Rota (NE), Molinos del Viento (W), Santuario de la Campana (E) and the Fuente del Arcoíris (S).
    Six new enemies (see W4Z) with their own behaviours and death voices, celestial storm strikes and three sky runes you
@@ -18,7 +18,7 @@ function w4LoadSpr(){
 function w4LoadImg(){
   w4LoadSpr();if(typeof wjLoad==="function")wjLoad();
   if(W4.img||W4.imgLoading)return;W4.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky.webp?v=24.0"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W4.img=im;W4.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W4.imgLoading=0;};im.src="assets/env/sky2.webp?v=24.0"+(tries?"&r="+tries:"");}catch(e){W4.imgLoading=0;}}go();
 }
 function w4Ready(){return !!(W4.img&&W4.nspr>=Object.keys(W4_META).length&&typeof W4_DATA!=="undefined");}
 /* ---------- save: profile v9 (Capítulo 2, hero unlocks), versioned with a backup ---------- */
@@ -72,14 +72,14 @@ function w4On(){return typeof WORLD!=="undefined"&&(WORLD.cur===4||W4.want)&&!(t
   var _tr=terrR;terrR=function(ent,rad){var r=_tr.apply(this,arguments);if(WORLD.cur===4&&ent&&ent.type&&(!ent.isBoss||ent.w4b)&&game&&ent!==game.player&&r>12)return 12;return r;};
 })();
 /* ---------- area names ---------- */
-var W4_ZN={C:"Templo del Cielo",NW:"Jardín de Cristal",NE:"Columnata Rota",W:"Molinos del Viento",E:"Santuario de la Campana",S:"Fuente del Arcoíris"};
+var W4_ZN={M:"Meseta del Alba",A:"Jardín de la Aurora",G:"Nido del Grifo",N:"Ojo de la Tormenta",R:"Pérgola de Celestia",T:"Trono de Luz"};
 function w4Isle(x,y){var I=(typeof W4_DATA!=="undefined"&&W4_DATA.islands)||{},k;for(k in W4_ZN)if(I[k]&&w3InPoly(x,y,I[k]))return k;return null;}
 (function(){
   var _za=zoneAt;
   zoneAt=function(x,y){
     if(WORLD.cur!==4||(typeof HELL!=="undefined"&&HELL.active))return _za.apply(this,arguments);
     var k=w4Isle(x,y);if(k)return {k:"path",name:W4_ZN[k]};
-    var t=sampleType(x,y);if(t===1)return {k:"pond",name:"Fuente del Arcoíris"};
+    var t=sampleType(x,y);if(t===1)return {k:"pond",name:"Lago de la Cascada"};
     return {k:"bridge",name:"Puente Arcoíris"};
   };
 })();
@@ -320,7 +320,7 @@ function w4DrawZ(z){
   drawZ=function(z){if(z&&z.w4&&w4On()&&w4DrawZ(z))return;return _dz.apply(this,arguments);};
 })();
 /* ---------- hazards: celestial storm strikes and three sky runes (charge -> "Rayo celestial" nova) ---------- */
-var W4_RUNES=[[559,296,"Plaza de las Runas",34],[247,128,"Runa del Jardín",24],[850,170,"Runa de la Columnata",24]];
+var W4_RUNES=[[500,385,"Plaza del Sol",34],[900,445,"Runa de la Aurora",24],[430,300,"Runa del Alba",22]];
 function w4HazInit(){
   W4.runes=W4_RUNES.map(function(v){return{x:v[0],y:v[1],n:v[2],r:v[3],ch:0,cd:0,flash:0};});
   W4.stormT=7;W4.fx=[];
@@ -501,7 +501,7 @@ var W4_MUS_LEN={w4:27.05125,cielo:76.8,serafin:48.0};
 /* ---------- level select: Capítulo 2 opens with the cloud kingdom ---------- */
 if(typeof WS231_W!=="undefined")WS231_W[3]={id:"l4",n:4,name:"Mundo 4",sub:"Reino de las Nubes",tag:"Cielo y querubines",c1:"#fff1a8",c2:"#4a8fd8",btn:["#8fd3ff","#3f97e6","#1d5a9e"],mote:"star",lock:"Completa el Capítulo 1"};
 (function(){
-  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===3){var im=W4.mini;if(!im){im=W4.mini=new Image();im.src="assets/env/sky_mini.webp?v=24.0";}if(im.complete&&im.naturalWidth)return im;return W4.img||null;}return _wi.apply(this,arguments);};}
+  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===3){var im=W4.mini;if(!im){im=W4.mini=new Image();im.src="assets/env/sky2_mini.webp?v=24.1";}if(im.complete&&im.naturalWidth)return im;return W4.img||null;}return _wi.apply(this,arguments);};}
   if(typeof ws231State==="function"){var _ws=ws231State;ws231State=function(i){if(i===3){var a=w4Unlocked(),s=PROF.worlds.w4||{};return {ok:a?1:0,won:(s.wins|0)>0?1:0,wins:s.wins|0,best:s.best|0,isNew:!!PROF.worlds._w3doneNew};}return _ws.apply(this,arguments);};}
 })();
 function drawLevels(){
