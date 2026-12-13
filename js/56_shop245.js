@@ -19,7 +19,7 @@ var GEM_PACKS=[
 function weekStart(d){d=d||new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));}
 function weekKey(d){return "w"+dayKey(weekStart(d));}
 function untilMonday(){var d=new Date(),w=weekStart(d),n=new Date(w.getFullYear(),w.getMonth(),w.getDate()+7);return (n-d)/1000;}
-function shop5Pool(){var wj=typeof wjUnlocked==="function"?wjUnlocked():1;return gemSkins().filter(function(q){return q.hero!=="wajallo"||wj;});}
+function shop5Pool(){var wj=typeof wjUnlocked==="function"?wjUnlocked():1;var pf=typeof pfUnlocked==="function"?pfUnlocked():1;return gemSkins().filter(function(q){return (q.hero!=="wajallo"||wj)&&(q.hero!=="capitanpf"||pf);});}
 /* weighted order without replacement (key = u^(1/w)), unowned first; one per hero while possible */
 function shop5Pick(seed,n,W){var rnd=shopRng(seed),pool=shop5Pool(),L=[],i;
   for(i=0;i<pool.length;i++){var w=W[pool[i].s.rar]||0,u=rnd();if(w>0)L.push({hero:pool[i].hero,id:pool[i].s.id,k:Math.pow(u,1/w)});}
@@ -113,7 +113,7 @@ function drawShop(){
     ctx.restore();if(!got)mHit("sh5_wch",bx,wy,bw,wh,0);
   }else if(SHOP.tab===2){
     var hero=SHOP.hero||selectedHero||"classic",HL=HEROES,hb=Math.min(112,(gw-8*(HL.length-1))/HL.length);
-    for(i=0;i<HL.length;i++){var H=HL[i],on=H.id===hero,hx=SW/2-(hb*HL.length+8*(HL.length-1))/2+i*(hb+8),kk=mPressK("sh_hero"+i),lock=H.id==="wajallo"&&typeof wjUnlocked==="function"&&!wjUnlocked();
+    for(i=0;i<HL.length;i++){var H=HL[i],on=H.id===hero,hx=SW/2-(hb*HL.length+8*(HL.length-1))/2+i*(hb+8),kk=mPressK("sh_hero"+i),lock=(H.id==="wajallo"&&typeof wjUnlocked==="function"&&!wjUnlocked())||(H.id==="capitanpf"&&typeof pfUnlocked==="function"&&!pfUnlocked());
       ctx.save();ctx.translate(hx+hb/2,cy+15);ctx.scale(kk,kk);ctx.translate(-hb/2,-15);ctx.fillStyle=on?"rgba(255,213,79,0.22)":"rgba(255,255,255,0.07)";roundRect(ctx,0,0,hb,30,10);ctx.fill();
       ctx.strokeStyle=on?"#ffd54f":"rgba(255,255,255,0.2)";ctx.lineWidth=on?2:1.2;roundRect(ctx,0,0,hb,30,10);ctx.stroke();
       var th=skinThumb(H.id,"orig",26);if(th)ctx.drawImage(th,3,2,26,26);
