@@ -77,7 +77,7 @@ function initParts(){
 function drawRainbowPortal(cx,cy,R,open,t,vert){
   var cols=["#ff3b3b","#ff9a2e","#ffe83d","#4ce06a","#33b5ff","#8a5cff"];
   ctx.save();
-  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.55*open;var G=R*2.2;ctx.drawImage(glowSpr("#fff6c8"),cx-G,cy-G,G*2,G*2);
+  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.55*open;var G=R*1.8;ctx.drawImage(glowSpr("#fff6c8"),cx-G,cy-G,G*2,G*2);
   ctx.globalCompositeOperation="source-over";
   for(var k=0;k<cols.length;k++){var rr=R*(1-k*0.085);ctx.globalAlpha=0.92*open;ctx.strokeStyle=cols[k];ctx.lineWidth=R*0.085;
     ctx.beginPath();if(vert)ctx.ellipse(cx,cy,rr*0.62,rr,0,0,7);else ctx.ellipse(cx,cy,rr,rr*0.6,0,0,7);ctx.stroke();}
@@ -94,6 +94,15 @@ function drawRainbowPortal(cx,cy,R,open,t,vert){
     ctx.globalAlpha=0.8*open;ctx.drawImage(glowSpr("#ffffff"),qx-qs*2,qy-qs*2,qs*4,qs*4);}
   ctx.restore();
 }
+var SKYB=null;
+/* sky + sun glow baked once at the real backing-store resolution: a 1:1 blit costs ~1/3 of a scaled full-screen drawImage on weak phones */
+function skyBake(){
+  var cw=ctx.canvas.width,ch=ctx.canvas.height;
+  if(SKYB&&SKYB.width===cw&&SKYB.height===ch&&SKYB._sw===SW&&SKYB._sh===SH)return SKYB;
+  var c=cv(cw,ch),g=c.getContext("2d");g.drawImage(v251Sky(),0,0,cw,ch);
+  g.save();g.globalCompositeOperation="lighter";g.globalAlpha=0.55;var sg=ch*0.55;g.drawImage(glowSpr("#fff3b0"),cw*0.82-sg,ch*0.12-sg,sg*2,sg*2);g.restore();
+  c._sw=SW;c._sh=SH;SKYB=c;return c;
+}
 function drawIntroCine(C){
   initParts();
   var t=C.t,p=game.player,i,o;
@@ -104,12 +113,10 @@ function drawIntroCine(C){
   var U=Math.min(SW,SH*1.9)/420;          /* size unit */
   ctx.save();ctx.globalAlpha=fade;
   /* sky */
-  ctx.drawImage(v251Sky(),0,0,SW,SH);
-  /* sun glow */
-  ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.55;var sg=SH*0.55;ctx.drawImage(glowSpr("#fff3b0"),SW*0.82-sg,SH*0.12-sg,sg*2,sg*2);ctx.restore();
+  ctx.drawImage(skyBake(),0,0,SW,SH);
   var cloud=v251Cloud();
   function clouds(front){var cf=front?1-canopyIn:1;if(cf<=0)return;for(i=0;i<IC.clouds.length;i++){o=IC.clouds[i];if(!!o.front!==front)continue;
-    var cw=SW*0.42*o.s,ch=cw*0.5,cx=((o.x+t*o.v)%1.3-0.15)*SW,cy=(((o.y-skyScroll*(front?1.35:1.0))%1.4)+1.4)%1.4*SH-0.2*SH;
+    var cw=SW*0.33*o.s,ch=cw*0.5,cx=((o.x+t*o.v)%1.3-0.15)*SW,cy=(((o.y-skyScroll*(front?1.35:1.0))%1.4)+1.4)%1.4*SH-0.2*SH;
     ctx.globalAlpha=fade*cf*(front?0.95:0.8);ctx.drawImage(cloud,cx-cw/2,cy-ch/2,cw,ch);}ctx.globalAlpha=fade;}
   clouds(false);
   /* canopy from above, rising into view and zooming as we approach */
@@ -117,7 +124,7 @@ function drawIntroCine(C){
     var can=v251Canopy(),zs=0.55+1.25*canopyIn,tw=512*zs*(SW/900+0.25),top=SH*(1.15-1.25*canopyIn);
     ctx.save();ctx.beginPath();ctx.rect(0,0,SW,SH);ctx.clip();
     var off=(t*18)%tw, scr=(t*90)%tw;
-    for(var yy=top-scr;yy<SH+tw;yy+=tw)for(var xx=-off-tw;xx<SW+tw;xx+=tw)ctx.drawImage(can,xx,yy,tw+1,tw+1);
+    for(var yy=top-scr;yy<SH+tw;yy+=tw)for(var xx=-off-tw;xx<SW+tw;xx+=tw){if(xx+tw<=0||xx>=SW||yy+tw<=0||yy>=SH)continue;ctx.drawImage(can,xx,yy,tw+1,tw+1);}
     /* mist at the canopy edge */
     var mg=ctx.createLinearGradient(0,top-SH*0.18,0,top+SH*0.08);mg.addColorStop(0,"rgba(225,245,235,0)");mg.addColorStop(1,"rgba(215,240,220,0.55)");
     ctx.fillStyle=mg;ctx.fillRect(0,top-SH*0.18,SW,SH*0.26);
@@ -429,6 +436,7 @@ if(typeof supDrawCrateSorted==="function"){
 if(typeof drawEventsOver==="function"){var _deo=drawEventsOver;drawEventsOver=function(){var r=_deo.apply(this,arguments);try{trDrawFx();}catch(e){}return r;};}
 if(typeof hellDrawHUDExtra==="function"){var _hx=hellDrawHUDExtra;hellDrawHUDExtra=function(){var r=_hx.apply(this,arguments);try{if(game&&game.player)trDrawArrow();}catch(e){}return r;};}
 if(typeof startGame==="function"){var _sg=startGame;startGame=function(){var r=_sg.apply(this,arguments);trBannerFix();TR.fx=[];return r;};}
+window.__v251dbg={draw:function(C){drawIntroCine(C);},sky:v251Sky,cloud:v251Cloud,canopy:v251Canopy,leaf:v251Leaf};
 window.__tr={state:function(){var e=trActive();return{banner:EVENT_DEFS.tesoro.banner,eb:game&&game.eventBanner,ebT:game&&+(+game.eventBannerT).toFixed(2),chest:e?{x:Math.round(e.x),y:Math.round(e.y),age:+(e._trAge||0).toFixed(2)}:null,last:TR.last,mods:typeof SUP!=="undefined"?SUP.mods.map(function(m){return m.id;}):[],err:TR.err||null,bn:TR.bn,stk:TR.bnStack,cineErr:V251.err||0};},
   force:function(id){TR.force=id;},
   spawn:function(dx,dy){var p=game.player;var ev={id:"tesoro",alive:0,delay:0.01,dur:25,t:25,col:"#ffe082",banner:TR_BANNER,icon:"",x:p.x+(dx==null?90:dx),y:p.y+(dy||0),picked:0,hp:40};game.events=game.events||[];game.events.push(ev);return ev;}};
