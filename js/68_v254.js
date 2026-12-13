@@ -114,7 +114,7 @@ window.dismissTitleSplash=function(){
     var n=nowS();if(n-V.lastTap<0.45)return 0;   /* touchend/pointerup/click of one tap */
     V.lastTap=n;
     var hadAudio=!!(audio.ctx&&audio.ctx.state==="running");
-    if(V.phase==="out"||(V.pre>=1&&V.t>0.6&&(hadAudio||V.taps>0))){V.skipped=1;V.fadeSkip=n;finish("skip");return _dismiss();}
+    if(V.phase==="out"||(V.pre>=1&&V.t>0.6&&(hadAudio||V.taps>0))){V.skipped=1;if(V.phase!=="out"){V.fadeSkip=snapNow()?n:0;}finish("skip");return _dismiss();}
     V.taps++;hookAudio();return 0;
   }
   if(V.phase==="ready")finish("tap");
@@ -310,6 +310,10 @@ function drawIntro(t,dt,A,zoom){
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
 }
 
+/* the hand-off fades a snapshot of the last intro frame over the menu (one drawImage instead of redrawing the intro) */
+function snapNow(){try{var cv=ctx.canvas;if(!V.snapC)V.snapC=document.createElement("canvas");var c=V.snapC;if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;}
+  var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(cv,0,0);return true;}catch(e){V.snapC=null;return false;}}
+function drawSnap(a,z){if(!V.snapC||a<=0.003)return;ctx.save();ctx.globalAlpha=a;var cx=SW/2,cy=SH*0.45;ctx.translate(cx,cy);ctx.scale(z,z);ctx.translate(-cx,-cy);ctx.drawImage(V.snapC,0,0,SW,SH);ctx.restore();}
 /* ---------------- frame wrapper ---------------- */
 var _draw=window.draw;
 window.draw=function(){
@@ -326,24 +330,25 @@ window.draw=function(){
   if(V.phase!=="done"&&(typeof titleSplash==="undefined"||!titleSplash)){finish("external");}
   if(V.phase==="done"||!game||(layout&&layout.isPortrait)||!layout){
     var r0=_draw.apply(this,arguments);
-    if(V.fadeSkip){var fk=(n-V.fadeSkip)/0.35;if(fk<1&&V.t0){drawIntro(V.t,0,1-eOutC(fk),1+0.06*fk);try{menuDirty=1;}catch(e){}}else V.fadeSkip=0;}
+    if(V.fadeSkip){var fk=(n-V.fadeSkip)/0.35;if(fk<1&&V.t0){drawSnap(1-eOutC(fk),1+0.06*fk);try{menuDirty=1;}catch(e){}}else{V.fadeSkip=0;V.snapC=null;}}
     if(V.phase!=="done"){V.t+=dt;}
     return r0;
   }
   V.t+=dt;audioTick();
   var tgt=preFrac();V.pre=tgt;V.shown=Math.min(tgt,V.shown+dt*1.25);if(tgt>=1&&V.shown>0.985)V.shown=1;
   if(active()){
-    if(V.t>=T_END&&V.shown>=1){V.phase="out";V.outT0=n;}
+    if(V.t>=T_END&&V.shown>=1&&V.drawnAt>=T_END-0.001){if(snapNow()){V.phase="out";V.outT0=n;}else{V.phase="out";V.outT0=n;V.noSnap=1;}}
     else if(V.t>=T_END)V.phase="hold";
   }
   try{menuDirty=1;}catch(e){}
   if(active()){
     if(!V.warm2&&V.pre>=1&&V.t>=2.62){V.warm2=1;try{_draw.apply(this,arguments);}catch(e){}}   /* scene is static here: re-warm with every asset loaded */
-    drawIntro(V.t,dt,1,1);return;}
+    drawIntro(V.t,dt,1,1);V.drawnAt=V.t;return;}
   if(V.phase==="out"){var k=(n-V.outT0)/T_OUT;
     _draw.apply(this,arguments);
-    if(k>=1){V.phase="ready";V.readyT0=n;}
-    else drawIntro(V.t,dt,1-eInC(k)*0.999,1+0.12*eInC(k));
+    if(k>=1){V.phase="ready";V.readyT0=n;V.snapC=null;}
+    else if(V.noSnap)drawIntro(V.t,dt,1-eInC(k)*0.999,1+0.12*eInC(k));
+    else drawSnap(1-eInC(k),1+0.12*eInC(k));
     return;}
   return _draw.apply(this,arguments);
 };
