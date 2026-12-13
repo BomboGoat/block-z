@@ -116,7 +116,9 @@ window.unlockAudioNonBlocking=function(){
 
 /* ---------------- drawing ---------------- */
 var FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
-function dprNow(){try{var m=ctx.getTransform();return m.a||1;}catch(e){return 1;}}
+function dprRaw(){try{var m=ctx.getTransform();return m.a||1;}catch(e){return 1;}}
+/* cache keys use the device scale read once per frame BEFORE any local scale (clapper pop, logo push-in, zoom) */
+function dprNow(){return V.d||dprRaw();}
 function noteOvf(key,x0,y0,x1,y1){var s=layout&&layout.safe||{l:0,r:0,t:0,b:0};
   var bad=x0<s.l-0.5||x1>SW-s.r+0.5||y0<-0.5||y1>SH+0.5;if(bad&&!V.ovfK[key]){V.ovfK[key]=1;V.ovf++;V.ovfL.push(key+" "+[x0,y0,x1,y1].map(function(v){return Math.round(v);}).join(","));}}
 function logoAspect(){return iok(IMG.logo)?IMG.logo.naturalWidth/IMG.logo.naturalHeight:4.6;}
@@ -160,8 +162,19 @@ function beam(G){var d=dprNow(),k=SW+"x"+SH+"@"+d;if(V.beamK===k&&V.beamC)return
   x.fillStyle=g;x.beginPath();x.moveTo(G.cx-G.cw*0.12,top);x.lineTo(G.cx+G.cw*0.12,top);x.lineTo(G.cx+G.cw*1.05,bot);x.lineTo(G.cx-G.cw*1.05,bot);x.closePath();x.fill();
   V.beamC=c;V.beamK=k;return c;}
 /* the painted splash, cover-fit with the light burst lifted toward the logo */
-function drawBg(G,zoom,alpha){if(!iok(IMG.bg)||alpha<=0.003)return;var im=IMG.bg,S=Math.max(SW/im.naturalWidth,SH/im.naturalHeight)*zoom,w=im.naturalWidth*S,h=im.naturalHeight*S;
-  var x=cl(G.cx-w/2,SW-w,0),y=cl(G.cy+G.lh*0.9-0.52*h,SH-h,0);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(im,x,y,w,h);ctx.restore();}
+function bgInto(X,G,zoom,alpha){if(!iok(IMG.bg)||alpha<=0.003)return;var im=IMG.bg,S=Math.max(SW/im.naturalWidth,SH/im.naturalHeight)*zoom,w=im.naturalWidth*S,h=im.naturalHeight*S;
+  var x=cl(G.cx-w/2,SW-w,0),y=cl(G.cy+G.lh*0.9-0.52*h,SH-h,0);X.save();X.globalAlpha=alpha;X.drawImage(im,x,y,w,h);X.restore();}
+function drawBg(G,zoom,alpha){bgInto(ctx,G,zoom,alpha);}
+var BLOOM=[[0,"rgba(255,255,255,0.9)"],[0.25,"rgba(140,220,255,0.55)"],[0.6,"rgba(200,80,255,0.18)"],[1,"rgba(120,40,255,0)"]];
+function bloomInto(X,G,a,sz){var bl=sprite("bloom",128,BLOOM);X.save();X.globalCompositeOperation="lighter";X.globalAlpha=a;X.drawImage(bl,G.cx-sz/2,G.cy-sz*0.3,sz,sz*0.6);X.restore();}
+/* the two static stages are baked once per screen size: one opaque blit per frame instead of 3-4 full-screen layers */
+var Z_LIT=1.06;
+function stage(G,lit){var d=dprNow(),k=SW+"x"+SH+"@"+d+":"+G.lw.toFixed(1)+(lit?"L":"D")+iok(IMG.bg);V.stg=V.stg||{};var o=V.stg[lit?1:0];if(o&&o.k===k)return o.c;
+  var c=cv(SW*d,SH*d),x=c.getContext("2d");x.scale(d,d);x.fillStyle="#040309";x.fillRect(0,0,SW,SH);
+  if(lit){bgInto(x,G,Z_LIT,1);bloomInto(x,G,0.22,G.lw*2);}
+  else{bgInto(x,G,1.12,0.07);x.save();x.globalCompositeOperation="lighter";x.globalAlpha=0.9;x.drawImage(beam(G),0,0,SW,SH);x.restore();
+    x.save();x.globalAlpha=0.55;x.drawImage(spotMask(G),0,0,SW,SH);x.restore();}
+  V.stg[lit?1:0]={k:k,c:c};return c;}
 function drawLogo(G,t,A,lit){
   var c=logoCache(G),fade=cl((t-0.35)/0.6,0,1);if(fade<=0)return;
   var sk=t-T_SNAP;
@@ -192,20 +205,23 @@ function clapAngle(t){
   if(t<T_SNAP+0.14)return -0.05*Math.sin(Math.PI*(t-T_SNAP)/0.14);
   return 0;
 }
+/* slate body + fixed stick baked once (gradient, keyline, logo mark, stripes) */
+function slateBody(G){var d=dprNow(),k=G.cw.toFixed(1)+"@"+d+V.logoK;if(V.slK===k&&V.slC)return V.slC;
+  var cw=G.cw,bb=G.bb,bh=G.bh,c=cv((cw+8)*d,(bh+14)*d),x=c.getContext("2d");x.scale(d,d);x.translate(4,2);
+  x.fillStyle="rgba(0,0,0,0.4)";x.beginPath();x.ellipse(cw/2,bh+5,cw*0.5,6,0,0,Math.PI*2);x.fill();
+  var g=x.createLinearGradient(0,0,0,bh);g.addColorStop(0,"#1c1c24");g.addColorStop(1,"#050507");x.fillStyle=g;rr(x,0,0,cw,bh,cw*0.045);x.fill();
+  x.strokeStyle="rgba(240,243,250,0.85)";x.lineWidth=Math.max(1.2,cw*0.009);rr(x,cw*0.04,bb*1.08,cw*0.92,bh-bb*1.08-cw*0.04,cw*0.025);x.stroke();
+  var lc=logoCache(G),mw=cw*0.8,mh=mw*G.lh/G.lw,my=bb*1.08+(bh-bb*1.08-cw*0.04)/2;x.imageSmoothingQuality="high";x.drawImage(lc,cw/2-mw/2,my-mh/2,mw,mh);
+  x.save();rr(x,0,0,cw,bb*0.95,cw*0.02);x.clip();stripes(x,cw,bb*0.95,-bb*0.35,"#0b0b0d","#f6f6f6");x.restore();
+  x.strokeStyle="#000";x.lineWidth=1.5;rr(x,0,0,cw,bb*0.95,cw*0.02);x.stroke();
+  V.slC=c;V.slK=k;return c;}
 function drawClapper(G,t,A){
   var ek=(t-0.25)/0.5;if(ek<=0)return;
   var e=eOutB(ek),sc=0.6+0.4*e,yo=(1-eOutC(ek))*G.cw*0.3;
   var cw=G.cw,bb=G.bb,bh=G.bh,x0=-cw/2,bt=G.bodyTop;
   ctx.save();ctx.globalAlpha=A*cl(ek*2,0,1);
   ctx.translate(G.cx,bt+bh/2+yo);ctx.scale(sc,sc);ctx.translate(0,-(bt+bh/2));
-  ctx.fillStyle="rgba(0,0,0,0.4)";ctx.beginPath();ctx.ellipse(0,bt+bh+5,cw*0.5,6,0,0,Math.PI*2);ctx.fill();
-  /* slate: deep black, thin white keyline, Bombo_Goat front and center */
-  var g=ctx.createLinearGradient(0,bt,0,bt+bh);g.addColorStop(0,"#1c1c24");g.addColorStop(1,"#050507");ctx.fillStyle=g;rr(ctx,x0,bt,cw,bh,cw*0.045);ctx.fill();
-  ctx.strokeStyle="rgba(240,243,250,0.85)";ctx.lineWidth=Math.max(1.2,cw*0.009);rr(ctx,x0+cw*0.04,bt+bb*1.08,cw*0.92,bh-bb*1.08-cw*0.04,cw*0.025);ctx.stroke();
-  var c=logoCache(G),mw=cw*0.8,mh=mw*G.lh/G.lw,my=bt+bb*1.08+(bh-bb*1.08-cw*0.04)/2;ctx.drawImage(c,-mw/2,my-mh/2,mw,mh);
-  /* fixed lower stick */
-  ctx.save();ctx.translate(x0,bt);rr(ctx,0,0,cw,bb*0.95,cw*0.02);ctx.clip();stripes(ctx,cw,bb*0.95,-bb*0.35,"#0b0b0d","#f6f6f6");ctx.restore();
-  ctx.strokeStyle="#000";ctx.lineWidth=1.5;rr(ctx,x0,bt,cw,bb*0.95,cw*0.02);ctx.stroke();
+  var sb=slateBody(G);ctx.drawImage(sb,x0-4,bt-2,cw+8,bh+14);
   /* hinged clapper bar */
   var a=clapAngle(t);V.clap=a;if(t>=T_SNAP)V.snapSeen=1;if(a<V.maxClap)V.maxClap=a;
   ctx.save();ctx.translate(x0,bt);ctx.rotate(a);
@@ -268,19 +284,18 @@ function drawLoad(G,t,dt,A){
   noteOvf("loading",x-8,y-8,x+bw+8,y+bh+8);
 }
 function drawIntro(t,dt,A,zoom){
-  var G=geo(),sk=t-T_SNAP,lit=sk>=0;
+  V.d=dprRaw();var G=geo(),sk=t-T_SNAP,lit=sk>=0;
   var shx=0,shy=0;if(sk>0&&sk<0.4){var f=Math.pow(1-sk/0.4,2)*Math.min(9,SH*0.02);shx=Math.sin(sk*95)*f;shy=Math.cos(sk*77)*f;}
-  ctx.save();ctx.globalAlpha=A;ctx.fillStyle="#040309";ctx.fillRect(0,0,SW,SH);ctx.restore();
+  ctx.save();if(A<1){ctx.globalAlpha=A;ctx.fillStyle="#040309";ctx.fillRect(0,0,SW,SH);}ctx.restore();
   ctx.save();
   if(zoom&&zoom!==1){ctx.translate(G.cx,SH*0.45);ctx.scale(zoom,zoom);ctx.translate(-G.cx,-SH*0.45);}
   ctx.translate(shx,shy);
   if(!lit){
     /* dark stage: the splash is only a ghost, a cool beam on the clapper, two pre-ignition flickers */
     var fl=0;[[1.18,0.06],[1.43,0.05]].forEach(function(q){var d=t-q[0];if(d>0&&d<q[1])fl=Math.max(fl,0.22*(1-d/q[1]));});
-    drawBg(G,1.12,A*(0.05+fl+0.05*cl((t-1.2)/0.5,0,1)));
-    var bmA=A*(0.55+0.45*cl((t-0.4)/1.2,0,1))*(0.92+0.08*Math.sin(t*37));ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=bmA;ctx.drawImage(beam(G),0,0,SW,SH);ctx.restore();
+    ctx.save();ctx.globalAlpha=A;ctx.drawImage(stage(G,0),0,0,SW,SH);ctx.restore();
+    var gl=fl+0.06*cl((t-1.2)/0.5,0,1);if(gl>0.004)drawBg(G,1.12,A*gl);
     drawClapper(G,t,A*cl(t/0.3,0,1));
-    ctx.save();ctx.globalAlpha=A*0.86;ctx.drawImage(spotMask(G),0,0,SW,SH);ctx.restore();
     drawLogo(G,t,A,false);
     /* dust in the beam */
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.fillStyle="#bfe3ff";
@@ -288,9 +303,9 @@ function drawIntro(t,dt,A,zoom){
     ctx.restore();
   }else{
     /* BOOM: the splash lights up all at once, punch-in then a slow drift */
-    var z=1.16-0.10*eOutC(sk/0.7)+0.02*cl((sk-0.7)/3,0,1);drawBg(G,z,A);
-    var bl=sprite("bloom",128,[[0,"rgba(255,255,255,0.9)"],[0.25,"rgba(140,220,255,0.55)"],[0.6,"rgba(200,80,255,0.18)"],[1,"rgba(120,40,255,0)"]]);
-    var bk=Math.max(0,1-sk/1.0),bsz=G.lw*(1.1+0.9*eOutC(sk/0.5));ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=A*(0.22+0.6*bk);ctx.drawImage(bl,G.cx-bsz/2,G.cy-bsz*0.3,bsz,bsz*0.6);ctx.restore();
+    var bk=Math.max(0,1-sk/1.0),bsz=G.lw*(1.1+0.9*eOutC(sk/0.5));
+    if(sk<0.7){drawBg(G,1.16-(1.16-Z_LIT)*eOutC(sk/0.7),A);bloomInto(ctx,G,A*(0.22+0.6*bk),bsz);}
+    else{ctx.save();ctx.globalAlpha=A;ctx.drawImage(stage(G,1),0,0,SW,SH);ctx.restore();if(bk>0)bloomInto(ctx,G,A*0.6*bk,bsz);}
     drawClapper(G,t,A);
     drawLogo(G,t,A,true);
     drawFx(G,t,dt,A);
@@ -316,7 +331,7 @@ window.draw=function(){
     /* first frame (screen still black): start the preload, warm the menu's first draw and the intro caches
        BEFORE the intro clock and the jingle start, so that one-off cost never shows as a hitch */
     preStart();V.warm1=1;
-    try{_draw.apply(this,arguments);}catch(e){}try{var G0=geo();logoCache(G0);spotMask(G0);beam(G0);}catch(e){}
+    try{_draw.apply(this,arguments);}catch(e){}try{V.d=dprRaw();var G0=geo();logoCache(G0);slateBody(G0);stage(G0,0);stage(G0,1);}catch(e){}
     n=nowS();V.t0=n;V.t0wall=Date.now();V.lastD=n;hookAudio();
   }
   var dt=Math.min(0.05,Math.max(0,n-V.lastD));V.lastD=n;
