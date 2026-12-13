@@ -740,7 +740,7 @@ function drawHUD(){
   ctx.fillText("Nv "+(p.runLevel||1)+"  ·  "+(game.kills||0)+" bajas",x+14,y+52);
   /* weapon / rarity pill — right of the card, still in the left cluster */
   wpn=p.weapon||"pistol";hero=p.hero||"classic";
-  lab=wpn==="bolt"?"Rayos":wpn==="knife"?"Cuchillo":wpn==="fist"||wpn==="bell"?"Pesas":wpn==="smg"?"Subfusil":wpn==="shotgun"?"Escopeta":wpn==="revolver"?"Revólver":wpn==="rifle"?"Rifle":wpn==="gl"?"Lanzagranadas":wpn==="dbshot"?"Escopeta doble":"Pistola";if(p.miniT>0||p.miniSpin>0)lab="Minigun";
+  lab=wpn==="bolt"?"Rayos":wpn==="knife"?"Cuchillo":wpn==="fist"||wpn==="bell"?"Pesas":wpn==="smg"?"Subfusil":wpn==="shotgun"?"Escopeta":wpn==="revolver"?"Revólver":wpn==="rifle"?"Rifle":wpn==="gl"?"Lanzagranadas":wpn==="dbshot"?"Escopeta doble":hero==="capitanpf"?"Lanzas":hero==="wajallo"?"Puños":"Pistola";if(p.miniT>0||p.miniSpin>0)lab="Minigun";
   pal={classic:{bg:"#ff8f00",fg:"#1a0a00"},trueno:{bg:"#00e5ff",fg:"#00363d"},mr:{bg:"#ff1744",fg:"#fff"},gompa:{bg:"#c6ff00",fg:"#142000"},neizan:{bg:"#ff3d00",fg:"#fff"}};
   var col=pal[hero]||pal.classic;
   if(p.mega&&typeof MEGA!=="undefined"&&MEGA[p.mega]){lab=p.mega==="hammer"?"Mazo":p.mega==="armor"?"Titán":"Furia";col={bg:MEGA[p.mega].c,fg:p.mega==="armor"?"#fff":"#0a0a12"};}
