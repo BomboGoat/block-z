@@ -735,9 +735,9 @@ function drawHUD(){
   if(game.zombies)for(i=0;i<game.zombies.length;i++)if(!game.zombies[i].dead&&!game.zombies[i].dying)alive++;
   alive+=(game.spawnQueue?game.spawnQueue.length:0);
   hudFont("bold",11);ctx.fillStyle="#ffe082";
-  ctx.fillText("Ronda "+(game.wave+1)+"/10",x+10,y+40);
+  ctx.fillText("Ronda "+(game.wave+1)+"/10",x+14,y+40);
   ctx.fillStyle="#cfd8dc";hudFont("600",10);
-  ctx.fillText("Nv "+(p.runLevel||1)+"  ·  "+(game.kills||0)+" bajas",x+10,y+52);
+  ctx.fillText("Nv "+(p.runLevel||1)+"  ·  "+(game.kills||0)+" bajas",x+14,y+52);
   /* weapon / rarity pill — right of the card, still in the left cluster */
   wpn=p.weapon||"pistol";hero=p.hero||"classic";
   lab=wpn==="bolt"?"Rayos":wpn==="knife"?"Cuchillo":wpn==="fist"||wpn==="bell"?"Pesas":wpn==="smg"?"Subfusil":wpn==="shotgun"?"Escopeta":wpn==="revolver"?"Revólver":wpn==="rifle"?"Rifle":wpn==="gl"?"Lanzagranadas":wpn==="dbshot"?"Escopeta doble":"Pistola";if(p.miniT>0||p.miniSpin>0)lab="Minigun";
