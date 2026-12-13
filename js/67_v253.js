@@ -13,11 +13,11 @@ var V253={tab:0,skv:0,pg:0,card:null,swT:-9,lastSk:"",pickT:-9,ovf:0,ovfL:[],tab
 var V253_TABS=[["📊","ESTADÍSTICAS"],["🌟","SUPERATAQUE"],["👕","ASPECTOS"]];
 var V253_SUP={
   classic:{ic:"💥",dur:"Instantáneo",type:"Abanico",aim:"Arrastra el botón para apuntar",dmg:"Muchas balas"},
-  trueno:{ic:"⚡",dur:"3 s",type:"Rayo dirigido",aim:"Arrastra el botón para apuntar",dmg:"52 daño/s"},
+  trueno:{ic:"⚡",dur:"3 s",type:"Dirigido",aim:"Arrastra el botón para apuntar",dmg:"52 daño/s"},
   mr:{ic:"🔥",dur:"Instantáneo",type:"6 cuchillos",aim:"Arrastra el botón para apuntar",dmg:"Atraviesan"},
-  gompa:{ic:"🦍",dur:"6 s",type:"Onda de área",aim:"Toca el botón para activarlo",dmg:"Empuja a todos"},
-  neizan:{ic:"🔩",dur:"10 s",type:"Ráfaga continua",aim:"Arrastra el botón para apuntar",dmg:"Cadencia máxima"},
-  wajallo:{ic:"☢️",dur:"Instantáneo",type:"Toda la pantalla",aim:"Arrastra el botón para apuntar",dmg:"Enorme a jefes"},
+  gompa:{ic:"🦍",dur:"6 s",type:"Área",aim:"Toca el botón para activarlo",dmg:"Empuja a todos"},
+  neizan:{ic:"🔩",dur:"10 s",type:"Ráfaga",aim:"Arrastra el botón para apuntar",dmg:"Cadencia máxima"},
+  wajallo:{ic:"☢️",dur:"Instantáneo",type:"Pantalla",aim:"Arrastra el botón para apuntar",dmg:"Enorme a jefes"},
   capitanpf:{ic:"🕊️",dur:"8 s",type:"Bandada",aim:"Arrastra el botón para apuntar",dmg:"Picotean a todos"}
 };
 var V253_STL=[["❤️","VIDA","#ff5a6e"],["💥","DAÑO","#ffb02e"],["⚡","CADENCIA","#ffe14d"],["👟","VELOCIDAD","#4fb8ff"],["🎯","ALCANCE","#5fe08a"],["🌟","CARGA SÚPER","#d58cff"]];
@@ -34,7 +34,7 @@ function v253StatTxt(S,i){return i===0?S.hp+" PV":i===1?String(S.dmg):i===2?v253
 function v253Rar(s){return s&&s.rar&&RAR[s.rar]?s.rar:"comun";}
 function v253Col(r,o){return typeof rarCol==="function"?rarCol(r,null,o||0):"#fff";}
 /* text that always fits: shrinks to maxW, counts anything that still would not fit */
-function v253T(s,x,y,size,maxW,col,align,weight,sh){s=String(s);var f=size;if(maxW>0){ctx.font=v232Font(f,weight||"900");var w=ctx.measureText(s).width;if(w>maxW){f=Math.max(7,Math.floor(f*maxW/w*10)/10);ctx.font=v232Font(f,weight||"900");if(ctx.measureText(s).width>maxW+0.6){V253.ovf++;if(V253.ovfL.length<20)V253.ovfL.push(s);}}}
+function v253T(s,x,y,size,maxW,col,align,weight,sh){s=String(s);var f=size;if(maxW>0){ctx.font=v232Font(f,weight||"900");var w=ctx.measureText(s).width;if(w>maxW){f=Math.max(7,Math.floor(f*maxW/w*10)/10);ctx.font=v232Font(f,weight||"900");if(ctx.measureText(s).width>maxW+0.6){V253.ovf++;if(V253.ovfL.length<20&&V253.ovfL.indexOf(s)<0)V253.ovfL.push(s);}}}
   v232T(s,x,y,f,col||"#fff",align||"left",weight||"900",sh===0?null:(sh||"rgba(0,0,0,0.55)"));return f;}
 function v253Wrap(s,maxW,size,weight,maxL){var f=size,lines;for(var k=0;k<8;k++){ctx.font=v232Font(f,weight||"700");lines=[];var w=String(s).split(" "),cur="";for(var i=0;i<w.length;i++){var t=cur?cur+" "+w[i]:w[i];if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w[i];}else cur=t;}if(cur)lines.push(cur);
     var wide=lines.some(function(l){return ctx.measureText(l).width>maxW;});if(lines.length<=maxL&&!wide)return{l:lines,f:f};if(f<=7.5)break;f-=0.5;}
