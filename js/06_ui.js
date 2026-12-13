@@ -712,6 +712,8 @@ function hudGlass(x,y,w,h,r){
 function drawHUD(){
   var p=game.player,s=layout.safe,x,y,w,h,hp,frac,alive=0,i,z,wpn,hero,pal,lab;
   if(!p)return;
+  /* v25.0: reset text alignment — a centred alignment leaking from earlier draws pushed "185/185", "Ronda" and "Nv" out past the panel's left edge */
+  ctx.save();ctx.textAlign="left";ctx.textBaseline="alphabetic";
   x=s.l+10;y=s.t+8;w=Math.min(228,SW*0.34);
   hudGlass(x,y,w,58,10);
   /* HP */
@@ -745,7 +747,7 @@ function drawHUD(){
   hudFont("bold",9);var tw=ctx.measureText(lab).width+14,px=x+w-tw-8,py=y+38;
   ctx.fillStyle=col.bg;roundRect(ctx,px,py,tw,16,8);ctx.fill();
   ctx.fillStyle=col.fg;ctx.textAlign="center";ctx.fillText(lab,px+tw/2,py+9);ctx.textAlign="left";
-  ctx.textBaseline="alphabetic";
+  ctx.textBaseline="alphabetic";ctx.restore();
 
   drawMinimap();
   drawPauseBtn();
