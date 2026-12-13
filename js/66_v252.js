@@ -286,7 +286,7 @@ tdDlgDraw=function(){
   hellLetterbox(a*0.45);
   var Y=v252DlgLayout(L),bx=Y.bx,by=Y.by+(1-a)*24,bw=Y.bw,bh=Y.bh,ph=Y.ph,col=L.col||(hero?"#4fc3ff":"#ff9e40");DC.lay=Y;
   ctx.save();ctx.globalAlpha=a;
-  ctx.save();ctx.shadowColor="rgba(0,0,0,0.5)";ctx.shadowBlur=12;ctx.shadowOffsetY=3;var bg=ctx.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,"rgba(28,22,34,0.94)");bg.addColorStop(1,"rgba(10,8,14,0.94)");ctx.fillStyle=bg;roundRect(ctx,bx,by,bw,bh,14);ctx.fill();ctx.restore();
+  ctx.save();/* cheap drop shadow (no shadowBlur: it is a full re-raster every frame on phones) */ctx.fillStyle="rgba(0,0,0,0.22)";roundRect(ctx,bx-3,by,bw+6,bh+7,16);ctx.fill();ctx.fillStyle="rgba(0,0,0,0.3)";roundRect(ctx,bx-1,by+1,bw+2,bh+4,15);ctx.fill();var bg=ctx.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,"rgba(28,22,34,0.94)");bg.addColorStop(1,"rgba(10,8,14,0.94)");ctx.fillStyle=bg;roundRect(ctx,bx,by,bw,bh,14);ctx.fill();ctx.restore();
   ctx.strokeStyle=col;ctx.globalAlpha=a*0.9;ctx.lineWidth=2;roundRect(ctx,bx,by,bw,bh,14);ctx.stroke();ctx.globalAlpha=a;
   ctx.fillStyle="rgba(255,255,255,0.05)";roundRect(ctx,bx+3,by+3,bw-6,Math.min(18,bh*0.3),11);ctx.fill();
   var px=hero?bx+bw-ph-9:bx+9,py=by+(bh-ph)/2;tdPortrait(L,px,py,ph,ph);
@@ -316,7 +316,7 @@ tdDlgUpdate=function(dt){
   if(D.out){D.outT+=dt;D.a=Math.max(0,1-D.outT*4);if(D.outT>=0.25){TDLG=null;game.state="playing";DC.ret={t:0,from:layout.viewW,cx:game.camX,cy:game.camY};if(D.onEnd)D.onEnd();}return;}
   var L=D.lines[D.i];D.ch=Math.min(L.txt.length,D.ch+dt*46);
   /* speaker camera: frame whoever talks above the box, with a gentle zoom */
-  var base=layout.baseViewW||380,zw=base*0.86;hellSetView(layout.viewW+(zw-layout.viewW)*(1-Math.exp(-3*dt)));
+  var base=layout.baseViewW||380,zw=base*1.0;hellSetView(layout.viewW+(zw-layout.viewW)*(1-Math.exp(-3*dt)));
   var P=v252Spk(L),tgt=P?{x:P.x,y:P.y}:(D.cam?{x:D.cam.x,y:D.cam.y}:{x:game.player.x,y:game.player.y}),k=1-Math.exp(-3.2*dt);
   var Y=DC.lay||{top:SH*0.7},s=layout.safe,hs=P?(P.h||40)+(P.lift||0)*layout.scale:30;
   var want=(s.t+Y.top)/2+hs*0.5; /* screen y of the speaker's feet */
