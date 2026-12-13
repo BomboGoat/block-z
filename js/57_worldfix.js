@@ -1,4 +1,4 @@
-/* v24.5.1 — HOTFIX: every world renders its own painted ground after any world/arena transition.
+/* v24.6 — HOTFIX: every world renders its own painted ground after any world/arena transition.
    Bug (live, v24.5): W4 -> menu -> W1 drew the W4 cloud map (sky2.webp) while MAP_DATA stayed the island (W1 hitboxes).
    Root cause: the W2/W3/W4 buildMap wrappers "remember the island art" by copying ART.arena. While W4 is built,
    ART.arena is sky2.webp, so W3.w1Img (and later WORLD.w1Img) were overwritten with the W4 image. The next World 1
@@ -15,7 +15,7 @@ function wfPinW1(){
   for(i=0;i<c.length;i++)if(wfName(c[i])==="arena.webp"){WF.w1Img=c[i];break;}
   return WF.w1Img;
 }
-(function(){try{var im=new Image();im.onload=function(){if(!WF.w1Img)WF.w1Img=im;};im.src="assets/env/arena.webp?v=24.5.1";}catch(e){}})();
+(function(){try{var im=new Image();im.onload=function(){if(!WF.w1Img)WF.w1Img=im;};im.src="assets/env/arena.webp?v=24.6";}catch(e){}})();
 function wfSubArena(){
   if(typeof HELL!=="undefined"&&(HELL.building||HELL.active))return 1;
   if(typeof CAB!=="undefined"&&CAB.inside>=0)return 1;
