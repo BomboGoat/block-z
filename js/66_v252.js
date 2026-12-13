@@ -330,45 +330,10 @@ tdDlgUpdate=function(dt){
   ["w3Cam","w4Cam","w5Cam"].forEach(function(fn){var o=window[fn];if(typeof o!=="function")return;window[fn]=function(tx,ty,k){var L=lean(tx,ty);if(L){tx=L.x;ty=L.y;}return o.call(this,tx,ty,k);};});
   var _cc=cabCam;cabCam=function(tx,ty,k){var st=game&&game.state;if(st&&st!=="td_dlg"&&st!=="playing"){var L=lean(tx,ty);if(L){tx=L.x;ty=L.y;}}return _cc.apply(this,[tx,ty,k]);};
 })();
-/* ======================= 5) treasure chest: painted 3D sprite, ~0.6x ======================= */
-var TR3={img:null,ok:0};
-(function(){var tries=0;function go(){var im=new Image();im.onload=function(){TR3.img=im;TR3.ok=1;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/ui/world_chest.webp?v=25.2";}go();})();
-var TR3_W=38; /* world draw width (v25.1 chest was ~62) */
-trDrawGround=function(ev){
-  var s=toScreen(ev.x,ev.y),sc=layout.scale,ys=CFG.YSCALE,t=game.time||0;
-  ctx.save();
-  ctx.fillStyle="rgba(0,0,0,0.22)";fillEllipse(ctx,s.x+1*sc,s.y+1.5*sc,17*sc,6.5*sc);
-  ctx.fillStyle="rgba(0,0,0,0.3)";fillEllipse(ctx,s.x+1*sc,s.y+1*sc,12*sc,4.2*sc);
-  ctx.globalCompositeOperation="lighter";
-  var a=0.2+0.08*Math.sin(t*3),gr=ctx.createRadialGradient(s.x,s.y,1,s.x,s.y,22*sc);gr.addColorStop(0,"rgba(255,214,90,"+a+")");gr.addColorStop(1,"rgba(255,214,90,0)");ctx.fillStyle=gr;fillEllipse(ctx,s.x,s.y,22*sc,10*sc);
-  for(var i=0;i<TR.fx.length;i++){var f=TR.fx[i];if(f.k!=="ping")continue;var u=f.t/f.dur,fs=toScreen(f.x,f.y);
-    for(var r=0;r<2;r++){var uu=u*1.5-r*0.25;if(uu<=0||uu>=1)continue;ctx.globalAlpha=(1-uu)*0.6;ctx.strokeStyle=r?"#b9ffd9":"#ffe082";ctx.lineWidth=(2.2-1.4*uu)*sc;ctx.beginPath();ctx.ellipse(fs.x,fs.y,(9+uu*44)*sc,(9+uu*44)*ys*sc,0,0,7);ctx.stroke();}
-    var ba=(u<0.1?u/0.1:1-Math.max(0,(u-0.25)/0.75))*0.28,bh=80*sc;ctx.globalAlpha=1;
-    if(ba>0){var vg=ctx.createLinearGradient(0,fs.y-bh,0,fs.y);vg.addColorStop(0,"rgba(255,236,150,0)");vg.addColorStop(1,"rgba(255,226,120,"+ba+")");ctx.fillStyle=vg;ctx.beginPath();ctx.moveTo(fs.x-8*sc,fs.y);ctx.lineTo(fs.x-4*sc,fs.y-bh);ctx.lineTo(fs.x+4*sc,fs.y-bh);ctx.lineTo(fs.x+8*sc,fs.y);ctx.closePath();ctx.fill();}}
-  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.strokeStyle="rgba(255,224,130,0.55)";ctx.lineWidth=1.2*sc;ctx.setLineDash([4*sc,4*sc]);ctx.lineDashOffset=-t*14*sc;
-  ctx.beginPath();ctx.ellipse(s.x,s.y,16*sc,7*sc,0,0,7);ctx.stroke();ctx.setLineDash([]);
-  ctx.restore();
-};
-trDrawSorted=function(ev){
-  var sc=layout.scale,t=game.time||0,s=toScreen(ev.x,ev.y);
-  var age=ev._trAge||9,drop=age<0.6?(1-age/0.6):0;drop=drop*drop*80*sc;var bob=Math.sin(t*2.2)*1.0*sc;
-  ctx.save();ctx.translate(s.x,s.y-bob-drop);if(age<0.6)ctx.globalAlpha=Math.min(1,age/0.25);
-  var sq=age>=0.6&&age<0.8?0.08*Math.sin((age-0.6)/0.2*Math.PI):0;ctx.scale(1+sq*0.6,1-sq);
-  var W=TR3_W*sc,H;
-  if(TR3.img){H=W*TR3.img.height/TR3.img.width;
-    ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha*=0.22+0.1*Math.sin(t*3);ctx.drawImage(glowSpr("#ffd54f"),-W*0.75,-H*1.05,W*1.5,H*1.2);ctx.restore();
-    ctx.drawImage(TR3.img,-W/2,-H+2*sc,W,H);
-    var sw=(t*0.5)%2.4;if(sw<1){ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.3*Math.sin(sw*Math.PI);ctx.beginPath();ctx.rect(-W/2,-H,W,H);ctx.clip();ctx.transform(1,0,-0.5,1,0,0);
-      var x=-W*0.6+sw*W*1.4,sg=ctx.createLinearGradient(x-4*sc,0,x+4*sc,0);sg.addColorStop(0,"rgba(255,255,255,0)");sg.addColorStop(0.5,"rgba(255,250,220,0.9)");sg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=sg;ctx.fillRect(x-5*sc,-H*1.1,10*sc,H*1.3);ctx.restore();}}
-  else{var S=trChestSpr(),k=sc*0.47;H=S.h*k;ctx.drawImage(S.c,-S.ax*k,-S.ay*k,S.w*k,S.h*k);}
-  ctx.restore();
-  for(var i=0;i<2;i++){var ph=(t*0.8+i*0.5)%1,sx=s.x+[-14,15][i]*sc,sy=s.y-bob-drop-[22,30][i]*sc-ph*6*sc;trSparkle(sx,sy,(1.5+2.2*Math.sin(ph*Math.PI))*sc,Math.sin(ph*Math.PI)*0.85);}
-  var my=s.y-bob-drop-(H||36*sc)-10*sc+Math.sin(t*4)*2*sc;
-  ctx.save();ctx.globalAlpha=0.92;ctx.fillStyle="#ffe082";ctx.strokeStyle="rgba(70,40,0,0.85)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(s.x-4*sc,my-6*sc);ctx.lineTo(s.x+4*sc,my-6*sc);ctx.lineTo(s.x,my);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-};
+/* 5) treasure chest: see js/65_v251.js (painted 3D sprite assets/ui/world_chest.webp, ~0.6x) */
 /* ======================= test hooks ======================= */
 window.__v252={err:function(){return {n:V252.err,last:V252.lastErr||null};},bossMusic:v252BossMusic,bossAnim:function(){return V252B.stat;},lastMus:function(){return V252.lastMus;},
   allies:function(){return {list:RA.list.map(function(a){return {h:a.hero,hp:Math.round(a.hp),max:a.maxHp,x:Math.round(a.x),y:Math.round(a.y),down:a.down,sup:Math.round(a.super||0),pose:a.wjPose||a.pfPose||null};}),stats:RA.stats,spawned:RA.spawned};},
   spawnAlly:function(id,x,y){RA.spawned[id]=0;return !!raSpawn(id,x,y);},
   dlg:function(){var D=TDLG;if(!D)return null;var L=D.lines[Math.min(D.i,D.lines.length-1)],Y=DC.lay,s=layout.safe;return {i:D.i,who:L.who,name:L.name,txt:L.txt,ch:Math.floor(D.ch),lay:Y?{bx:Y.bx,by:Y.by,bw:Y.bw,bh:Y.bh,fs:Y.fs,n:Y.lines.length,drawn:Y.drawn,tw:Y.tw,mw:Math.round(Y.mw),top:Y.top}:null,spk:DC.spk,SW:SW,SH:SH,safe:s,viewW:layout.viewW,base:layout.baseViewW};},
-  chest:function(){return {img:TR3.ok,w:TR3_W};},lean:function(){return DC.lean||null;}};
+  lean:function(){return DC.lean||null;}};
