@@ -147,7 +147,8 @@ function raHurt(a,dmg){
 }
 function raTarget(a){
   var b=game.boss;if(b&&!b.dead&&!b.dying&&b.hp>0&&!b.ghost&&dist(a.x,a.y,b.x,b.y)<460&&game.zombies.indexOf(b)>=0)return b;
-  return findNearestZombie(a,Math.max(260,heroRange(a)+60));
+  /* movement target: also sees zombies in bushes / off-camera so the ally walks up to them (firing still uses the normal auto-aim rules) */
+  return findNearestZombie(a,Math.max(260,heroRange(a)+60))||findNearestZombie(a,Math.max(260,heroRange(a)+60),true);
 }
 function raSuper(a,z){
   a.super=0;a.superCd=rand(14,19);if(RA.stats)RA.stats.supers++;floatText(a.x,a.y-38,"¡SUPERATAQUE!",a.def.col);try{sfx("sting",0.5);}catch(e){}a.invuln=Math.max(a.invuln,0.8);
@@ -177,7 +178,10 @@ function raUpdate(a,dt){
       var ang2=Math.atan2(a.y-z.y,a.x-z.x)+a.orbit*0.3;tx=z.x+Math.cos(ang2)*pref;ty=z.y+Math.sin(ang2)*pref*0.85;}
     else{tx=z.x+Math.cos(a.slot)*pref;ty=z.y+Math.sin(a.slot)*pref*0.8;
       /* stay on the hero's side of the fight */
-      tx=tx*0.7+(p.x+Math.cos(a.slot)*60)*0.3;ty=ty*0.7+(p.y+Math.sin(a.slot)*40)*0.3;}
+      var bx=tx*0.7+(p.x+Math.cos(a.slot)*60)*0.3,by=ty*0.7+(p.y+Math.sin(a.slot)*40)*0.3,rg=heroRange(a)*0.8;
+      if(dist(bx,by,z.x,z.y)<rg){tx=bx;ty=by;}
+      /* keep the target inside throwing range: step in along the line to it */
+      if(zd>heroRange(a)*0.9&&dist(tx,ty,z.x,z.y)>rg){var la=Math.atan2(a.y-z.y,a.x-z.x);tx=z.x+Math.cos(la)*rg;ty=z.y+Math.sin(la)*rg*0.85;}}
     if(sampleSDF(tx,ty)<a.r+6){a.slot+=0.8*dt*(a.orbit>0?1:-1);tx=(tx+p.x)/2;ty=(ty+p.y)/2;}
   }else{/* follow: a step behind and to the side */
     var mx=p.lastMoveX||1,my=p.lastMoveY||0,ml=Math.sqrt(mx*mx+my*my)||1;mx/=ml;my/=ml;var side=RA.list.indexOf(a)%2?1:-1;
@@ -191,7 +195,7 @@ function raUpdate(a,dt){
   var n=z&&dist(a.x,a.y,z.x,z.y)<=heroRange(a)+z.r?z:findNearestZombie(a,heroRange(a));
   if(n){a.aimAng=Math.atan2(n.y-a.y,n.x-a.x);}
   a.fireTimer-=dt;
-  if(n&&a.fireTimer<=0&&!(a.giantLeapT>0)){var b0=game.bullets.length;raWith(a,function(){fireWeapon(a);});for(var bi=b0;bi<game.bullets.length;bi++){game.bullets[bi].raA=a;if(S)S.shots++;}
+  if(n&&a.fireTimer<=0&&!(a.giantLeapT>0)){var b0=game.bullets.length;raWith(a,function(){if(a.hero==="capitanpf"&&typeof pfThrow==="function"){if(!(a.pfPose==="whistle"&&a.pfPoseT>0))pfThrow(a,n);}else fireWeapon(a);});for(var bi=b0;bi<game.bullets.length;bi++){game.bullets[bi].raA=a;if(S)S.shots++;}
     if(a.hero==="wajallo"&&S)S.shots++;if(a.fireTimer<=0)a.fireTimer=Math.max(0.15,a.fireCooldown||0.4);}
   if((a.hasMelee||a.weapon==="knife"||a.weapon==="fist")&&a.hero!=="wajallo"&&a.meleeSwing>0&&!a.swingDone&&a.meleeSwing<=0.2){a.swingDone=1;
     raWith(a,function(){var mr=(a.meleeRange||86)*(a.rangeMul||1);for(var mi=0;mi<game.zombies.length;mi++){var mz=game.zombies[mi];if(mz.dead||mz.dying)continue;if(dist(a.x,a.y,mz.x,mz.y)>mr+mz.r)continue;hurtZombie(mz,a.meleeDmg*a.damageMul,a.x);}});}
@@ -251,7 +255,10 @@ function raVisible(a){/* the W5 ending walks in its own PF NPC: hide the ally PF
     groups.forEach(function(g,a){var stk=PF.stuck,fx=PF.fx,no=PF.notes;PF.stuck=[];PF.fx=[];PF.notes=[];PF.spears=g;try{raWith(a,function(){_pst(dt);});}finally{out=out.concat(PF.spears);PF.stuck=stk.concat(PF.stuck).slice(-10);PF.fx=fx.concat(PF.fx).slice(-14);PF.notes=no.concat(PF.notes);}});
     PF.spears=out;};}
   var _fs=fireSortItems;fireSortItems=function(list){var r=_fs.apply(this,arguments);if(RA.list.length&&game&&game.player)for(var i=0;i<RA.list.length;i++){var a=RA.list[i];if(raVisible(a))list.push(ysItem(a.y+a.r,"z",a));}return r;};
-  var _dz=drawZ;drawZ=function(z){if(z&&z.raAlly){raDraw(z);return;}return _dz.apply(this,arguments);};
+  var _dz=drawZ;drawZ=function(z){if(z&&z.raAlly){raDraw(z);return;}
+    /* v25.2: W5 bosses are drawn by the 62 drawZ hook, which sits outside the 55 BANIM.cur hook, so their rig never saw the boss (idle only). Set it here. */
+    if(z&&z.w5b&&typeof BANIM!=="undefined"){var pc=BANIM.cur;BANIM.cur=z;try{return _dz.apply(this,arguments);}finally{BANIM.cur=pc;}}
+    return _dz.apply(this,arguments);};
   var _mm=drawMinimap;drawMinimap=function(){var r=_mm.apply(this,arguments);try{if(RA.list.length&&game.state==="playing"&&typeof cabMinimapRect==="function"){var R=cabMinimapRect();for(var i=0;i<RA.list.length;i++){var a=RA.list[i];ctx.fillStyle=a.down?"#9e9e9e":a.def.col;ctx.beginPath();ctx.arc(R.x+a.x*R.w/CFG.MAP_W,R.y+a.y*R.h/CFG.MAP_H,2.6,0,7);ctx.fill();}}}catch(e){}return r;};
 })();
 /* ======================= 4) dialogue box + speaker camera ======================= */
