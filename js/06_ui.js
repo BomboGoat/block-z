@@ -39,6 +39,7 @@ function drawWorld(){
   if(game.player&&game.player.hasDog&&game.player.dog)list.push(ysItem(game.player.dog.y+8,"dog",null));
   if(typeof fireSortItems==="function")fireSortItems(list);
   if(typeof ruinOccItems==="function")ruinOccItems(list);
+  if(typeof supSortItems==="function")supSortItems(list); /* v24.6 supply crate */
   list.sort(function(a,b){return a.y-b.y;});
   for(i=0;i<list.length;i++){
     var it=list[i];
@@ -50,6 +51,7 @@ function drawWorld(){
     else if(it.k==="occ")drawRuinOcc(it.o);
     else if(it.k==="bl"){o=it.o;if(!(o.bell||o.knife||o.gl||o.expl||o.trailOnly)&&typeof plProjShadow==="function")plProjShadow(o,3.4);drawBullet(o);}
     else if(it.k==="ep"){if(typeof plDrawEnemyProj==="function")plDrawEnemyProj(it.o);else{var eq=it.o,es=toScreen(eq.x,eq.y);ctx.fillStyle=eq.col||"#8bc34a";fillEllipse(ctx,es.x,es.y,5,4);}}
+    else if(it.k==="sup")supDrawCrateSorted(it.o);
     else if(it.k==="dog"){var d=game.player.dog;drawChar34(d.x,d.y,{kind:"zombie",skin:"#6e7a5a",shirt:"#3e2723",pants:"#3e2723",hair:"#1a120b",eyeGlow:"#c62828"},game.player.aimAng,d.anim||0,{h:16,r:8,scale:0.7,moving:1});}
   }
   if(typeof drawWheatOverlay==="function"){
@@ -79,7 +81,7 @@ function drawWorld(){
   if(typeof drawEventsOver==="function")drawEventsOver();
 }
 function drawHero(){
-  var p=game.player,blink=p.invuln>0&&((game.time*16)|0)%2===0;if(blink)ctx.globalAlpha=0.4;
+  var p=game.player,blink=p.invuln>0&&!p._supImm&&((game.time*16)|0)%2===0;if(blink)ctx.globalAlpha=0.4;
   var wpn=p.weapon||"pistol";
   if(p.hasMelee&&p.meleeSwing>0&&wpn!=="knife"&&wpn!=="fist")wpn="machete";
   if(p.weapon==="fist"&&p.meleeSwing>0)wpn="fist";
@@ -754,8 +756,10 @@ function drawHUD(){
     var bw=Math.min(360,SW-200),bx=(SW-bw)/2,by=s.t+(game.eventBannerT>0?40:8),bh=9;
     /* v20.2.2: in the hell arena the Thanos bar sits bottom-centre (between the sticks) so his head is never hidden */
     if(boss.isThanos&&typeof HELL!=="undefined"&&HELL.active){bw=Math.min(300,SW-400);bx=(SW-bw)/2;by=SH-s.b-36;}
+    /* v24.6: place the bar in the free gap between the player panel and the pause button (safe-area aware) */
+    if(typeof hudBossLayout==="function"){var BL=hudBossLayout(boss);bx=BL.bx;by=BL.by;bw=BL.bw;}
     ctx.fillStyle="rgba(10,0,0,0.78)";roundRect(ctx,bx-4,by,bw+8,28,8);ctx.fill();
-    ctx.textAlign="center";ctx.fillStyle="#ffd54f";hudFont("bold",10);ctx.fillText(boss.bName||"JEFE",SW/2,by+9);
+    ctx.textAlign="center";ctx.fillStyle="#ffd54f";hudFont("bold",10);ctx.fillText(boss.bName||"JEFE",bx+bw/2,by+9);
     ctx.fillStyle="#3a0000";roundRect(ctx,bx,by+13,bw,bh,4);ctx.fill();
     ctx.fillStyle="#e53935";roundRect(ctx,bx,by+13,bw*clamp(boss.hp/boss.maxHp,0,1),bh,4);ctx.fill();
     ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=1;roundRect(ctx,bx,by+13,bw,bh,4);ctx.stroke();

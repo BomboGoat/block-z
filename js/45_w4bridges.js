@@ -140,9 +140,9 @@ function w4rbDrawHUD(){
   var _cu=w4CineUpdate;w4CineUpdate=function(dt){var C=W4B.cine,p=game.player;if(C&&C.k==="rb"){if(p){p.vx=p.vy=0;}C.t+=dt;w4rbCine(C,dt,p);if(typeof updateFX==="function")updateFX(dt);return;}return _cu.apply(this,arguments);};
   var _sk=w4CineSkip;w4CineSkip=function(){var C=W4B.cine;if(C&&C.k==="rb"){if(C.t<2.7){var S=W4RB.st[C.key];if(S){S.go=1;if(S.mode==="build"){S.u=1;S.mode="open";w4rbSet(C.key,1);}}C.t=2.7;}return;}return _sk.apply(this,arguments);};
   var _ae=w4ArenaEnd;w4ArenaEnd=function(){var A=W4.arena;if(A&&W4RB.st[A.k])W4RB.st[A.k].done=1;return _ae.apply(this,arguments);};
-  var _ds=drawScorches;drawScorches=function(){var r=_ds.apply(this,arguments);if(WORLD.cur===4&&game&&game.player)w4rbDraw();return r;};
-  var _hds=hellDrawScreen;hellDrawScreen=function(){if(WORLD.cur===4&&game&&W4RB.sp.length)w4rbDrawSparks();return _hds.apply(this,arguments);};
-  var _hx=hellDrawHUDExtra;hellDrawHUDExtra=function(){var r=_hx.apply(this,arguments);if(WORLD.cur===4&&game&&game.player&&game.state==="playing")w4rbDrawHUD();return r;};
+  var _ds=drawScorches;drawScorches=function(){var r=_ds.apply(this,arguments);if(WORLD.cur===4&&game&&game.player&&MAP_DATA===W4_DATA&&!(typeof ARN!=="undefined"&&ARN.in))w4rbDraw();return r;};
+  var _hds=hellDrawScreen;hellDrawScreen=function(){if(WORLD.cur===4&&game&&W4RB.sp.length&&MAP_DATA===W4_DATA&&!(typeof ARN!=="undefined"&&ARN.in))w4rbDrawSparks();return _hds.apply(this,arguments);};
+  var _hx=hellDrawHUDExtra;hellDrawHUDExtra=function(){var r=_hx.apply(this,arguments);if(WORLD.cur===4&&game&&game.player&&game.state==="playing"&&MAP_DATA===W4_DATA&&!(typeof ARN!=="undefined"&&ARN.in))w4rbDrawHUD();return r;};
 })();
 window.__w4rb={state:function(){var o={},k;for(k in W4RB.st)o[k]={m:W4RB.st[k].mode,u:+W4RB.st[k].u.toFixed(2),done:!!W4RB.st[k].done};return{st:o,open:Object.keys(W4RB.open),pend:W4RB.pend&&W4RB.pend.key};},
   set:w4rbSet,seg:w4rbSeg,onDeck:w4rbOnDeck};
