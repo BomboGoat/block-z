@@ -15,7 +15,7 @@ function wfPinW1(){
   for(i=0;i<c.length;i++)if(wfName(c[i])==="arena.webp"){WF.w1Img=c[i];break;}
   return WF.w1Img;
 }
-(function(){try{var im=new Image();im.onload=function(){if(!WF.w1Img)WF.w1Img=im;};im.src="assets/env/arena.webp?v=24.6";}catch(e){}})();
+(function(){try{var im=new Image();im.onload=function(){if(!WF.w1Img)WF.w1Img=im;};im.src="assets/env/arena.webp?v=25.0";}catch(e){}})();
 function wfSubArena(){
   if(typeof HELL!=="undefined"&&(HELL.building||HELL.active))return 1;
   if(typeof CAB!=="undefined"&&CAB.inside>=0)return 1;

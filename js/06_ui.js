@@ -712,6 +712,8 @@ function hudGlass(x,y,w,h,r){
 function drawHUD(){
   var p=game.player,s=layout.safe,x,y,w,h,hp,frac,alive=0,i,z,wpn,hero,pal,lab;
   if(!p)return;
+  /* v25.0: reset text alignment — a centred alignment leaking from earlier draws pushed "185/185", "Ronda" and "Nv" out past the panel's left edge */
+  ctx.save();ctx.textAlign="left";ctx.textBaseline="alphabetic";
   x=s.l+10;y=s.t+8;w=Math.min(228,SW*0.34);
   hudGlass(x,y,w,58,10);
   /* HP */
@@ -733,19 +735,19 @@ function drawHUD(){
   if(game.zombies)for(i=0;i<game.zombies.length;i++)if(!game.zombies[i].dead&&!game.zombies[i].dying)alive++;
   alive+=(game.spawnQueue?game.spawnQueue.length:0);
   hudFont("bold",11);ctx.fillStyle="#ffe082";
-  ctx.fillText("Ronda "+(game.wave+1)+"/10",x+10,y+40);
+  ctx.fillText("Ronda "+(game.wave+1)+"/10",x+14,y+40);
   ctx.fillStyle="#cfd8dc";hudFont("600",10);
-  ctx.fillText("Nv "+(p.runLevel||1)+"  ·  "+(game.kills||0)+" bajas",x+10,y+52);
+  ctx.fillText("Nv "+(p.runLevel||1)+"  ·  "+(game.kills||0)+" bajas",x+14,y+52);
   /* weapon / rarity pill — right of the card, still in the left cluster */
   wpn=p.weapon||"pistol";hero=p.hero||"classic";
-  lab=wpn==="bolt"?"Rayos":wpn==="knife"?"Cuchillo":wpn==="fist"||wpn==="bell"?"Pesas":wpn==="smg"?"Subfusil":wpn==="shotgun"?"Escopeta":wpn==="revolver"?"Revólver":wpn==="rifle"?"Rifle":wpn==="gl"?"Lanzagranadas":wpn==="dbshot"?"Escopeta doble":"Pistola";if(p.miniT>0||p.miniSpin>0)lab="Minigun";
+  lab=wpn==="bolt"?"Rayos":wpn==="knife"?"Cuchillo":wpn==="fist"||wpn==="bell"?"Pesas":wpn==="smg"?"Subfusil":wpn==="shotgun"?"Escopeta":wpn==="revolver"?"Revólver":wpn==="rifle"?"Rifle":wpn==="gl"?"Lanzagranadas":wpn==="dbshot"?"Escopeta doble":hero==="capitanpf"?"Lanzas":hero==="wajallo"?"Puños":"Pistola";if(p.miniT>0||p.miniSpin>0)lab="Minigun";
   pal={classic:{bg:"#ff8f00",fg:"#1a0a00"},trueno:{bg:"#00e5ff",fg:"#00363d"},mr:{bg:"#ff1744",fg:"#fff"},gompa:{bg:"#c6ff00",fg:"#142000"},neizan:{bg:"#ff3d00",fg:"#fff"}};
   var col=pal[hero]||pal.classic;
   if(p.mega&&typeof MEGA!=="undefined"&&MEGA[p.mega]){lab=p.mega==="hammer"?"Mazo":p.mega==="armor"?"Titán":"Furia";col={bg:MEGA[p.mega].c,fg:p.mega==="armor"?"#fff":"#0a0a12"};}
   hudFont("bold",9);var tw=ctx.measureText(lab).width+14,px=x+w-tw-8,py=y+38;
   ctx.fillStyle=col.bg;roundRect(ctx,px,py,tw,16,8);ctx.fill();
   ctx.fillStyle=col.fg;ctx.textAlign="center";ctx.fillText(lab,px+tw/2,py+9);ctx.textAlign="left";
-  ctx.textBaseline="alphabetic";
+  ctx.textBaseline="alphabetic";ctx.restore();
 
   drawMinimap();
   drawPauseBtn();
