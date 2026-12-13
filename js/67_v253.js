@@ -153,7 +153,7 @@ function v253Tabs(x,y,w,pal,nOwn){var n=3,gap=4,tw=(w-gap*(n-1))/n,hh=28;
 function v253DrawStats(h,D,x,y,w,hh,pal){
   var S=v253Stats(h.id),since=MENU.hsT!=null?MENU.t-MENU.hsT:9,i;
   /* weapon + passive chips */
-  var cw=(w-8)/2,ch=Math.min(44,Math.max(36,hh*0.2));
+  var cw=(w-8)/2,ch=Math.min(46,Math.max(40,hh*0.21));
   [[HS_WI[h.id]||"🔫","ARMA PRINCIPAL",h.wpn,D.wDesc,pal],["🛡️","PASIVA · RASGO",D.pas,D.pDesc,"#69f0ae"]].forEach(function(r,j){var xx=x+j*(cw+8);
     ctx.fillStyle="rgba(255,255,255,0.06)";v232Cham(ctx,xx,y,cw,ch,6);ctx.fill();ctx.fillStyle=r[4];ctx.fillRect(xx,y+6,3,ch-12);
     ctx.strokeStyle=v232A(r[4],0.45);ctx.lineWidth=1;v232Cham(ctx,xx+0.5,y+0.5,cw-1,ch-1,6);ctx.stroke();
