@@ -10,7 +10,7 @@
      on the hero strip, glass lock cards (never speech bubbles), in-match gadget + hypercharge buttons beside the Super.
    Save: PROF.v26 is new; nothing else in the profile is touched. The welcome gift is claimed by hand (never auto-added). */
 var V26_MUL=[1,1.06,1.12,1.19,1.26,1.33,1.40,1.48,1.56,1.65];
-var V26_COST=[null,{t:20,c:40},{t:30,c:70},{t:50,c:120},{t:80,c:190},{t:130,c:290},{t:210,c:430},{t:340,c:620},{t:550,c:880},{t:800,c:1250}]; /* index = level you reach */
+var V26_COST=[null,null,{t:20,c:40},{t:30,c:70},{t:50,c:120},{t:80,c:190},{t:130,c:290},{t:210,c:430},{t:340,c:620},{t:550,c:880},{t:800,c:1250}]; /* index = level you reach */
 var V26_PRICE={g:{c:600,g:40,lv:6},s:{c:1200,g:80,lv:8},h:{c:2500,g:160,lv:10}};
 var V26_KIND={g:{n:"GADGET",col:"#3ddc84",col2:"#0b7a3e"},s:{n:"HABILIDAD ESTELAR",col:"#ffd23f",col2:"#a86400"},h:{n:"HIPERCARGA",col:"#c86bff",col2:"#4a0f8f"}};
 var V26_PACK=[{id:"tp_c",n:25,cur:"coins",p:150,max:3},{id:"tp_g",n:100,cur:"gems",p:30,max:0}];
@@ -460,7 +460,7 @@ function v26DrawShopTab(){var s=layout.safe,t=MENU.t||0,x0=s.l+12,gw=SW-s.l-s.r-
   v26LvBadge(x0+28,py+28,38,lv,V26.lvHero===hero&&t-V26.lvT<0.6?0.8*(1-(t-V26.lvT)/0.6):0);
   v253T(v26HeroName(hero).toUpperCase(),x0+54,py+18,13,lw-60,"#fff","left","900");v253T(lv>=10?"NIVEL MÁXIMO":"NIVEL "+lv+" → "+(lv+1),x0+54,py+35,9,lw-60,"#ffe0b2","left","900",0);
   v26TokBar(x0+24,py+56,lw-36,12,hero,1);
-  v253T("FICHAS DE PODER: se ganan jugando con "+v26HeroName(hero)+" y en cofres",x0+lw/2,py+78,7.5,lw-14,"#cfc6df","center","800",0);
+  v253T((lw<190?"Fichas: juega con ":"FICHAS DE PODER: juega con ")+v26HeroName(hero)+" o abre cofres",x0+lw/2,py+78,7.5,lw-10,"#cfc6df","center","800",0);
   var by=py+88;if(lockH)mButton("v26_lvl",x0+10,by,lw-20,30,"BLOQUEADO","🔒","grey",{fs:11});else if(!c2)mButton("v26_lvl",x0+10,by,lw-20,30,"NIVEL MÁX","⭐","gold",{fs:12});
   else mButton("v26_lvl",x0+10,by,lw-20,30,"SUBIR A NV "+(lv+1)+" · 🪙"+fmtN(c2.c),null,v26CanLevel(hero).ok?"green":"grey",{fs:11,shine:v26CanLevel(hero).ok?1:0});
   var oy=by+38,nItems=V26_PACK.length+(v26P().gift==="pending"?1:0),oh=Math.max(22,Math.min(30,(py+ph-oy-8-5*(nItems-1))/nItems));
