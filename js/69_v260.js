@@ -362,10 +362,10 @@ function v26LevelHeader(h,x,y,w,hh,pal,pre){var hero=h.id,lv=v26Level(hero),c=v2
   ctx.fillStyle="rgba(255,255,255,0.06)";v232Cham(ctx,x,y,w,hh,6);ctx.fill();ctx.strokeStyle=v232A("#ffb74d",0.45);ctx.lineWidth=1;v232Cham(ctx,x+0.5,y+0.5,w-1,hh-1,6);ctx.stroke();
   v26LvBadge(x+hh/2+2,y+hh/2,hh-6+pop*8,lv,pop*0.8);
   var bw=Math.min(150,w*0.32),bx=x+w-bw-6,mx=x+hh+8,mw=bx-mx-10;
-  v253T("NIVEL "+lv+(lv>=10?" · MÁXIMO":" → "+(lv+1)),mx,y+10,9,mw,"#ffe0b2","left","900",0);
-  v26TokBar(mx+10,y+19,mw-10,11,hero,1);
+  v253T("NIVEL "+lv+(lv>=10?" · MÁXIMO":" → "+(lv+1)),mx,y+8,9,mw,"#ffe0b2","left","900",0);
+  v26TokBar(mx+10,y+15,mw-10,10,hero,1);
   var m0=v26LvMul(lv),m1=c?v26LvMul(lv+1):m0,hp=Math.round(((pre&&pre.hp0)||h.hp)),dm=h.dmg||100;
-  v253T("❤️ "+Math.round(hp*m0)+(c?" → "+Math.round(hp*m1):"")+"   💥 "+Math.round(dm*m0)+(c?" → "+Math.round(dm*m1):"")+"   (+"+Math.round((m0-1)*100)+" %)",mx,y+hh-7,8.5,mw,"#b9f6ca","left","800",0);
+  v253T("❤️ "+Math.round(hp*m0)+(c?" → "+Math.round(hp*m1):"")+"   💥 "+Math.round(dm*m0)+(c?" → "+Math.round(dm*m1):"")+"   (+"+Math.round((m0-1)*100)+" %)",mx,y+hh-5.5,8,mw,"#b9f6ca","left","800",0);
   if(locked)mButton("v26_lvl",bx,y+(hh-30)/2,bw,30,"BLOQUEADO","🔒","grey",{fs:11});
   else if(!c)mButton("v26_lvl",bx,y+(hh-30)/2,bw,30,"NIVEL MÁX","⭐","gold",{fs:12});
   else{var q=v26CanLevel(hero);mButton("v26_lvl",bx,y+(hh-30)/2,bw,30,"MEJORAR 🪙"+fmtN(c.c),null,q.ok?"green":"grey",{fs:11,shine:q.ok?1:0});}
@@ -408,7 +408,7 @@ function v26OpenCard(id){V26.card={id:id,t:MENU.t||0};try{sfx("card");}catch(e){
 function v26DrawCard(){var C=V26.card;if(!C)return;var a=V26_BYID[C.id];if(!a){V26.card=null;return;}
   var u=clamp(((MENU.t||0)-C.t)/0.24,0,1),e=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2),al=clamp(u*1.6,0,1),s=layout.safe,K=V26_KIND[a.k],B=v26BuyState(a),lv=v26Level(a.hero);
   ctx.save();ctx.globalAlpha=al*0.8;ctx.fillStyle="#05040b";ctx.fillRect(0,0,SW,SH);ctx.restore();mHit("v26_card_bg",0,0,SW,SH,null);
-  var w=Math.min(SW-s.l-s.r-40,460),hh=Math.min(SH-s.t-s.b-20,a.k==="h"?250:232),x=(SW-w)/2,y=(SH-hh)/2;
+  var w=Math.min(SW-s.l-s.r-40,460);ctx.font=v232Font(10.5,"700");var wr0=v253Wrap(a.d+(a.k==="h"?" "+V26_HC_COMMON:""),w-24,10.5,"700",4),hh=Math.min(SH-s.t-s.b-20,82+wr0.l.length*wr0.f*1.3+6+40+60),x=(SW-w)/2,y=(SH-hh)/2;
   ctx.save();ctx.globalAlpha=al;ctx.translate(x+w/2,y+hh/2);ctx.scale(e,e);ctx.translate(-w/2,-hh/2);
   ctx.fillStyle="rgba(0,0,0,0.35)";v232Cham(ctx,-2,4,w+4,hh+2,12);ctx.fill();var g=ctx.createLinearGradient(0,0,0,hh);g.addColorStop(0,"rgba(34,30,56,0.97)");g.addColorStop(1,"rgba(14,12,26,0.98)");ctx.fillStyle=g;v232Cham(ctx,0,0,w,hh,12);ctx.fill();
   var hg=ctx.createLinearGradient(0,0,w,0);hg.addColorStop(0,v232A(K.col,0.35));hg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=hg;ctx.fillRect(0,0,w,70);ctx.strokeStyle=K.col;ctx.lineWidth=1.6;v232Cham(ctx,0.8,0.8,w-1.6,hh-1.6,12);ctx.stroke();
@@ -463,10 +463,10 @@ function v26DrawShopTab(){var s=layout.safe,t=MENU.t||0,x0=s.l+12,gw=SW-s.l-s.r-
   v253T("FICHAS DE PODER: se ganan jugando con "+v26HeroName(hero)+" y en cofres",x0+lw/2,py+78,7.5,lw-14,"#cfc6df","center","800",0);
   var by=py+88;if(lockH)mButton("v26_lvl",x0+10,by,lw-20,30,"BLOQUEADO","🔒","grey",{fs:11});else if(!c2)mButton("v26_lvl",x0+10,by,lw-20,30,"NIVEL MÁX","⭐","gold",{fs:12});
   else mButton("v26_lvl",x0+10,by,lw-20,30,"SUBIR A NV "+(lv+1)+" · 🪙"+fmtN(c2.c),null,v26CanLevel(hero).ok?"green":"grey",{fs:11,shine:v26CanLevel(hero).ok?1:0});
-  var oy=by+38,oh=Math.max(26,Math.min(30,(py+ph-oy-8-(v26P().gift==="pending"?34:0))/2-4));
+  var oy=by+38,nItems=V26_PACK.length+(v26P().gift==="pending"?1:0),oh=Math.max(22,Math.min(30,(py+ph-oy-8-5*(nItems-1))/nItems));
   for(i=0;i<V26_PACK.length;i++){var K=V26_PACK[i],left=v26PackLeft(i),can=!lockH&&left>0&&(K.cur==="gems"?(PROF.gems|0)>=K.p:PROF.coins>=K.p);
     mButton("v26_pack"+i,x0+10,oy+i*(oh+5),lw-20,oh,"+"+K.n+" ⚡  ·  "+(K.cur==="gems"?"💎 ":"🪙 ")+K.p+(K.max?"  ("+left+"/"+K.max+" hoy)":""),null,can?(K.cur==="gems"?"teal":"gold"):"grey",{fs:10});}
-  if(v26P().gift==="pending")mButton("v26_gift",x0+10,py+ph-38,lw-20,30,"REGALO: 🪙"+V26_GIFT.coins+" + ⚡"+V26_GIFT.tok+" c/u","🎁","purple",{fs:10,shine:1});
+  if(v26P().gift==="pending")mButton("v26_gift",x0+10,oy+V26_PACK.length*(oh+5),lw-20,oh,"REGALO: 🪙"+V26_GIFT.coins+" + ⚡"+V26_GIFT.tok+" c/u","🎁","purple",{fs:10,shine:1});
   /* right: 5 ability cards */
   var L=v26List(hero),n=L.length,gap=7,cw=(rw-gap*(n-1))/n,chh=ph;
   for(i=0;i<n;i++){var a=L[i],xx=rx+i*(cw+gap),B=v26BuyState(a),KD=V26_KIND[a.k],e2=clamp((t-MENU.enterT)*4-i*0.15,0,1),kp=mPressK("v26_card"+i),eq=B.own&&(a.k==="h"||v26Eq(a.hero,a.k)===a.id);
