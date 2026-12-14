@@ -224,7 +224,7 @@ function trBannerFix(){if(typeof EVENT_DEFS!=="undefined"&&EVENT_DEFS.tesoro){EV
 trBannerFix();
 /* v25.2 (t212u): painted 3D chest sprite, ~0.6x the v25.1 size; the procedural chest below is only a fallback */
 var TR3={img:null,ok:0};
-(function(){var tries=0;function go(){var im=new Image();im.onload=function(){TR3.img=im;TR3.ok=1;var w=35,h=w*im.height/im.width;TR3.S={c:im,ax:w/2,ay:h-1,w:w,h:h};};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/ui/world_chest.webp?v=25.6";}go();})();
+(function(){var tries=0;function go(){var im=new Image();im.onload=function(){TR3.img=im;TR3.ok=1;var w=35,h=w*im.height/im.width;TR3.S={c:im,ax:w/2,ay:h-1,w:w,h:h};};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/ui/world_chest.webp?v=26.0";}go();})();
 var TR3_W=27; /* world draw width: ~0.6x the v25.1 chest body (44) */
 function trChestSpr(){
   if(TR3.ok)return TR3.S;
