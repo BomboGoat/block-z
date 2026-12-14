@@ -162,16 +162,16 @@ function ensureCtx(){var c=null;try{c=createAudioGraph();}catch(e){}if(!c)return
   return c;}
 function resumeCtx(){var c=ensureCtx();if(!c)return;if(c.state==="running")return;
   try{var p=c.resume();if(p&&p.then)p.then(function(){if(V.phase==="wait")tryStart();else lateJoin();},function(){});}catch(e){}}
-/* audio clock -> seconds of sting that are reaching the speakers right now (smooth between coarse currentTime steps) */
-function ctxNow(c){var p=nowS();
-  try{if(c.getOutputTimestamp){var ts=c.getOutputTimestamp();if(ts&&ts.contextTime>0&&ts.performanceTime>0){var v=ts.contextTime+(p*1000-ts.performanceTime)/1000;if(v<=c.currentTime+0.05)return v;}}}catch(e){}
-  if(c.currentTime!==V.lastCT){V.lastCT=c.currentTime;V.lastCTp=p;}
-  var lat=Math.min(0.15,c.outputLatency||c.baseLatency||0);
-  return V.lastCT+Math.min(0.1,p-V.lastCTp)-lat;}
+/* audio clock -> context time of the sample reaching the speakers right now: currentTime, smoothed between its
+   coarse steps with performance.now(), minus ONE output-latency estimate taken at the start (from getOutputTimestamp
+   when the browser has it), so the picture clock never jumps between two different estimates */
+function smoothCT(c){var p=nowS();if(c.currentTime!==V.lastCT){V.lastCT=c.currentTime;V.lastCTp=p;}return V.lastCT+Math.min(0.1,p-V.lastCTp);}
+function measureLat(c){var l=Math.min(0.25,c.outputLatency||c.baseLatency||0);
+  try{if(c.getOutputTimestamp){var ts=c.getOutputTimestamp();if(ts&&ts.contextTime>0&&ts.performanceTime>0){var v=ts.contextTime+(nowS()*1000-ts.performanceTime)/1000,d=c.currentTime-v;if(d>=0&&d<0.3)l=d;}}}catch(e){}
+  return l;}
+function ctxNow(c){return smoothCT(c)-(V.lat||0);}
 /* performance.now() (ms) at which a given context time reaches the speakers */
-function perfAtCtx(c,when){var p=nowS()*1000;
-  try{if(c.getOutputTimestamp){var ts=c.getOutputTimestamp();if(ts&&ts.contextTime>0&&ts.performanceTime>0)return ts.performanceTime+(when-ts.contextTime)*1000;}}catch(e){}
-  return p+(when-c.currentTime)*1000+Math.min(0.15,c.outputLatency||c.baseLatency||0)*1000;}
+function perfAtCtx(c,when){return nowS()*1000+(when-ctxNow(c))*1000;}
 function clockNow(){
   if(V.clk==="audio"){var c=audio.ctx;if(!c)return V.lastT;var t=ctxNow(c)-SND.when,p=nowS();
     if(t>V.lastT+0.0005){V.stallP=p;}else if(c.state!=="running"||document.hidden){V.stallP=p;}
@@ -193,13 +193,14 @@ function tryStart(){
   if(SND.err||(!SND.buf&&!SND.raw&&!SND.dec&&w>4)){startSilent("nosting");return;}
   if(!SND.buf){decode();if(w>4)startSilent("decode");return;}
   if(c.state!=="running"){if(w>2.5)startSilent("blocked");return;}
+  V.lat=measureLat(c);V.lastCT=-1;
   var when=playAt(0);if(when===false){startSilent("play");return;}
   V.clk="audio";V.jingle=1;V.how="sync";V.audP=perfAtCtx(c,when);V.audCall=nowS()*1000;begin();
 }
 /* audio that only becomes available after a silent start joins in sync if the hit is still ahead */
 function lateJoin(){var c=audio.ctx;if(!c||c.state!=="running"||!SND.buf||V.jingle||audio.mutedMus)return;
   if(!active()||V.clk!=="perf"||V.t>T_SNAP-0.15)return;
-  var off=V.t+0.04,when=playAt(off);if(when===false)return;V.clk="audio";V.jingle=1;V.how+="|late@"+V.t.toFixed(2);V.stallP=nowS();}
+  V.lat=measureLat(c);V.lastCT=-1;var off=V.t+0.04+V.lat,when=playAt(off);if(when===false)return;V.clk="audio";V.jingle=1;V.how+="|late@"+V.t.toFixed(2);V.stallP=nowS();}
 function fadeSting(){if(!SND.g||!audio.ctx)return;try{var t=audio.ctx.currentTime;SND.g.gain.cancelScheduledValues(t);SND.g.gain.setValueAtTime(SND.g.gain.value,t);SND.g.gain.linearRampToValueAtTime(0.0001,t+0.7);SND.src.stop(t+0.75);}catch(e){}}
 
 /* ---------------- gestures ---------------- */
@@ -551,7 +552,7 @@ window.__v256=window.__v255=window.__v254={
   state:function(){return {phase:V.phase,t:+V.t.toFixed(3),pre:+V.pre.toFixed(3),shown:+V.shown.toFixed(3),snapped:!!V.snapSeen,
     jingle:V.jingle,how:V.how,how2:V.how2||"",clk:V.clk,taps:V.taps,skipped:V.skipped,ovf:V.ovf,ovfL:V.ovfL.slice(),items:V.items,itemsDone:V.itemsDone,fullT:V.fullT,
     art:artOk(),artReady:artReady(),snd:{buf:!!SND.buf,err:SND.err,dur:SND.buf?+SND.buf.duration.toFixed(2):0},spin:!!V.spinShown,
-    sync:{tapP:+(V.tapP*1000).toFixed(1),audP:+V.audP.toFixed(1),animP:+V.animP.toFixed(1),startDiff:V.audP&&V.animP?+(V.animP-V.audP).toFixed(1):null,driftMax:+V.syncMax.toFixed(2),n:V.syncN,gateToStart:V.t0&&V.tapP?+((V.t0-V.tapP)*1000).toFixed(1):null},
+    sync:{lat:+((V.lat||0)*1000).toFixed(1),tapP:+(V.tapP*1000).toFixed(1),audP:+V.audP.toFixed(1),animP:+V.animP.toFixed(1),startDiff:V.audP&&V.animP?+(V.animP-V.audP).toFixed(1):null,driftMax:+V.syncMax.toFixed(2),n:V.syncN,gateToStart:V.t0&&V.tapP?+((V.t0-V.tapP)*1000).toFixed(1):null},
     builds:{logo:V.logoBuilds||0,floor:V.floorBuilds||0,stage:V.stageBuilds||0,spr:V.sprBuilds||0,layers:V.layBuilds||0},
     actx:audio.ctx?audio.ctx.state:null,musicMode:audio.musicMode,splash:typeof titleSplash!=="undefined"?titleSplash:null};},
   T:{snap:T_SNAP,end:T_END,out:T_OUT,max:T_MAX},
