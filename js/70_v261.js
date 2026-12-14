@@ -294,7 +294,8 @@ function v261DrawModal(t){var s=layout.safe,w=Math.min(640,SW-s.l-s.r-24),h=Math
   var _mgo=menuGo;menuGo=function(st){if(st!=="pass"){V261.modal=null;V261.buy=null;}
     /* v26.0 fix: the welcome-gift toast waits for a screen without tabs under it */
     var P=null;try{P=v26P();}catch(e){}var hold=st==="heroes"&&P&&P.gift==="pending"&&!V26.giftToast;if(hold)V26.giftToast=1;
-    var r=_mgo.apply(this,arguments);if(hold)V26.giftToast=0;return r;};
+    var r=_mgo.apply(this,arguments);if(hold)V26.giftToast=0;
+    if(st==="heroes"&&MENU.toasts)MENU.toasts=MENU.toasts.filter(function(q){return String(q.txt).indexOf("Regalo en TIENDA")<0;});return r;};
   if(typeof profLoad==="function"){var _pl=profLoad;profLoad=function(){var p=_pl.apply(this,arguments);try{v261P();}catch(e){}return p;};}
 })();
 
@@ -347,7 +348,7 @@ chestRewards=function(r){var A=V261_AMT[r]||V261_AMT.poco,O=V261_ODDS[r]||V261_O
   var _cs=cx2Summary;cx2Summary=function(O,k,MT){_cs.apply(this,arguments);try{if(O&&O.r)v261Stats(O,k);}catch(e){V261.err++;V261.errMsg=String(e&&e.message);}};
 })();
 function v261OddsPanel(O){var r=O.r,C=CHEST[r],A=V261_AMT[r],Od=V261_ODDS[r];if(!Od)return;var s=layout.safe,S=Math.min(SH*0.44,200),a=O.ph==="charge"?Math.max(0,1-(O.t-O.tC)*3):Math.min(1,O.t*3);if(a<=0)return;
-  var x=SW/2+S*0.72,w=Math.min(250,SW-s.r-12-x),h=Math.min(SH-s.t-s.b-80,40+3*13+Od.t.length*21+14),y=SH*0.44-h/2-10;if(w<150)return;
+  V261.oddsN=(V261.oddsN|0)+1;var x=SW/2+S*0.72,w=Math.min(250,SW-s.r-12-x),h=Math.min(SH-s.t-s.b-80,40+3*13+Od.t.length*21+14),y=SH*0.44-h/2-10;if(w<150)return;
   var col=C.c==="rainbow"?rainbowCol(MENU.t||0):C.c;
   ctx.save();ctx.globalAlpha=a;ctx.fillStyle="rgba(8,6,18,0.86)";roundRect(ctx,x,y,w,h,12);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.6;roundRect(ctx,x+0.8,y+0.8,w-1.6,h-1.6,12);ctx.stroke();
   v253T("📊 PROBABILIDADES",x+10,y+13,10.5,w-20,"#ffe08a","left","900");v253T("Cofre "+C.n,x+w-10,y+13,8.5,w*0.4,col,"right","900",0);
@@ -359,7 +360,7 @@ function v261OddsPanel(O){var r=O.r,C=CHEST[r],A=V261_AMT[r],Od=V261_ODDS[r];if(
     v253T((q[1]%1?String(q[1]).replace(".",","):q[1])+" %",x+w-10,yy+8,9.5,40,"#fff","right","900",0);yy+=21;}
   ctx.restore();}
 function v26TokRange(r){var R=V26_TOKROLL[r]||[10,20];return R;}
-function v261Stats(O,k){if(k<0.7)return;var s=layout.safe,rw=O.rw,parts=[],tok=0;for(var i=0;i<rw.length;i++){var w=rw[i];if(w.k==="tok")tok+=w.n;if(w.roll){var N=V261_ROLLN[w.roll];parts.push(N[0]+" "+N[1]+" "+(w.pct%1?String(w.pct).replace(".",","):w.pct)+" %");}}
+function v261Stats(O,k){if(k<0.7)return;V261.statsN=(V261.statsN|0)+1;var s=layout.safe,rw=O.rw,parts=[],tok=0;for(var i=0;i<rw.length;i++){var w=rw[i];if(w.k==="tok")tok+=w.n;if(w.roll){var N=V261_ROLLN[w.roll];parts.push(N[0]+" "+N[1]+" "+(w.pct%1?String(w.pct).replace(".",","):w.pct)+" %");}}
   var a=Math.min(1,(k-0.7)/0.3),txt="📊 Cofre "+CHEST[O.r].n+" · "+rw.length+" objetos"+(tok?" · ⚡ "+tok+" fichas":"")+(parts.length?"  |  Tiradas: "+parts.join(" · "):"");
   ctx.save();ctx.globalAlpha=a;ctx.fillStyle="rgba(10,6,20,0.8)";var y=SH-s.b-46;roundRect(ctx,SW*0.08,y-11,SW*0.84,22,11);ctx.fill();v253T(txt,SW/2,y,10,SW*0.82,"#e8e0f0","center","800",0);ctx.restore();}
 /* the «i» chest info on the title: odds for all 5 chests */
