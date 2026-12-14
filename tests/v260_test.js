@@ -4,7 +4,7 @@
    every hero's 2 gadgets + hypercharge run without errors, token rewards (run end, chests, shop packs, welcome gift), save migration from 25.6,
    offline SW start, no text overflow / clipped buttons at 915x412 and 740x360, 0 console/page errors. */
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
-const fs=require("fs");const port=process.argv[2]||8960,oldPort=process.argv[3]||8961,out=process.argv[4]||"/tmp/v260t";fs.mkdirSync(out,{recursive:true});
+const fs=require("fs");const CURV=process.env.BZVER||"26.0";const port=process.argv[2]||8960,oldPort=process.argv[3]||8961,out=process.argv[4]||"/tmp/v260t";fs.mkdirSync(out,{recursive:true});
 const R=[];function ok(name,cond,info){R.push({name,ok:!!cond});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,320):""));}
 const launch=()=>chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
 async function mk(b,w,h,errs){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();
@@ -24,7 +24,7 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
    PROF.v26.lv.classic=10;const q2=Object.assign({},q,{maxHp:100,hp:100});applyHero(q2,"classic");const hp10=q2.maxHp;PROF.v26.lv.classic=1;
    const tokSum=C.slice(1).reduce((a,c)=>a+(c?c.t:0),0),coinSum=C.slice(1).reduce((a,c)=>a+(c?c.c:0),0);
    return {M,mono,len:M.length,hp1,hp10,ver:BZ_VER,tokSum,coinSum,tokMono:C[0]===null&&C[1]===null&&C.slice(3).every((c,i)=>c.t>C[i+2].t&&c.c>C[i+2].c),gift:PROF.v26.gift,lv:__v260.level("trueno"),tok:PROF.v26.tok.trueno|0};});
- ok("BZ_VER is 26.0",r.ver==="26.0",r.ver);
+ ok("BZ_VER is "+CURV,r.ver===CURV,r.ver);
  ok("curve: 10 levels, L1 = x1.00 (baseline), L10 within +60..70 %, strictly monotonic",r.len===10&&r.M[0]===1&&r.M[9]>=1.6&&r.M[9]<=1.7&&r.mono,r.M);
  ok("Eric L1 max HP = baseline 130, L10 = 215",r.hp1===130&&r.hp10===215,{hp1:r.hp1,hp10:r.hp10});
  ok("level-up costs rise every level (fichas + coins), L10 takes 2210 fichas + 3890 coins",r.tokMono&&r.tokSum===2210&&r.coinSum===3890,{t:r.tokSum,c:r.coinSum});
@@ -52,7 +52,7 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
    const roll=__v260.roll("pass",{hero:"neizan"});r.roll=roll;r.runWin=__v260.runTokens(10,150,true);r.runLose=__v260.runTokens(4,30,false);
    const c0=PROF.coins;const tk=P.tok.trueno|0;r.gift=__v260.claimGift();r.giftC=PROF.coins-c0;r.giftT=(P.tok.trueno|0)-tk;r.gift2=__v260.claimGift();return r;});
  ok("shop packs: +25 fichas for 150 coins (max 3 a day, 4th refused), +100 fichas for 30 gems",t.pc&&t.dt===25&&t.dc===150&&!t.p4&&t.pg&&t.dg===30&&t.dt2===100,t);
- ok("chests include a fichas reward for a hero; rewardApply grants it; chest card label",t.chestTok.length===1&&t.chestTok[0].n>=30&&t.chestApplied===t.chestTok[0].n&&/fichas/.test(t.label[1]),{tok:t.chestTok,label:t.label});
+ ok("chests include a fichas reward for a hero; rewardApply grants it; chest card label",(CURV==="26.0"?t.chestTok.length===1:t.chestTok.length>=1)&&t.chestTok[0].n>=30&&t.chestApplied===t.chestTok.filter(x=>x.hero===t.chestTok[0].hero).reduce((a,x)=>a+x.n,0)&&/fichas/.test(t.label[1]),{tok:t.chestTok,label:t.label});
  ok("bzRollTokenReward(src,{hero}) API for the v26.1 pass",t.roll.k==="tok"&&t.roll.hero==="neizan"&&t.roll.n>=20&&t.roll.n<=40,t.roll);
  ok("run-end fichas: win 10 rounds 150 kills = 46, lose at round 4 = 9",t.runWin===46&&t.runLose===9,{w:t.runWin,l:t.runLose});
  ok("welcome gift: +300 coins and +20 fichas per hero, only once",t.gift&&t.giftC===300&&t.giftT===20&&!t.gift2,t);
@@ -156,16 +156,16 @@ for(const [w,h] of [[915,412],[740,360]]){const p=await mk(b,w,h,errs);await boo
  await p.goto(BASE+"/index.html",{waitUntil:"networkidle"});await p.waitForTimeout(1500);
  const m=await p.evaluate(o=>{const a=JSON.parse(o.prof);menuGo("heroes");profSave();const bb=JSON.parse(localStorage.getItem("bz_profile"));const diff=[];for(const k of new Set([...Object.keys(a),...Object.keys(bb)]))if(JSON.stringify(a[k])!==JSON.stringify(bb[k]))diff.push(k);
    return {ver:BZ_VER,diff,coins:PROF.coins,gems:PROF.gems,skin:PROF.own["skin:classic:dorado"],eq:PROF.eq.skin.classic,wins:PROF.stats.wins,lv:HEROES.map(h=>__v260.level(h.id)),tok:Object.values(PROF.v26.tok).reduce((s,x)=>s+x,0),gift:PROF.v26.gift};},old);
- ok("migration 25.6 → 26.0: only the new v26 key is added; coins 2468, gems 135, skin, stats kept",old.ver==="25.6"&&m.ver==="26.0"&&m.diff.every(k=>k==="v26")&&m.coins===2468&&m.gems===135&&m.skin===1&&m.eq==="dorado"&&m.wins===4,m);
+ ok("migration 25.6 → 26.0: only the new v26 key is added; coins 2468, gems 135, skin, stats kept",old.ver==="25.6"&&m.ver===CURV&&m.diff.every(k=>k==="v26"||(CURV!=="26.0"&&(k==="pass"||k==="v261")))&&m.coins===2468&&m.gems===135&&m.skin===1&&m.eq==="dorado"&&m.wins===4,m);
  ok("migrated save: every hero level 1, 0 fichas, welcome gift pending (claimable)",m.lv.every(x=>x===1)&&m.tok===0&&m.gift==="pending",m);
  await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(1000);const m2=await p.evaluate(()=>({coins:PROF.coins,v26:!!PROF.v26,gift:PROF.v26.gift}));
  ok("migrated save survives a reload",m2.coins===2468&&m2.v26&&!e2.length,{m2,e2});await c.close();}
 /* ---------- 5. offline start through the service worker ---------- */
 {const ctx=await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errs.push("off pe:"+e.message));
- await p.goto(BASE+"/index.html?sw");const sw=await until(p,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-26.0"))return false;const c=await caches.open("blockz-26.0");
-   for(const u of ["js/69_v260.js","assets/sfx/v26_hyper_on.mp3","assets/sfx/v26_gadget.mp3","assets/sfx/v26_lvup.mp3"])if(!(await c.match(u)))return false;return true;},null,40000);
- ok("SW active, cache blockz-26.0 holds js/69_v260.js + v26 sounds",sw,await p.evaluate(()=>caches.keys()));
- await ctx.setOffline(true);await p.reload();const off=await until(p,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER==="26.0"&&!!window.__v260,null,20000);
+ await p.goto(BASE+"/index.html?sw");const sw=await until(p,async(CURV)=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-"+CURV))return false;const c=await caches.open("blockz-"+CURV);
+   for(const u of ["js/69_v260.js","assets/sfx/v26_hyper_on.mp3","assets/sfx/v26_gadget.mp3","assets/sfx/v26_lvup.mp3"])if(!(await c.match(u)))return false;return true;},CURV,40000);
+ ok("SW active, cache blockz-"+CURV+" holds js/69_v260.js + v26 sounds",sw,await p.evaluate(()=>caches.keys()));
+ await ctx.setOffline(true);await p.reload();const off=await until(p,(CURV)=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===CURV&&!!window.__v260,CURV,20000);
  ok("offline reload starts v26.0 (gate shows, abilities module loaded)",off);await ctx.close();}
 ok("0 console / page errors",errs.length===0,errs.slice(0,6));
 const f=R.filter(r=>!r.ok).length;console.log((f?"V260 FAIL ":"V260 PASS ")+(R.length-f)+"/"+R.length);process.exitCode=f?1:0;await b.close();})();

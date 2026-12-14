@@ -26,6 +26,6 @@ const r1=await p.evaluate(o=>{const a=JSON.parse(o.prof),bb=JSON.parse(localStor
  return {ver:BZ_VER,v:PROF.v,diffKeys:diff,setKeep,master:bb.set.master,w2keep,otherWorlds,bkOld:a.v<o.cur?!!bkO:null,bkSame,bk7:!!bk7,bk5ok,coins:PROF.coins,gems:PROF.gems,mus:PROF.set.mus,sfx:PROF.set.sfx,unl:w2Unlocked()};},old);
 await p.evaluate(()=>{PROF.coins+=5;PROF.set.master=0.4;profSave();});await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(1200);
 const r2=await p.evaluate((OLDV)=>({coins:PROF.coins,v:PROF.v,master:PROF.set.master,mus:PROF.set.mus,w2:PROF.worlds.w2.wins,bkOld:!!localStorage.getItem("bz_profile_v"+OLDV+"_backup")}),old.v);
-const allowed=new Set(["v","set","ultra","_migratedFrom7","_migratedFrom6","_migratedFrom5","_migratedFrom4","_migratedFrom8","unl","cine","worlds","pst","name","v26"]);
+const allowed=new Set(["v","set","ultra","_migratedFrom7","_migratedFrom6","_migratedFrom5","_migratedFrom4","_migratedFrom8","unl","cine","worlds","pst","name","v26","pass","v261"]);
 const CUR=+(process.env.PROFV||8);const ok=r1.ver===NEWVER&&r1.v===CUR&&r1.diffKeys.every(k=>allowed.has(k))&&r1.setKeep&&r1.master===1&&r1.w2keep&&r1.otherWorlds&&(old.v>=CUR||(r1.bkOld&&r1.bkSame))&&r1.coins===2468&&r1.gems===135&&r1.mus===0.35&&r1.unl&&r2.coins===2473&&r2.v===CUR&&r2.master===0.4&&r2.mus===0.35&&r2.w2===2&&(old.v>=CUR||r2.bkOld)&&!errs.length;
 console.log((ok?"MIGRATE PASS":"MIGRATE FAIL"),LBL+"(v"+old.v+")->"+r1.ver,JSON.stringify({old:{ver:old.ver,v:old.v},r1,r2,errs}));process.exitCode=ok?0:1;await b.close();})();
