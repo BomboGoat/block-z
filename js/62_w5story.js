@@ -72,7 +72,7 @@ if(typeof BANIM_CFG!=="undefined"){
 /* ---------- arena + boss spawning ---------- */
 var A5N={in:null,wait:null,trans:null,exitOpen:0,img:{},loading:0,beat:{},sp:[],shrink:1,spin:0,lift:0,alpha:1,arena:null};
 function a5On(){return typeof WORLD!=="undefined"&&WORLD.cur===5&&typeof W5A_DATA!=="undefined"&&typeof W5_DATA!=="undefined"&&!(typeof HELL!=="undefined"&&HELL.active);}
-function a5Load(){if(A5N.loading||typeof W5A_DATA==="undefined")return;A5N.loading=1;Object.keys(W5A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){A5N.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w5a_"+k+".webp?v=26.0";}go();});}
+function a5Load(){if(A5N.loading||typeof W5A_DATA==="undefined")return;A5N.loading=1;Object.keys(W5A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){A5N.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w5a_"+k+".webp?v=26.1";}go();});}
 function a5Totem(k){var T=W5_DATA.totems[k];return {x:T.px,y:T.py,tx:T.x,ty:T.y};}
 function a5Reset(){
   if(A5N.in&&typeof W5_DATA!=="undefined"){MAP_DATA=W5_DATA;if(W5.img&&typeof ART!=="undefined")ART.arena=W5.img;}
