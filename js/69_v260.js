@@ -21,7 +21,7 @@ var V26_AB={
             {id:"eric_mag",n:"Cargador ampliado",d:"Durante 4 s dispara un 60 % más rápido.",ic:"mag"}],
           s:[{id:"eric_eye",n:"Ojo de halcón",d:"+15 % de daño a los zombis que están lejos.",ic:"eye"},
             {id:"eric_pockets",n:"Bolsillos llenos",d:"El Cañonazo se carga un 20 % más rápido.",ic:"clock"}],
-          h:{id:"eric_hc",n:"Cañonazo Supremo",d:"El Cañonazo dispara tres abanicos de balas a la vez.",ic:"fan"}},
+          h:{id:"eric_hc",n:"Cañonazo Supremo",d:"El Cañonazo dispara balas gigantes que hacen más del doble de daño, en un abanico más ancho.",ic:"fan"}},
  trueno:{g:[{id:"tro_pulse",n:"Pulso estático",d:"Descarga a tu alrededor: daña y frena 1,5 s a los zombis cercanos.",ic:"pulse"},
             {id:"tro_rod",n:"Pararrayos",d:"Clava un pararrayos 5 s que electrocuta al zombi más cercano cada medio segundo.",ic:"rod"}],
           s:[{id:"tro_surge",n:"Sobretensión",d:"Cada 5.º golpe hace el doble de daño.",ic:"bolt2"},
@@ -236,10 +236,12 @@ function v26MatchReset(){var p=game&&game.player;V26.pl=p;V26.fx.length=0;V26.ta
   try{if(real&&s0>=c&&(p.super||0)<s0*0.5){V26.st.supers=(V26.st.supers|0)+1;if(p.v26&&p.v26.h&&V26.hyT<=0&&V26.meter<1)V26.meter=Math.min(1,V26.meter+0.2);
     if(V26.hyT>0)v26HyperSuper(p,ang!=null&&isFinite(ang)?ang:(p.aimAng||0));}}catch(e){}return r;};})();
 
-/* side fans of the hyper Cañonazo: half the pellets (x1.5 damage) to keep the bullet count (and raster cost) low */
-function v26SideFan(p,ang){var B=game.bullets,n0=B.length;fireCanonazo(p,ang);var k=0;for(var i=n0;i<B.length;i++){if((i-n0)%2===0){B[i].damage*=1.5;B[n0+k++]=B[i];}}B.length=n0+k;}
-function v26HyperSuper(p,ang){V26.st.hyperSupers++;v26Snd("v26_hyper_super",0.95);pushNova(p.x,p.y,14,420,0.45,"#d58cff");v26Burst(p.x,p.y,["#e1bee7","#c86bff","#ffffff"],18,260,0.5,5);var K=v26WaveK(),h=p.hero,i;
-  if(h==="classic"){v26Later(0.05,function(){if(typeof fireCanonazo==="function"){v26SideFan(p,ang-0.42);v26SideFan(p,ang+0.42);}});}
+/* hyper Cañonazo: the Super's own pellets become giant piercing pellets (x2.2 damage, x1.4 size, fan 1.8x wider; no pierce: extra hits cost frame time).
+   Same pellet count as a normal Super, so it costs the same to draw (v26.0 perf check). */
+function v26BigCannon(p,ang){var B=game.bullets,L0=(CFG.BULLET_LIFE||1.05)*(p.rangeMul||1)-0.03,i,b;for(i=B.length-1;i>=0&&i>=B.length-40;i--){b=B[i];if(!b||!b.cannon||b._v26||b.life<L0||(b.hit&&b.hit.size))continue;
+  b._v26=1;b.damage*=2.2;b.r*=1.4;var sp=Math.hypot(b.vx,b.vy),va=Math.atan2(b.vy,b.vx),d=Math.atan2(Math.sin(va-ang),Math.cos(va-ang)),na=ang+d*1.8;b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp;}}
+function v26HyperSuper(p,ang){V26.st.hyperSupers++;v26Snd("v26_hyper_super",0.95);pushNova(p.x,p.y,14,420,0.45,"#d58cff");v26Burst(p.x,p.y,["#e1bee7","#c86bff","#ffffff"],8,240,0.4,5);var K=v26WaveK(),h=p.hero,i;
+  if(h==="classic"){v26BigCannon(p,ang);}
   else if(h==="mr"){v26Later(0.06,function(){if(typeof fireFlameKnives==="function"){fireFlameKnives(p,ang+2.094);fireFlameKnives(p,ang-2.094);}});}
   else if(h==="trueno"){for(i=0;i<9;i++)v26Later(0.25+i*0.33,function(){var L=v26Near(p.x,p.y,280);if(!L.length)return;var z=L[(Math.random()*Math.min(4,L.length))|0].z;v26SkyBolt(z,26*K);});}
   else if(h==="gompa"){for(i=0;i<3;i++)v26Later(0.6+i*0.7,function(){pushNova(p.x,p.y,20,520,0.5,"#ffd54f");v26Aoe(p.x,p.y,165,30*K,300);shake(7);try{sfx("foot_heavy");}catch(e){}});}
@@ -284,7 +286,7 @@ function v26Gadget(){var p=game&&game.player;if(!p||!v26Real(p)||game.state!=="p
 function v26Tick(dt){if(!game||!game.player)return;var p=game.player;if(p!==V26.pl&&!p.isAlly&&!p.raAlly&&game.state==="playing"&&V26.pl&&V26.pl!==p)v26MatchReset();
   if(game.state!=="playing")return;p=V26.pl;if(!p)return;
   if(V26.cd>0)V26.cd=Math.max(0,V26.cd-dt);if(V26.doveCd>0)V26.doveCd-=dt;if(V26.flash>0)V26.flash-=dt;
-  if(V26.hyT>0){V26.hyT-=dt;if(Math.random()<dt*18)addParticle(p.x+rand(-14,14),p.y+rand(-6,6),Math.random()<0.5?"#c86bff":"#e1bee7",0.5,rand(-20,20),rand(-90,-50),rand(3,5),2);}
+  if(V26.hyT>0){V26.hyT-=dt;if(Math.random()<dt*9)addParticle(p.x+rand(-14,14),p.y+rand(-6,6),Math.random()<0.5?"#c86bff":"#e1bee7",0.5,rand(-20,20),rand(-90,-50),rand(3,5),2);}
   if(p.v26&&p.v26.s==="gompa_pump"&&game.time-V26.lastHurt>3&&p.hp>0&&p.hp<p.maxHp)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.02*dt);
   v26BuffTick(dt);
   for(var i=V26.tasks.length-1;i>=0;i--){var T=V26.tasks[i];T.t-=dt;if(T.t<=0){V26.tasks.splice(i,1);try{T.fn();}catch(e){}}}

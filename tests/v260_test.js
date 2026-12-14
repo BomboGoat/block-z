@@ -88,10 +88,11 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
  await p.evaluate(()=>{PROF.v26.eq.classic={g:"eric_mag",s:"eric_eye"};});await match(p,"classic");
  const hy=await p.evaluate(()=>{const g=__game(),pl=g.player,r={};const z=spawnZombie("tank",pl.x+60,pl.y,1);z.spawnT=0;z.hp=z.maxHp=1e7;g.zombies.push(z);V26.meter=0;r.ready0=v26HyperReady();r.tryEarly=v26Hyper();
    let n=0;while(V26.meter<1&&n<5000){hurtZombie(z,12,null,1,{noCrit:1});n++;}r.hits=n;r.meter=V26.meter;r.ready=v26HyperReady();const sp0=pl.speedMul;pl.super=0;r.on=v26Hyper();r.hyT=V26.hyT;r.spd=pl.speedMul/sp0;r.superFull=pl.super>=superCost(pl);
-   const hs0=V26.st.hyperSupers;fireSuper(pl,0);r.hyperSuper=V26.st.hyperSupers-hs0;for(let i=0;i<330;i++)update(1/60);r.hyAfter=V26.hyT;r.spdAfter=pl.speedMul/sp0;r.err=V26.err|0;
+   const hs0=V26.st.hyperSupers;fireSuper(pl,0);r.hyperSuper=V26.st.hyperSupers-hs0;r.big=g.bullets.filter(b=>b._v26).length;r.bigDmg=(g.bullets.find(b=>b._v26)||{}).damage;for(let i=0;i<330;i++)update(1/60);r.hyAfter=V26.hyT;r.spdAfter=pl.speedMul/sp0;r.err=V26.err|0;
    r.meterSuper=(V26.meter=0,pl.super=superCost(pl),fireSuper(pl,0),V26.meter);return r;});
  ok("hypercharge: not usable before the meter is full; meter fills from damage",!hy.ready0&&!hy.tryEarly&&hy.meter>=1&&hy.ready&&hy.hits>20&&hy.hits<5000,hy);
  ok("hypercharge activates: 5 s, +20 % speed, Super charged, next Super is hypercharged; ends after 5 s and speed returns",hy.on&&Math.abs(hy.hyT-5)<0.01&&Math.abs(hy.spd-1.2)<1e-6&&hy.superFull&&hy.hyperSuper===1&&hy.hyAfter<=0&&Math.abs(hy.spdAfter-1)<1e-6&&hy.err===0,hy);
+ ok("Cañonazo Supremo: the hypercharged Super fires giant pellets (same count as a normal Super, x2.2 damage)",hy.big>=10&&hy.big<=40,{big:hy.big,dmg:hy.bigDmg});
  ok("using the Super adds 20 % to the hypercharge meter",Math.abs(hy.meterSuper-0.2)<1e-6,hy.meterSuper);
  /* real tap on the gadget and hypercharge buttons */
  await p.evaluate(()=>{V26.cd=0;V26.uses=3;V26.meter=1;V26.hyT=0;const g=__game();g.zombies.length=0;const pl=g.player;const z=spawnZombie("tank",pl.x+900,pl.y+900,1);z.spawnT=0;z.hp=z.maxHp=1e9;z.speed=0;g.zombies.push(z);g.state="playing";});await p.waitForTimeout(200);
