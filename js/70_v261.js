@@ -136,7 +136,7 @@ function v261Card(track,n,R,w,h,st){var key=track+n+"|"+st+"|"+Math.round(w)+"x"
     else if(R.k==="tok"){var ti=typeof v26TokIcon==="function"?v26TokIcon(isz*0.8):null;if(ti)g.drawImage(ti,w/2-isz*0.4,cy-isz*0.4,isz*0.8,isz*0.8);else mText("⚡",w/2,cy,isz*0.6,"#fff","center","700",0);}
     else mText("👕",w/2,cy,isz*0.6,"#fff","center","700",0);
     var T=v261RTxt(R);v253T(T[0],w/2,h*0.72,11,w-8,"#ffffff","center","900");v253T(T[1],w/2,h*0.72+12,8,w-8,col,"center","900",0);
-    if(R.k==="skin"){var d=skinDef(R.hero,R.id);if(d)v253RarPill(w/2-24,4,d.rar,6.5,48);}
+    if(R.k==="skin"){var d=skinDef(R.hero,R.id);if(d){ctx.font=v232Font(6.5,"900");var pw=Math.min(w-8,ctx.measureText(RAR[d.rar].n.toUpperCase()).width+12);v253RarPill(w/2-pw/2,4,d.rar,6.5,w-8);}}
     if(st===2){g.fillStyle="rgba(6,4,12,0.45)";roundRect(g,0,0,w,h,11);g.fill();mText("✔",w/2,h*0.4,22,"#b9f6ca","center","900",3);}
     if(st===0||st===3){g.fillStyle="rgba(6,4,12,"+(st===3?0.5:0.38)+")";roundRect(g,0,0,w,h,11);g.fill();mText("🔒",w/2,h-12,11,"#fff","center","700",0);}
   });
@@ -243,7 +243,7 @@ function v261Showcase(x,y,w,h,t,P){var bg=V261.cache["sc|"+w+"x"+h];
     ctx.save();ctx.globalAlpha=e;ctx.translate(cx,fy+4+bob);ctx.scale(sc,sc);ctx.drawImage(im,-iw/2,-ih,iw,ih);ctx.restore();}
   else{skinWarm(S.hero,S.id);mText("…",cx,fy-h*0.2,20,"#fff","center","900",0);}
   ctx.restore();
-  v253T(v261HeroName(S.hero)+" "+S.name,cx,fy+16,12,w-12,"#ffffff","center","900");v253RarPill(cx-30,fy+25,S.rar,7,60);
+  v253T(v261HeroName(S.hero)+" "+S.name,cx,fy+16,12,w-12,"#ffffff","center","900");ctx.font=v232Font(7,"900");var pw2=Math.min(w-16,ctx.measureText(RAR[S.rar].n.toUpperCase()).width+12);v253RarPill(cx-pw2/2,fy+25,S.rar,7,w-16);
   v253T(own?"✔ ES TUYO · equípalo en HÉROES":"Nivel "+S.tier+" del pase · PLUS",cx,fy+46,7.5,w-12,own?"#b9f6ca":"#cfc6df","center","800",0);
   for(var d=0;d<V261_SKINS.length;d++){ctx.fillStyle=d===i?"#ffd54f":"rgba(255,255,255,0.3)";ctx.beginPath();ctx.arc(cx+(d-3)*10,fy+58,d===i?3.2:2.2,0,6.283);ctx.fill();}
   mHit("p2_show",x,y+30,w,h*0.6);
