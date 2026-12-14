@@ -108,7 +108,7 @@ function v26ClaimGift(){var P=v26P();if(P.gift!=="pending")return false;P.gift="
 var V26_SFX=["v26_gadget","v26_hyper_on","v26_hyper_super","v26_hyper_ready","v26_lvup","v26_unlock","v26_boom"];
 (function(){V26_SFX.forEach(function(k){SFX_FILES[k]="assets/sfx/"+k+".mp3";});
   function load(){audio.sfxRaw=audio.sfxRaw||{};V26_SFX.forEach(function(k){if(audio.sfxRaw[k]||(audio.sfxBuf&&audio.sfxBuf[k]))return;
-    fetch(SFX_FILES[k]+"?v=26.0").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx&&typeof decodeFetchedSfx==="function")decodeFetchedSfx();}}).catch(function(){});});}
+    fetch(SFX_FILES[k]+"?v=26.1").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx&&typeof decodeFetchedSfx==="function")decodeFetchedSfx();}}).catch(function(){});});}
   try{load();}catch(e){}})();
 function v26Snd(k,vol,rate){try{if(typeof playSfxBuf==="function"&&playSfxBuf(k,vol||0.8,rate||1)){V26.st["snd_"+k]=(V26.st["snd_"+k]|0)+1;return 1;}}catch(e){}return 0;}
 

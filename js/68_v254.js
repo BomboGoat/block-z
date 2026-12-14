@@ -17,7 +17,7 @@
 var V={phase:"gate",t0:0,t:0,lastD:0,pre:0,shown:0,taps:0,lastTap:0,jingle:0,sparks:[],ovf:0,ovfL:[],ovfK:{},
   outT0:0,readyT0:0,doneT:0,items:0,itemsDone:0,entered:0,how:"",skipped:0,snapSeen:0,fullT:0,edge:[],
   clk:"",perf0:0,lastT:0,lastCT:-1,lastCTp:0,stallP:0,tapP:0,waitP:0,gateP:0,animP:0,audP:0,syncMax:0,syncN:0,embers:[]};
-var T_SNAP=1.70,T_END=3.6,T_OUT=0.6,T_MAX=12,VQ="?v=26.0";
+var T_SNAP=1.70,T_END=3.6,T_OUT=0.6,T_MAX=12,VQ="?v=26.1";
 window.V256=V;
 function nowS(){return (typeof performance!=="undefined"?performance.now():Date.now())/1000;}
 function cl(x,a,b){return x<a?a:x>b?b:x;}
@@ -130,8 +130,8 @@ function artReady(){return allArt().every(function(im){return im.fin;});}
 function artOk(){var a=allArt(),n=0;a.forEach(function(im){if(iok(im))n++;});return n+"/"+a.length;}
 
 /* ---------------- background preload (starts behind the tap gate) ---------------- */
-var PRE_IMG=["assets/ui/menu-bg.webp?v=20","assets/ui/menu-wide.webp?v=26.0","assets/ui/lobby_bg.webp?v=20.3.1","assets/ui/lobby_fg.webp?v=20.3.1",
-  "assets/ui/ws1.webp","assets/ui/ws2.webp","assets/ui/ws3.webp","assets/ui/world_chest.webp?v=26.0","assets/env/arena_mini.webp?v=26.0","assets/spr/classic_f.webp"];
+var PRE_IMG=["assets/ui/menu-bg.webp?v=20","assets/ui/menu-wide.webp?v=26.1","assets/ui/lobby_bg.webp?v=20.3.1","assets/ui/lobby_fg.webp?v=20.3.1",
+  "assets/ui/ws1.webp","assets/ui/ws2.webp","assets/ui/ws3.webp","assets/ui/world_chest.webp?v=26.1","assets/env/arena_mini.webp?v=26.1","assets/spr/classic_f.webp"];
 V.keep=[];
 function preStart(){if(V.preOn)return;V.preOn=1;
   V.items=PRE_IMG.length;
