@@ -107,7 +107,7 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
    let hyp=null;if(gi===0){V26.meter=1;const on=v26Hyper();pl.super=superCost(pl);const hs=V26.st.hyperSupers;fireSuper(pl,0);for(let i=0;i<300;i++)update(1/60);hyp={on,hs:V26.st.hyperSupers-hs};}
    out.push({h,g:A.g[gi].id,used,dmg:Math.round(dmg),err:(V26.err|0)-e0,msg:V26.errMsg||"",hyp,st:g.state});}}return out;});
  const bad=all.filter(x=>!x.used||x.err||(x.hyp&&(!x.hyp.on||x.hyp.hs!==1)));
- ok("all 7 heroes × 2 gadgets + hypercharged Super run in a match without errors",all.length===14&&!bad.length,bad.length?bad:all.map(x=>x.g+":"+x.dmg));
+ ok("all heroes × 2 gadgets + hypercharged Super run in a match without errors",all.length>=14&&!bad.length,bad.length?bad:all.map(x=>x.g+":"+x.dmg));
  const dmgG=["eric_flash","tro_pulse","tro_rod","mr_ring","gompa_stomp","neizan_mine","wj_kick","pf_bread","pf_triple"];
  ok("damage gadgets deal damage",all.filter(x=>dmgG.includes(x.g)).every(x=>x.dmg>0),all.filter(x=>dmgG.includes(x.g)).map(x=>x.g+":"+x.dmg));
  await p._ctx.close();}
@@ -156,7 +156,7 @@ for(const [w,h] of [[915,412],[740,360]]){const p=await mk(b,w,h,errs);await boo
  await p.goto(BASE+"/index.html",{waitUntil:"networkidle"});await p.waitForTimeout(1500);
  const m=await p.evaluate(o=>{const a=JSON.parse(o.prof);menuGo("heroes");profSave();const bb=JSON.parse(localStorage.getItem("bz_profile"));const diff=[];for(const k of new Set([...Object.keys(a),...Object.keys(bb)]))if(JSON.stringify(a[k])!==JSON.stringify(bb[k]))diff.push(k);
    return {ver:BZ_VER,diff,coins:PROF.coins,gems:PROF.gems,skin:PROF.own["skin:classic:dorado"],eq:PROF.eq.skin.classic,wins:PROF.stats.wins,lv:HEROES.map(h=>__v260.level(h.id)),tok:Object.values(PROF.v26.tok).reduce((s,x)=>s+x,0),gift:PROF.v26.gift};},old);
- ok("migration 25.6 → 26.0: only the new v26 key is added; coins 2468, gems 135, skin, stats kept",old.ver==="25.6"&&m.ver===CURV&&m.diff.every(k=>k==="v26"||(CURV!=="26.0"&&(k==="pass"||k==="v261")))&&m.coins===2468&&m.gems===135&&m.skin===1&&m.eq==="dorado"&&m.wins===4,m);
+ ok("migration 25.6 → 26.0: only the new v26 key is added; coins 2468, gems 135, skin, stats kept",old.ver==="25.6"&&m.ver===CURV&&m.diff.every(k=>k==="v26"||(CURV!=="26.0"&&(k==="pass"||k==="v261"))||(+CURV>=27&&["v","worlds","pst","_migratedFrom10"].includes(k)))&&m.coins===2468&&m.gems===135&&m.skin===1&&m.eq==="dorado"&&m.wins===4,m);
  ok("migrated save: every hero level 1, 0 fichas, welcome gift pending (claimable)",m.lv.every(x=>x===1)&&m.tok===0&&m.gift==="pending",m);
  await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(1000);const m2=await p.evaluate(()=>({coins:PROF.coins,v26:!!PROF.v26,gift:PROF.v26.gift}));
  ok("migrated save survives a reload",m2.coins===2468&&m2.v26&&!e2.length,{m2,e2});await c.close();}

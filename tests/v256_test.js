@@ -5,7 +5,7 @@
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
 const fs=require("fs");const port=process.argv[2]||8761,out=process.argv[3]||"/tmp/v256t";fs.mkdirSync(out,{recursive:true});
 const URL0="http://127.0.0.1:"+port+"/index.html";
-const R=[];function ok(name,cond,info){R.push({name,ok:!!cond,info:info===undefined?"":info});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,300):""));}
+const CACHE="blockz-"+(process.env.BZVER||"25.6");const ARTOK=a=>{const m=/^(\d+)\/(\d+)$/.exec(a||"");return !!m&&m[1]===m[2]&&+m[2]>=16;};const R=[];function ok(name,cond,info){R.push({name,ok:!!cond,info:info===undefined?"":info});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,300):""));}
 const launch=()=>chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
 async function page(b,w,h,errs,reqs){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();
   p.on("pageerror",e=>errs.push(w+" pe:"+e.message));p.on("console",m=>{if(m.type()==="error")errs.push(w+" c:"+m.text().slice(0,200));});
@@ -40,7 +40,7 @@ for(const [w,h] of [[915,412],[740,360]]){
  await until(p,()=>__v256.state().artReady&&__v256.state().snd.buf,null,15000);await p.waitForTimeout(1200);
  let s=await st(p);await p.screenshot({path:out+"/"+w+"_0gate.jpg",type:"jpeg",quality:82});
  ok(w+" gate holds: intro not started, no sting playing, no menu music",s.phase==="gate"&&s.t===0&&s.jingle===0&&s.musicMode!=="menu",{ph:s.phase,t:s.t,j:s.jingle,mm:s.musicMode});
- ok(w+" preloads behind the gate: game art (heroes, horde, world strip) + sting decoded",s.art==="16/16"&&s.snd.buf&&s.snd.dur>4,{art:s.art,snd:s.snd});
+ ok(w+" preloads behind the gate: game art (horde, world strip; heroes only before v27) + sting decoded",ARTOK(s.art)&&s.snd.buf&&s.snd.dur>4,{art:s.art,snd:s.snd});
  const Lg=await luma(p);ok(w+" gate is a dark screen",Lg<20,Lg);
  await p.touchscreen.tap(w/2,h/2);
  await until(p,()=>__v256.state().t>0.05);s=await st(p);
@@ -53,7 +53,7 @@ for(const [w,h] of [[915,412],[740,360]]){
  ok(w+" scene lights up all at once on the hit (luma jump >= 3x)",L1>=L0*3&&L1>45,{pre:L0,post:L1});
  ok(w+" Bombo_Goat lettering lit (gold pixels in logo box)",g1.frac>0.07,g1);
  const rq=reqs.map(u=>u.replace(/^https?:\/\/[^/]+\//,""));
- ok(w+" background is real game art: world strip + hero + zombie sprites requested, no intro_bg.webp / old logo image",!rq.some(u=>/intro_bg|bombo_goat_logo/.test(u))&&rq.some(u=>/intro_worlds\.webp/.test(u))&&rq.some(u=>/classic_f_hd/.test(u))&&rq.some(u=>/z_tank_f/.test(u)),rq.filter(u=>/ui\/|spr\//.test(u)).slice(0,6));
+ ok(w+" background is real game art: world strip + hero + zombie sprites requested, no intro_bg.webp / old logo image",!rq.some(u=>/intro_bg|bombo_goat_logo/.test(u))&&rq.some(u=>/intro_worlds\.webp/.test(u))&&(rq.some(u=>/classic_f_hd/.test(u))||rq.some(u=>/w6_astronauta_f/.test(u)))&&rq.some(u=>/z_tank_f/.test(u)),rq.filter(u=>/ui\/|spr\//.test(u)).slice(0,6));
  s=await st(p);ok(w+" no audio/picture drift while running (max |picture - audio| <= 50 ms)",s.sync.driftMax<=50&&s.sync.n>30,s.sync);
  const shs0=await p.evaluate(()=>__sh.slice());
  ok(w+" preload reached 100%",await until(p,()=>__v256.state().shown>=1&&__v256.state().pre>=1,null,14000));
@@ -116,14 +116,14 @@ b=await launch();
 {const w=740,h=360;const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();const oe=[];
  p.on("pageerror",e=>oe.push("pe:"+e.message));p.on("console",m=>{if(m.type()==="error")oe.push("c:"+m.text().slice(0,160));});
  await p.goto(URL0+"?sw");
- const sw=await until(p,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-25.6"))return false;const c=await caches.open("blockz-25.6");for(const u of ["js/68_v254.js","assets/ui/intro_worlds.webp","assets/mus2/intro_bombo_goat.mp3","assets/spr/classic_f_hd.webp","assets/spr/pf_f.webp","assets/spr/wajallo_f.webp"])if(!(await c.match(u)))return false;return true;},null,30000);
- const keys=await p.evaluate(()=>caches.keys());ok("SW active, cache blockz-25.6 holds js/68_v254.js + intro_worlds + sting + hero sprites",sw,keys);
- const noOld=await p.evaluate(async()=>{const c=await caches.open("blockz-25.6");return !(await c.match("assets/ui/intro_bg.webp"));});ok("SW cache has no intro_bg.webp",noOld);
+ const sw=await until(p,async(CACHE)=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes(CACHE))return false;const c=await caches.open(CACHE);for(const u of ["js/68_v254.js","assets/ui/intro_worlds.webp","assets/mus2/intro_bombo_goat.mp3","assets/spr/classic_f_hd.webp","assets/spr/pf_f.webp","assets/spr/wajallo_f.webp"])if(!(await c.match(u)))return false;return true;},CACHE,30000);
+ const keys=await p.evaluate(()=>caches.keys());ok("SW active, cache "+CACHE+" holds js/68_v254.js + intro_worlds + sting + hero sprites",sw,keys);
+ const noOld=await p.evaluate(async(CACHE)=>{const c=await caches.open(CACHE);return !(await c.match("assets/ui/intro_bg.webp"));},CACHE);ok("SW cache has no intro_bg.webp",noOld);
  await p.waitForTimeout(1500);
  await ctx.setOffline(true);await p.reload();
  const g=await until(p,GATE,null,20000);await until(p,()=>__v256.state().snd.buf&&__v256.state().artReady,null,10000);
  await p.touchscreen.tap(w/2,h/2);await until(p,()=>__v256.state().t>0.05,null,5000);let s=await p.evaluate(()=>__v256.state());
- ok("offline: gate, then intro in sync with the cached sting",g&&s.art==="16/16"&&s.jingle===1&&Math.abs(s.sync.startDiff)<=50,s&&{art:s.art,sync:s.sync,how:s.how});
+ ok("offline: gate, then intro in sync with the cached sting",g&&ARTOK(s.art)&&s.jingle===1&&Math.abs(s.sync.startDiff)<=50,s&&{art:s.art,sync:s.sync,how:s.how});
  const rd=await until(p,()=>__v256.state().phase==="ready",null,20000);
  await p.touchscreen.tap(w/2,h*0.6);await p.waitForTimeout(800);
  ok("offline: reaches ready, tap enters the menu",rd&&await p.evaluate(()=>titleSplash===0&&__game().state==="title"));

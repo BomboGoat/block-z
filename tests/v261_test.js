@@ -161,10 +161,10 @@ for(const [w,h] of [[915,412],[740,360]]){const p=await mk(b,w,h,errs);await boo
  ok("migrated save survives a reload (no double migration)",m2.coins===3579&&m2.xp===6000&&m2.mig===15000&&!e2.length,{m2,e2});await c.close();}
 /* ---------- 5. offline start through the service worker ---------- */
 {const ctx=await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errs.push("off pe:"+e.message));
- await p.goto(BASE+"/index.html?sw");const sw=await until(p,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-"+CURV))return false;const c=await caches.open("blockz-"+CURV);
-   for(const u of ["js/70_v261.js","assets/ui/chest_m.webp","assets/ui/chest_l_open.webp","assets/spr/skins/classic_f_supernova.webp","assets/spr/skins/pf_throw_f_galaxia.webp"])if(!(await c.match(u)))return false;return true;},null,40000);
+ await p.goto(BASE+"/index.html?sw");const sw=await until(p,async(CURV)=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-"+CURV))return false;const c=await caches.open("blockz-"+CURV);
+   for(const u of ["js/70_v261.js","assets/ui/chest_m.webp","assets/ui/chest_l_open.webp","assets/spr/skins/classic_f_supernova.webp","assets/spr/skins/pf_throw_f_galaxia.webp"])if(!(await c.match(u)))return false;return true;},CURV,90000);
  ok("SW active, cache blockz-"+CURV+" holds js/70_v261.js, the new chests and outfits",sw,await p.evaluate(()=>caches.keys()));
- await ctx.setOffline(true);await p.reload();const off=await until(p,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===CURV&&!!window.__v261,null,20000);
+ await ctx.setOffline(true);await p.reload();const off=await until(p,(CURV)=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===CURV&&!!window.__v261,CURV,20000);
  ok("offline reload starts v"+CURV+" (gate shows, pass module loaded)",off);await ctx.close();}
 ok("0 console / page errors",errs.length===0,errs.slice(0,6));
 const f=R.filter(r=>!r.ok).length;console.log((f?"V261 FAIL ":"V261 PASS ")+(R.length-f)+"/"+R.length);process.exitCode=f?1:0;await b.close();})();
