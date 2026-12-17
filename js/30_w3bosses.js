@@ -6,7 +6,7 @@
      YOSHI INFERNAL (10)— Eric's dog, kidnapped by Korvath and possessed: 3 phases (lunges + fire barks; hellhound pups +
                           fire-trail dashes; enraged fireball novas + meteors)
    Story: a kidnap cinematic when a World 3 run starts, an entry + transformation cinematic at round 10, and after the
-   fight a purification cinematic, "¡TERCER MUNDO COMPLETADO!" and a "CONTINUARÁ…" card before the end screen.
+   fight a purification cinematic, "¡TERCER MUNDO COMPLETADO!" and a "¡RUMBO AL MUNDO 4!" card before the end screen.
    Only runs when WORLD.cur===3. */
 var W3B={fx:[],cine:null,story:null,reward:null,korv:null,doneTime:0};
 var W3_BOSS={
@@ -247,7 +247,7 @@ function w3AiYoshi(z,dt,p,dx,dy,d){
   if(z.bark2>0){z.bark2-=dt;if(z.bark2<=0){w3Sfx("w3_bark",0.8);w3bRing(z.x,z.y,300,150,z.damage,"#ffab40",1);}}
   if(z.nova2>0){z.nova2-=dt;if(z.nova2<=0){for(var m=0;m<14;m++)w3bBall(z.x,z.y-8,0.22+m*6.283/14,150,z.damage,1);}}
 }
-/* ---------- story: kidnap (run start), entry + transformation (round 10), victory + CONTINUARÁ ---------- */
+/* ---------- story: kidnap (run start), entry + transformation (round 10), victory + next-world card ---------- */
 var W3_LINES={
   kid:["¡Buen chico, Yoshi!","¡Este perro ahora es MÍO!","¡¡YOSHI!!"],
   ent:["¡Yoshi! ¡Ya voy!","Demasiado tarde… ¡Ahora es MÍO!","¡Acaba con él… si puedes!"],
@@ -387,7 +387,7 @@ function w3YoshiDefeated(z){
   if(typeof stopTruenoLaser==="function")stopTruenoLaser(p);if(typeof stopCombatLoops==="function")stopCombatLoops();
   W3B.korv={x:z.x,y:z.y-70,a:0,lift:0,ghost:1};
   W3B.cine={k:"win",t:0,bub:"",bubT:0,who:0,flash:0,pur:0};game.state="w3_cine";
-  try{startMusic("menu");}catch(e){} /* the new theme carries the reunion into CONTINUARÁ */
+  try{startMusic("menu");}catch(e){} /* the new theme carries the reunion into the next-world card */
   w3Sfx("w3_whimper",1);shake(12);
   w3GrantReward();
 }
@@ -442,7 +442,7 @@ function w3StoryEnd(){
     d.acc="#ff6d00";d.g=["#fff3e0","#ff6d00"];d.stroke="#2a0600";
     d.rows=[["💀","Bajas",""+(game.kills||0)],["⏱","Tiempo",mm+":"+(ss<10?"0":"")+ss],["🦸","Héroe",hero]];
     if(r){if(r.xp)d.rows.push(["✨","XP de cuenta","+"+fmtN(r.xp)]);if(r.coins)d.rows.push(["🪙","Monedas","+"+fmtN(r.coins)]);}
-    d.hint="CONTINUARÁ…  ·  Mundo 4 próximamente";
+    d.hint="¡Rumbo al Mundo 4: Reino de las Nubes!";
     var R=W3B.reward;d.rib=R?"🔥 BOTÍN DE YOSHI   "+(R.chest?"🌈 Cofre Asombroso   ":R.full?"(ranuras llenas)   ":"")+"💎 +"+R.gems+" gemas":(r&&r.lvUp?"⭐ ¡Cuenta nivel "+r.lvUp+"!":"");
     d.rainbow=!!(R&&R.chest);
     return d;
@@ -571,9 +571,9 @@ function w3DrawStory(){
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
   var t1=clamp((t-0.3)/0.5,0,1);if(t1>0){var fs1=Math.round(Math.min(30,SW*0.042)*1);ctx.globalAlpha=t1;ctx.font="900 "+fs1+"px system-ui";ctx.strokeStyle="#1a0400";ctx.lineWidth=6;ctx.strokeText("¡TERCER MUNDO COMPLETADO!",SW/2,SH*0.2);
     var g1=ctx.createLinearGradient(0,SH*0.2-fs1/2,0,SH*0.2+fs1/2);g1.addColorStop(0,"#ffffff");g1.addColorStop(1,"#ffb300");ctx.fillStyle=g1;ctx.fillText("¡TERCER MUNDO COMPLETADO!",SW/2,SH*0.2);}
-  var word="CONTINUARÁ…",t2=t-1.6;
+  var word="¡RUMBO AL MUNDO 4!",t2=t-1.6;
   if(t2>0){var n=Math.min(word.length,Math.floor(t2/0.11)+1),shown=word.slice(0,n),fs2=Math.round(Math.min(92,SH*0.24,SW*0.12)),pu=t2<0.4?1.15-0.15*(t2/0.4):1+0.015*Math.sin(t*2.5);
-    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";
+    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";var _fw=ctx.measureText(word).width;if(_fw>SW*0.88){fs2=Math.floor(fs2*SW*0.88/_fw);ctx.font="italic 900 "+fs2+"px Georgia,serif";}
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.45;ctx.drawImage(glowSpr("#ff6d00"),-fs2*3.2,-fs2*1.1,fs2*6.4,fs2*2.2);ctx.restore();
     ctx.strokeStyle="rgba(20,2,0,0.95)";ctx.lineWidth=12;var full=ctx.measureText(word).width,x0=-full/2,wNow=ctx.measureText(shown).width;ctx.textAlign="left";
     ctx.strokeText(shown,x0,0);var g2=ctx.createLinearGradient(0,-fs2*0.6,0,fs2*0.4);g2.addColorStop(0,"#fff8e1");g2.addColorStop(0.5,"#ff9100");g2.addColorStop(1,"#d50000");ctx.fillStyle=g2;ctx.fillText(shown,x0,0);

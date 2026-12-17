@@ -532,7 +532,7 @@ function menuGo(st){
   if(st!=="title"&&game.state==="title")MENU.parentOk=1;
   game.state=st;MENU.enterT=MENU.t;MENU.scroll=0;MENU.press=null;
   if(st==="heroes"){MENU.heroIdx=Math.max(0,HEROES.findIndex(function(h){return h.id===selectedHero;}));}
-  if(st==="credits"&&!MENU.credits){MENU.credits=["Cargando…"];try{var x=new XMLHttpRequest();x.onload=function(){MENU.credits=String(x.responseText||"").split(/\r?\n/);};x.open("GET","CREDITS.txt?v=26.1");x.send();}catch(e){}}
+  if(st==="credits"&&!MENU.credits){MENU.credits=["Cargando…"];try{var x=new XMLHttpRequest();x.onload=function(){MENU.credits=String(x.responseText||"").split(/\r?\n/);};x.open("GET","CREDITS.txt?v=27.0");x.send();}catch(e){}}
   if(typeof layoutMenuButtons==="function")layoutMenuButtons();
 }
 function drawMenuTitle(){
@@ -604,7 +604,7 @@ function drawLevels(){
       if(l.ice&&PROF.worlds&&PROF.worlds._w1doneNew){var nb=0.75+0.25*Math.sin(MENU.t*5);ctx.globalAlpha=ent*nb;ctx.fillStyle="#29b6f6";roundRect(ctx,cw-58,12,48,18,9);ctx.fill();mText("¡NUEVO!",cw-34,21,10,"#fff","center","900",0);ctx.globalAlpha=ent;}
       var tagW=74;ctx.fillStyle="#ff6d00";roundRect(ctx,cw/2-tagW/2,ch*0.93,tagW,16,8);ctx.fill();mText("JUGAR ▶",cw/2,ch*0.93+8,10,"#fff","center","900",0);
     }else{
-      var lockTxt=l.ice?"Completa el Mundo 1":"Próximamente",lw=l.ice?130:100;
+      var lockTxt=l.ice?"Completa el Mundo 1":"Bloqueado",lw=l.ice?130:100;
       ctx.fillStyle="rgba(255,255,255,0.12)";roundRect(ctx,cw/2-lw/2,ch*0.86,lw,22,11);ctx.fill();
       mText(lockTxt,cw/2,ch*0.86+11,l.ice?11:12,l.ice?"#9fd8ff":"#ffd54f","center","800",3);
     }
@@ -829,7 +829,7 @@ function menuAction(h){
   }
   if(st==="levels"){
     if(id==="l1"){ok();try{sfx("card");}catch(e){}game.state="select";game.selectIdx=Math.max(0,HEROES.findIndex(function(h){return h.id===selectedHero;}));layoutSelect();layoutMenuButtons();return;}
-    if(id==="l2"||id==="l3"){try{sfx("hurt");}catch(e){}menuToast("🔒 Próximamente","#ffd54f");return;}
+    if(id==="l2"||id==="l3"){try{sfx("hurt");}catch(e){}menuToast("🔒 Completa antes el mundo anterior","#ffd54f");return;}
   }
   if(st==="heroes"){
     if(id==="htab"){ok();MENU.heroIdx=h.data;MENU.previewSkin=null;return;}

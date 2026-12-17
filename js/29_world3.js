@@ -21,12 +21,12 @@ var W3_META={"w3_damned_f":{"file":"assets/spr/w3_damned_f.webp","w":205,"h":360
  "w3_korvath_f":{"file":"assets/spr/w3_korvath_f.webp","w":333,"h":446,"fx":0.49,"fy":0.992,"hx":0.988,"hy":0.77,"ex":0.423,"ey":0.222}};
 function w3LoadSpr(){
   if(W3.sprLoading)return;W3.sprLoading=1;
-  Object.keys(W3_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W3.spr[k]){W3.spr[k]=im;W3.nspr++;}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W3_META[k].file+"?v=26.1"+(tries?"&r="+tries:"");}go();});
+  Object.keys(W3_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W3.spr[k]){W3.spr[k]=im;W3.nspr++;}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W3_META[k].file+"?v=27.0"+(tries?"&r="+tries:"");}go();});
 }
 function w3LoadImg(){
   w3LoadSpr();
   if(W3.img||W3.imgLoading)return;W3.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W3.img=im;W3.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W3.imgLoading=0;};im.src="assets/env/inferno.webp?v=26.1"+(tries?"&r="+tries:"");}catch(e){W3.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W3.img=im;W3.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W3.imgLoading=0;};im.src="assets/env/inferno.webp?v=27.0"+(tries?"&r="+tries:"");}catch(e){W3.imgLoading=0;}}go();
 }
 function w3Ready(){return !!(W3.img&&W3.nspr>=Object.keys(W3_META).length&&typeof W3_DATA!=="undefined");}
 /* ---------- save: profile v8 (World 3, full statistics, player name), versioned with a backup ---------- */
@@ -536,7 +536,7 @@ var W3_BAKE=null;function w3BakeOne(){try{if(!audio.ctx)return 0;if(!audio.sfxBu
   /* bake the hell sounds one per frame during the 3-2-1 */
   var _mt=menuGameTick;menuGameTick=function(dt){_mt.apply(this,arguments);if(WORLD.cur===3&&game&&(game.state==="countdown"||game.state==="upgrade"))w3BakeOne();};
 })();
-/* ---------- level select: World 3 card + "Mundo 4 próximamente" ---------- */
+/* ---------- level select: World 3 card + "Mundo 4 bloqueado" ---------- */
 (function(){
   var _ma=menuAction;
   menuAction=function(h){
@@ -546,7 +546,7 @@ var W3_BAKE=null;function w3BakeOne(){try{if(!audio.ctx)return 0;if(!audio.sfxBu
       if(!w3Ready()){w3LoadImg();try{sfx("click");}catch(e){}menuToast("Cargando El Infierno…","#ff8a65");var n=0;(function wait(){if(w3Ready()){if(game&&game.state==="levels"&&!W3._autoGo){W3._autoGo=1;menuAction(h);W3._autoGo=0;}return;}if(++n<50)setTimeout(wait,200);})();return;}
       WORLD.sel=3;if(PROF.worlds._w2doneNew){delete PROF.worlds._w2doneNew;profSave();}try{sfx("click");sfx("card");}catch(e){}menuGo("heroes");MENU.heroMode="play";return;
     }
-    if(st==="levels"&&id==="l4"){try{sfx("hurt");}catch(e){}menuToast("🔒 Mundo 4 próximamente","#ffd54f");return;}
+    if(st==="levels"&&id==="l4"){try{sfx("hurt");}catch(e){}menuToast("🔒 Completa antes el Mundo 3","#ffd54f");return;}
     if(st==="levels"&&(id==="l1"||id==="l2"))W3.want=0;
     return _ma.apply(this,arguments);
   };
@@ -558,7 +558,7 @@ function drawLevels(){
   var L=[{id:"l1",name:"Mundo 1",sub:"La Isla",ok:1,img:(typeof WORLD!=="undefined"&&WORLD.w1Img)||W3.w1Img||ART.arena||GFX.arena,acc:"#b9f6ca",tag:"#ff6d00"},
     {id:"l2",name:"Mundo 2",sub:"El Lugar del Hielo",ok:w2ok?1:0,img:typeof WORLD!=="undefined"?WORLD.img:null,acc:"#b3e5fc",tag:"#0288d1",lock:"Completa el Mundo 1",isNew:PROF.worlds&&PROF.worlds._w1doneNew},
     {id:"l3",name:"Mundo 3",sub:"El Infierno",ok:w3ok?1:0,img:W3.img,acc:"#ffab91",tag:"#d50000",lock:"Completa el Mundo 2",isNew:PROF.worlds&&PROF.worlds._w2doneNew},
-    {id:"l4",name:"Mundo 4",sub:"???",ok:0,img:null,soon:1}];
+    {id:"l4",name:"Mundo 4",sub:"Reino de las Nubes",ok:0,img:null,soon:1}];
   if(typeof w2LoadImg==="function"&&!L[1].img&&w2ok)w2LoadImg();
   if(!W3.img&&w3ok)w3LoadImg();
   var fs=cw<150?0.85:1;
@@ -592,7 +592,7 @@ function drawLevels(){
       if(l.isNew){var nb=0.75+0.25*Math.sin(MENU.t*5);ctx.globalAlpha=ent*nb;ctx.fillStyle=l.tag;roundRect(ctx,cw-58,12,48,18,9);ctx.fill();mText("¡NUEVO!",cw-34,21,10,"#fff","center","900",0);ctx.globalAlpha=ent;}
       var tagW=74;ctx.fillStyle=l.tag;roundRect(ctx,cw/2-tagW/2,ch*0.915,tagW,16,8);ctx.fill();mText("JUGAR ▶",cw/2,ch*0.915+8,10,"#fff","center","900",0);
     }else{
-      var lockTxt=l.soon?"Próximamente":l.lock,lw=Math.min(cw-12,l.soon?100:128);
+      var lockTxt=l.soon?"Bloqueado":l.lock,lw=Math.min(cw-12,l.soon?100:128);
       ctx.fillStyle="rgba(255,255,255,0.12)";roundRect(ctx,cw/2-lw/2,ch*0.85,lw,22,11);ctx.fill();
       mText(lockTxt,cw/2,ch*0.85+11,(l.soon?11.5:10.5)*Math.min(1,lw/128+0.15),l.soon?"#ffd54f":"#ffccbc","center","800",3);
     }

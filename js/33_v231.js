@@ -17,11 +17,11 @@ var WS231_W=[
   {id:"l1",n:1,name:"Mundo 1",sub:"La Isla",tag:"Bosque y ruinas",c1:"#7cf29a",c2:"#1f8f4a",btn:["#66e07a","#2fb24a","#14602a"],mote:"leaf"},
   {id:"l2",n:2,name:"Mundo 2",sub:"El Lugar del Hielo",tag:"Nieve y cabañas",c1:"#9fe3ff",c2:"#1f74c4",btn:["#6fc8ff","#2c8ae0","#164f86"],mote:"snow",lock:"Completa el Mundo 1"},
   {id:"l3",n:3,name:"Mundo 3",sub:"El Infierno",tag:"Lava y demonios",c1:"#ffab70",c2:"#c4231a",btn:["#ff7a50","#d6331f","#7a150c"],mote:"ember",lock:"Completa el Mundo 2"},
-  {id:"l4",n:4,name:"Mundo 4",sub:"Próximamente",tag:"Un nuevo destino…",c1:"#cdb6ff",c2:"#5b3ab8",btn:null,mote:"star",soon:1}];
+  {id:"l4",n:4,name:"Mundo 4",sub:"Reino de las Nubes",tag:"Cielo y querubines",c1:"#cdb6ff",c2:"#5b3ab8",btn:null,mote:"star",soon:1}];
 /* card art: small portrait crops of each painted map (assets/ui/ws1-3.webp, precached), so locked worlds show their painting too */
 var WS231_IMG=[null,null,null];
 function ws231Img(i){
-  if(i<3){var im=WS231_IMG[i];if(!im){im=WS231_IMG[i]=new Image();im.src="assets/ui/ws"+(i+1)+".webp?v=26.1";}if(im.complete&&im.naturalWidth)return im;}
+  if(i<3){var im=WS231_IMG[i];if(!im){im=WS231_IMG[i]=new Image();im.src="assets/ui/ws"+(i+1)+".webp?v=27.0";}if(im.complete&&im.naturalWidth)return im;}
   return ws231ImgMap(i);}
 function ws231ImgMap(i){
   if(i===0)return (typeof WORLD!=="undefined"&&WORLD.w1Img)||(typeof W3!=="undefined"&&W3.w1Img)||(typeof ART!=="undefined"&&ART.arena)||(typeof GFX!=="undefined"&&GFX.arena)||null;
@@ -135,7 +135,7 @@ function ws231Card(i,x,y,cw,ch,fs,t){
       ws231Pips(cw/2,ty+46*fs,S.best,S.won,D.c1,cw*0.72);
       ws231Pill(cw/2,py,Math.min(cw-28,96*fs),24*fs,D.btn,"JUGAR ▶",12*fs);
     }else{
-      var lt=S.soon?"Próximamente":D.lock,lw=Math.min(cw-20,(S.soon?112:136)*fs);
+      var lt=S.soon?"Bloqueado":D.lock,lw=Math.min(cw-20,(S.soon?112:136)*fs);
       ctx.fillStyle="rgba(255,255,255,0.1)";roundRect(ctx,cw/2-lw/2,py-11*fs,lw,22*fs,11*fs);ctx.fill();
       ctx.strokeStyle="rgba(255,255,255,0.18)";ctx.lineWidth=1;roundRect(ctx,cw/2-lw/2,py-11*fs,lw,22*fs,11*fs);ctx.stroke();
       mText(lt,cw/2,py+0.5,10.5*fs,S.soon?"#ffd54f":"#ffccbc","center","800",3);
@@ -159,7 +159,7 @@ var V231M={tr:{
 /* loop lengths (s) come from report_v231/tools/make_loops.py (bar-aligned loop points, see CREDITS.txt) */
 function v231World(){return typeof WORLD!=="undefined"&&WORLD.cur===3?3:typeof WORLD!=="undefined"&&WORLD.cur===2?2:1;}
 function v231Fetch(k){var T=V231M.tr[k];if(!T||V231M.ab[k]||V231M.buf[k]||V231M.fetching[k])return;V231M.fetching[k]=1;
-  try{fetch("assets/mus2/"+T.f+".mp3?v=26.1").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){V231M.fetching[k]=0;V231M.ab[k]=ab;if(audio.beds&&audio.beds[k]&&audio.beds[k].wanted)v231Decode(k);}).catch(function(){V231M.fetching[k]=0;});}catch(e){V231M.fetching[k]=0;}}
+  try{fetch("assets/mus2/"+T.f+".mp3?v=27.0").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){V231M.fetching[k]=0;V231M.ab[k]=ab;if(audio.beds&&audio.beds[k]&&audio.beds[k].wanted)v231Decode(k);}).catch(function(){V231M.fetching[k]=0;});}catch(e){V231M.fetching[k]=0;}}
 function v231Keep(){/* which decoded buffers may stay: the playing/wanted ones + the next boss */
   var keep={},b=audio.beds||{};for(var k in V231M.tr)if(b[k]&&(b[k].wanted||b[k].src2))keep[k]=1;var nb=v231NextBoss();if(nb)keep[nb]=1;return keep;}
 function v231Decode(k){

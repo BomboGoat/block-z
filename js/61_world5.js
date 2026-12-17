@@ -12,12 +12,12 @@ function w5LoadSpr(){
   if(W5.sprLoading)return;W5.sprLoading=1;
   if(typeof w3LoadSpr==="function")w3LoadSpr(); /* Yoshi's sprites (story) */
   Object.keys(W5_META).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){if(!W5.spr[k]){W5.spr[k]=im;W5.nspr++;
-    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W5_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W5_META[k].file+"?v=26.1"+(tries?"&r="+tries:"");}go();});
+    if(typeof W3!=="undefined"&&!W3_META[k]){W3_META[k]=W5_META[k];W3.spr[k]=im;W3.nspr++;}}};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src=W5_META[k].file+"?v=27.0"+(tries?"&r="+tries:"");}go();});
 }
 function w5LoadImg(){
   w5LoadSpr();if(typeof pfLoad==="function")pfLoad();
   if(W5.img||W5.imgLoading)return;W5.imgLoading=1;
-  var tries=0;function go(){try{var im=new Image();im.onload=function(){W5.img=im;W5.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W5.imgLoading=0;};im.src="assets/env/jungle.webp?v=26.1"+(tries?"&r="+tries:"");}catch(e){W5.imgLoading=0;}}go();
+  var tries=0;function go(){try{var im=new Image();im.onload=function(){W5.img=im;W5.imgLoading=0;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);else W5.imgLoading=0;};im.src="assets/env/jungle.webp?v=27.0"+(tries?"&r="+tries:"");}catch(e){W5.imgLoading=0;}}go();
 }
 function w5Ready(){return !!(W5.img&&W5.nspr>=Object.keys(W5_META).length&&typeof W5_DATA!=="undefined");}
 /* ---------- save: profile v10 (Mundo 5), versioned with a backup ---------- */
@@ -469,7 +469,7 @@ var W5_MUS_LEN={w5:32.0,w5boss:24.0,w5final:24.0};
 /* ---------- level select: Capítulo 2 now holds two worlds (Reino de las Nubes + Jungla Tropical) ---------- */
 if(typeof WS231_W!=="undefined")WS231_W[4]={id:"l5",n:5,name:"Mundo 5",sub:"Jungla Tropical",tag:"Lianas y tótems",c1:"#d4ff8a",c2:"#1f7a3a",btn:["#9be86a","#3aa84a","#1d5e2a"],mote:"leaf",lock:"Completa el Mundo 4"};
 (function(){
-  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===4){var im=W5.mini;if(!im){im=W5.mini=new Image();im.src="assets/env/jungle_mini.webp?v=26.1";}if(im.complete&&im.naturalWidth)return im;return W5.img||null;}return _wi.apply(this,arguments);};}
+  if(typeof ws231Img==="function"){var _wi=ws231Img;ws231Img=function(i){if(i===4){var im=W5.mini;if(!im){im=W5.mini=new Image();im.src="assets/env/jungle_mini.webp?v=27.0";}if(im.complete&&im.naturalWidth)return im;return W5.img||null;}return _wi.apply(this,arguments);};}
   if(typeof ws231State==="function"){var _ws=ws231State;ws231State=function(i){if(i===4){var a=w5Unlocked(),s=PROF.worlds.w5||{};return {ok:a?1:0,won:(s.wins|0)>0?1:0,wins:s.wins|0,best:s.best|0,isNew:!!PROF.worlds._w4doneNew};}return _ws.apply(this,arguments);};}
 })();
 drawLevels=function(){
@@ -486,7 +486,7 @@ drawLevels=function(){
   var he=enterK(0),hy=y-hdr*0.55;ctx.save();ctx.globalAlpha=he;
   ws235Header(x0,cw*3+gap*2,hy,"CAPÍTULO 1",done+"/3 COMPLETADOS","#ffe08a","rgba(255,214,120,0.75)",fs,0);
   var x2=x0+cw*3+gap*2+sep,ok4=typeof w4Unlocked==="function"&&w4Unlocked(),d2=(ws231State(3).won?1:0)+(ws231State(4).won?1:0);
-  ws235Header(x2,c2w*2+gap,hy,"CAPÍTULO 2",ok4?d2+"/2 · MÁS MUNDOS PRONTO":null,ok4?"#bfe6ff":"#a9a6b4",ok4?"rgba(160,215,255,0.7)":"rgba(190,190,205,0.55)",fs,ok4?0:1);
+  ws235Header(x2,c2w*2+gap,hy,"CAPÍTULO 2",ok4?d2+"/2 COMPLETADOS":null,ok4?"#bfe6ff":"#a9a6b4",ok4?"rgba(160,215,255,0.7)":"rgba(190,190,205,0.55)",fs,ok4?0:1);
   var dx=x2-sep/2,dg=ctx.createLinearGradient(0,y,0,y+ch);dg.addColorStop(0,"rgba(255,255,255,0)");dg.addColorStop(0.5,"rgba(255,255,255,0.22)");dg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=dg;ctx.fillRect(dx-0.75,y+10,1.5,ch-20);
   ctx.restore();
   for(i=0;i<3;i++)ws231Card(i,x0+i*(cw+gap),y,cw,ch,fs,t);
