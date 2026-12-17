@@ -619,7 +619,7 @@ function w6CellDone(){
   var isNew=typeof troeUnlock==="function"?troeUnlock():0;
   if(isNew){game.banner="🔫 ¡TROE DESBLOQUEADO!";game.bannerT=2.6;try{sfx("level",0.8);}catch(e){}}
   try{if(typeof raSpawn==="function"&&game.player&&game.player.hero!=="troe"&&!(typeof RA!=="undefined"&&RA.spawned&&RA.spawned.troe))raSpawn("troe",C.x,C.y+8);}catch(e){}
-  game.message="Troe se une a la lucha. ¡A por Selenox!";game.messageTimer=2.6;
+  game.message="Troe se une a la lucha. ¡A por esa voz desconocida!";game.messageTimer=2.6;
 }
 /* ---- round 10: SELENOX ---- */
 function w6BossStart(){
