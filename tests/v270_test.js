@@ -24,7 +24,7 @@ async function start(p,w,hero){await p.evaluate(([w,hero])=>{try{createTitleStat
 const PE=String.raw`window.__pe=function(type,id,x,y){var r=canvas.getBoundingClientRect(),cx=r.left+x*r.width/SW,cy=r.top+y*r.height/SH;
   canvas.dispatchEvent(new PointerEvent(type,{pointerId:id,clientX:cx,clientY:cy,bubbles:true,cancelable:true,pointerType:"touch"}));};
  if(!window.__fireW){window.__fires=0;var _f=fireSuper;fireSuper=function(){window.__fires++;return _f.apply(this,arguments);};window.__fireW=1;}`;
-const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
+const BZV=process.env.BZVER||"27.0",BZVR=BZV.replace(".","\\.");const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
 (async()=>{const errs=[];const b=await launch();
 /* ---------- 0. static: no «Continuará» / «próximamente», no "Troy", versions, precache ---------- */
 {const files=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js")).map(f=>"js/"+f).concat(["index.html","sw.js","CREDITS.txt"]);
@@ -34,13 +34,13 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
  const sw=fs.readFileSync(path.join(ROOT,"sw.js"),"utf8"),idx=fs.readFileSync(path.join(ROOT,"index.html"),"utf8"),core=fs.readFileSync(path.join(ROOT,"js/01_core.js"),"utf8");
  const pre=JSON.parse(sw.match(/var PRE=(\[.*?\]);/s)[1]),miss=pre.filter(u=>u!=="./"&&!fs.existsSync(path.join(ROOT,u.split("?")[0])));
  const need=["js/71_w6map_data.js","js/72_world6.js","js/73_troe.js","js/74_v270.js","assets/env/moon.webp","assets/env/moon_mini.webp","assets/mus2/w6.mp3","assets/mus2/w6boss.mp3","assets/spr/troe_f.webp","assets/spr/troe_thead.webp","assets/spr/troe_tbase.webp","assets/spr/w6_selenox_f.webp","assets/spr/w6_cristal_f.webp"];
- ok("version 27.0: BZ_VER, BZ_PAGE_V, every ?v=, SW cache blockz-27.0",/var BZ_VER="27\.0"/.test(core)&&/BZ_PAGE_V="27\.0"/.test(idx)&&!/\?v=26\./.test(idx)&&/VER="blockz-27\.0"/.test(sw)&&files.every(f=>!/\?v=26\.1/.test(fs.readFileSync(path.join(ROOT,f),"utf8"))));
+ ok("version 27.0: BZ_VER, BZ_PAGE_V, every ?v=, SW cache blockz-27.0",new RegExp('var BZ_VER="'+BZVR+'"').test(core)&&new RegExp('BZ_PAGE_V="'+BZVR+'"').test(idx)&&!/\?v=26\./.test(idx)&&new RegExp('VER="blockz-'+BZVR+'"').test(sw)&&files.every(f=>!/\?v=26\.1/.test(fs.readFileSync(path.join(ROOT,f),"utf8"))));
  ok("SW precache lists every new W6 / Troe asset and every listed file exists",need.every(u=>pre.includes(u))&&miss.length===0,{missing:need.filter(u=>!pre.includes(u)),gone:miss.slice(0,5)});}
 const p=await mk(b,844,390,errs);
 /* ---------- 1. fresh profile: v11, W6 + Troe locked, intro without heroes ---------- */
 {await boot(p,BASE,844,390);await p.evaluate(PE);
  const m=await p.evaluate(()=>({ver:BZ_VER,v:PROF.v,w6:!!PROF.worlds.w6,w6u:w6Unlocked(),tu:troeUnlocked(),inHeroes:HEROES.some(h=>h.id==="troe"),name:(HEROES.find(h=>h.id==="troe")||{}).name}));
- ok("fresh save: profile v11 with worlds.w6, World 6 and Troe locked, Troe listed in HEROES as «Troe»",m.ver==="27.0"&&m.v===11&&m.w6&&!m.w6u&&!m.tu&&m.inHeroes&&m.name==="Troe",m);
+ ok("fresh save: profile v11 with worlds.w6, World 6 and Troe locked, Troe listed in HEROES as «Troe»",m.ver===BZV&&m.v===11&&m.w6&&!m.w6u&&!m.tu&&m.inHeroes&&m.name==="Troe",m);
  const src=fs.readFileSync(path.join(ROOT,"js/68_v254.js"),"utf8"),H=src.match(/var HEROES=(\[[^\n]*\]);/),Z=src.match(/var ZOMBIES=\[([\s\S]*?)\];/)[1];
  const worlds=["z_","w2_","w3_","w4_","w5_","w6_"].filter(k=>Z.includes('"'+k));
  ok("entry screen shows no heroes and a horde with zombies of all 6 worlds",H&&H[1]==="[]"&&worlds.length===6&&(Z.match(/_f"/g)||[]).length>=24,{heroes:H&&H[1],worlds});
@@ -132,7 +132,7 @@ await loadAll(p);
  for(let i=0;i<30&&await p.evaluate(()=>!(W6B.cell&&W6B.cell.done));i++){await p.touchscreen.tap(422,200);await p.waitForTimeout(350);}
  const c=await p.evaluate(()=>({done:W6B.cell&&W6B.cell.done,unl:troeUnlocked(),st:game.state}));
  ok("freeing the crystal prison unlocks Troe, who joins the fight",c.done&&c.unl,c);
- await p.evaluate(()=>__w6.boss());await until(p,()=>__game().state==="playing"&&__w6.state().boss,null,12000);
+ await p.evaluate(()=>__w6.boss());await until(p,()=>{if(__game().state==="td_dlg"&&typeof tdDlgEnd==="function")tdDlgEnd();return __game().state==="playing"&&__w6.state().boss;},null,12000);
  const ph=[];for(const f of [1,0.55,0.2]){await p.evaluate(f=>__w6.setHp(f),f);await p.waitForTimeout(4500);ph.push(await p.evaluate(()=>{const s=__w6.state().boss;return s&&s.ph;}));}
  await p.screenshot({path:out+"/w6_boss.png"});
  ok("Selenox: 3 phases with telegraphed attacks",ph[0]===1&&ph[1]===2&&ph[2]===3,ph);
@@ -161,10 +161,10 @@ await p._ctx.close();
  await q.reload({waitUntil:"networkidle"});await q.waitForTimeout(800);const m2=await q.evaluate(()=>({v:PROF.v,coins:PROF.coins}));ok("migrated save survives a reload",m2.v===11&&m2.coins===4321,m2);await c.close();}
 /* ---------- 7. offline start through the service worker ---------- */
 {const ctx=await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true});const q=await ctx.newPage();q.on("pageerror",e=>errs.push("off pe:"+e.message));
- await q.goto(BASE+"/index.html?sw");const sw=await until(q,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-27.0"))return false;const c=await caches.open("blockz-27.0");
-   for(const u of ["js/74_v270.js","js/72_world6.js","js/73_troe.js","assets/env/moon.webp","assets/spr/troe_f.webp","assets/spr/w6_selenox_f.webp"])if(!(await c.match(u)))return false;return true;},null,60000);
+ await q.goto(BASE+"/index.html?sw");const sw=await until(q,async(v)=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-"+v))return false;const c=await caches.open("blockz-"+v);
+   for(const u of ["js/74_v270.js","js/72_world6.js","js/73_troe.js","assets/env/moon.webp","assets/spr/troe_f.webp","assets/spr/w6_selenox_f.webp"])if(!(await c.match(u)))return false;return true;},BZV,60000);
  ok("SW active, cache blockz-27.0 holds the W6 / Troe scripts and art",sw,await q.evaluate(()=>caches.keys()));
- await ctx.setOffline(true);await q.reload();const off=await until(q,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER==="27.0"&&!!window.__v270&&!!window.__w6,null,20000);
+ await ctx.setOffline(true);await q.reload();const off=await until(q,(v)=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===v&&!!window.__v270&&!!window.__w6,BZV,20000);
  ok("offline reload starts v27.0",off);await ctx.close();}
 ok("0 console / page errors",errs.length===0,errs.slice(0,6));
 const f=R.filter(r=>!r.ok).length;console.log((f?"V270 FAIL ":"V270 PASS ")+(R.length-f)+"/"+R.length);process.exitCode=f?1:0;await b.close();})().catch(e=>{console.log("FATAL",e);process.exit(2);});

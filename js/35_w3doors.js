@@ -87,8 +87,8 @@ function tdDlgDraw(){
   var tx=hero?bx+16:bx+ph+22,tw=bw-ph-40;
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
   ctx.font="900 "+Math.round(Math.min(15,ph*0.18))+"px system-ui";ctx.fillStyle=L.col||(hero?"#4fc3ff":"#ff9e40");ctx.fillText((L.name||"").toUpperCase(),tx,by+26);
-  var fs=Math.round(Math.min(17,ph*0.2));ctx.font="600 "+fs+"px system-ui";ctx.fillStyle="#fff3e0";
-  var lines=tdWrap(L.txt.slice(0,Math.floor(D.ch)),tw),i;for(i=0;i<lines.length&&i<3;i++)ctx.fillText(lines[i],tx,by+30+fs*1.35*(i+1));
+  var fs=Math.round(Math.min(17,ph*0.2));ctx.font="600 "+fs+"px system-ui";while(fs>10&&tdWrap(L.txt,tw).length>3){fs--;ctx.font="600 "+fs+"px system-ui";}ctx.fillStyle="#fff3e0";
+  var lines=tdWrap(L.txt.slice(0,Math.floor(D.ch)),tw),i;for(i=0;i<lines.length&&i<3;i++)ctx.fillText(lines[i],tx,by+28+fs*1.28*(i+1));
   if(D.ch>=L.txt.length){var bl=0.5+0.5*Math.sin(D.t*6);ctx.globalAlpha=a*(0.5+0.5*bl);ctx.fillStyle="#ffd180";ctx.beginPath();var ax=hero?bx+bw-ph-22:bx+bw-18,ay=by+bh-14;ctx.moveTo(ax-6,ay-4);ctx.lineTo(ax+6,ay-4);ctx.lineTo(ax,ay+3);ctx.closePath();ctx.fill();ctx.globalAlpha=a;}
   var R=tdDlgSkipRect();ctx.fillStyle="rgba(0,0,0,0.55)";roundRect(ctx,R.x,R.y,R.w,R.h,8);ctx.fill();ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.lineWidth=1;roundRect(ctx,R.x,R.y,R.w,R.h,8);ctx.stroke();
   ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="center";ctx.fillText("SALTAR ▸▸",R.x+R.w/2,R.y+R.h/2+4);
