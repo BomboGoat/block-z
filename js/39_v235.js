@@ -9,7 +9,7 @@ var BELLSFX={tLast:-9,hLast:-9,lastT:-1,lastH:-1,st:{throw:0,hit:0,skip:0}};
   ks.forEach(function(k){SFX_FILES[k]="assets/sfx/"+k+".mp3";});
   function load(){audio.sfxRaw=audio.sfxRaw||{};
     ks.forEach(function(k){if(audio.sfxRaw[k]||(audio.sfxBuf&&audio.sfxBuf[k]))return;
-      fetch(SFX_FILES[k]+"?v=26.1").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx)decodeFetchedSfx();}}).catch(function(){});});}
+      fetch(SFX_FILES[k]+"?v=27.0").then(function(r){return r&&r.ok?r.arrayBuffer():null;}).then(function(ab){if(ab){audio.sfxRaw[k]=ab;if(audio.ctx)decodeFetchedSfx();}}).catch(function(){});});}
   try{load();}catch(e){}
 })();
 function bellPick(n,last){var v=(sfxRand()*n)|0;if(v===last)v=(v+1)%n;return v;}
@@ -37,7 +37,7 @@ window.__bell={stats:function(){return JSON.parse(JSON.stringify(BELLSFX.st));},
 
 /* ---------- WORLD SELECT (v23.5): chapters ----------
    "CAPÍTULO 1" header over the three playable worlds (same painted v23.1 cards, unlock rules untouched) and a
-   locked "CAPÍTULO 2 · PRÓXIMAMENTE" card: greyscale collage of the three paintings behind fog and chains with a
+   locked "CAPÍTULO 2" card: greyscale collage of the three paintings behind fog and chains with a
    padlock. It can't be entered: a tap shakes it, plays the UI error blip and shows a toast. The chapter-2 card
    is baked once per size into an offscreen canvas like the world cards (per frame: one bitmap + a few motes). */
 var WS235={bake:null,shakeT:-9};
@@ -124,12 +124,12 @@ function drawLevels(){
   ws235Padlock(c2w/2,ch*0.36,fs*(0.95+0.04*Math.sin(t*2)));
   var ty=ch*0.62;
   mText("Capítulo 2",c2w/2,ty,19*fs,"#c9c6d4","center","900",4);
-  mText("Nuevos mundos",c2w/2,ty+19*fs,12*fs,"#9d99aa","center","800",3);
-  mText("en camino…",c2w/2,ty+34*fs,10*fs,"#8a8698","center","700",3);
+  mText("Completa el",c2w/2,ty+19*fs,12*fs,"#9d99aa","center","800",3);
+  mText("Capítulo 1",c2w/2,ty+34*fs,10*fs,"#8a8698","center","700",3);
   var py=ch-26*fs,lw=Math.min(c2w-18,118*fs),q=0.75+0.25*Math.sin(t*2.4);
   ctx.fillStyle="rgba(255,255,255,0.08)";roundRect(ctx,c2w/2-lw/2,py-12*fs,lw,24*fs,12*fs);ctx.fill();
   ctx.strokeStyle="rgba(255,213,79,"+(0.35*q)+")";ctx.lineWidth=1.2;roundRect(ctx,c2w/2-lw/2,py-12*fs,lw,24*fs,12*fs);ctx.stroke();
-  mText("PRÓXIMAMENTE",c2w/2,py+0.5,10.5*fs,"#ffd54f","center","900",3);
+  mText("BLOQUEADO",c2w/2,py+0.5,10.5*fs,"#ffd54f","center","900",3);
   ctx.restore();ctx.globalAlpha=1;
   mHit("l4",x2,y,c2w,ch);
 }
@@ -138,7 +138,7 @@ function drawLevels(){
   menuAction=function(h){
     if(game&&game.state==="levels"&&h&&h.id==="l4"){
       WS235.shakeT=MENU.t;try{if(typeof v232Snd==="function")v232Snd("ui_error");}catch(e){}
-      menuToast("🔒 Capítulo 2: próximamente","#ffd54f");return;}
+      menuToast("🔒 Capítulo 2: completa antes el Capítulo 1","#ffd54f");return;}
     return _ma.apply(this,arguments);};
 })();
 window.__ws235={layout:function(){return {hits:MENU.hits.filter(function(h){return /^l\d$/.test(h.id);}).map(function(h){return {id:h.id,x:Math.round(h.x),y:Math.round(h.y),w:Math.round(h.w),h:Math.round(h.h)};}),st:game.state};}};

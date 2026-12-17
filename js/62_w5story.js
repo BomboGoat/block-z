@@ -9,7 +9,7 @@
      EMPERADOR JAGUAR (R10)         — Pirámide del Sol: obsidian club, pounces, shard rings, sun beams; three phases
    Story: the W4 rainbow portal throws the hero into the jungle; Yoshi's bark; the Emperador's taunt; three clues
    (rounds 2, 5, 7); boss dialogues; PF's rescue + backstory; the ending: Yoshi seen through the closing Portal del
-   Sol, PF joins the search -> CONTINUARÁ. All cinematics skippable once seen. Only runs when WORLD.cur===5. */
+   Sol, PF joins the search -> next-world card. All cinematics skippable once seen. Only runs when WORLD.cur===5. */
 var W5B={fx:[],cine:null,story:null,reward:null,post:null,clue:null,adds:0,addT:0,cocoon:null,dec:{},paws:null,portal:null,pfn:null};
 var W5_BOSS={
   gorila:{name:"GORILA ANCESTRAL",tag:"Puños de piedra, rugido de selva.",hp:1350,r:22,h:64,speed:70,dmg:13,H:2.55,spr:"w5_gorila_f",line:"¡UUUH-UUUH-AAAAH!",bab:"Uuuh uuuh aaah",pitch:58,mus:"b_jungla",scream:"w5b_gorila",fly:0},
@@ -72,7 +72,7 @@ if(typeof BANIM_CFG!=="undefined"){
 /* ---------- arena + boss spawning ---------- */
 var A5N={in:null,wait:null,trans:null,exitOpen:0,img:{},loading:0,beat:{},sp:[],shrink:1,spin:0,lift:0,alpha:1,arena:null};
 function a5On(){return typeof WORLD!=="undefined"&&WORLD.cur===5&&typeof W5A_DATA!=="undefined"&&typeof W5_DATA!=="undefined"&&!(typeof HELL!=="undefined"&&HELL.active);}
-function a5Load(){if(A5N.loading||typeof W5A_DATA==="undefined")return;A5N.loading=1;Object.keys(W5A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){A5N.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w5a_"+k+".webp?v=26.1";}go();});}
+function a5Load(){if(A5N.loading||typeof W5A_DATA==="undefined")return;A5N.loading=1;Object.keys(W5A_DATA).forEach(function(k){var tries=0;function go(){var im=new Image();im.onload=function(){A5N.img[k]=im;};im.onerror=function(){if(++tries<4)setTimeout(go,1500*tries);};im.src="assets/env/w5a_"+k+".webp?v=27.0";}go();});}
 function a5Totem(k){var T=W5_DATA.totems[k];return {x:T.px,y:T.py,tx:T.x,ty:T.y};}
 function a5Reset(){
   if(A5N.in&&typeof W5_DATA!=="undefined"){MAP_DATA=W5_DATA;if(W5.img&&typeof ART!=="undefined")ART.arena=W5.img;}
@@ -503,7 +503,7 @@ function w5StoryEnd(){
     d.acc="#c6ff00";d.g=["#ffffff","#aeea00"];d.stroke="#0f2a06";
     d.rows=[["💀","Bajas",""+(game.kills||0)],["⏱","Tiempo",mm+":"+(ss<10?"0":"")+ss],["🦸","Héroe",hero],["🐾","Pistas",(game.w5clues|0)+"/3"]];
     if(r){if(r.xp)d.rows.push(["✨","XP de cuenta","+"+fmtN(r.xp)]);if(r.coins)d.rows.push(["🪙","Monedas","+"+fmtN(r.coins)]);}
-    d.hint="CONTINUARÁ…  ·  Capítulo 2: más mundos próximamente";
+    d.hint="¡Rumbo al Mundo 6: Luna Remota!";
     var R=W5B.reward;d.rib=R?"🌿 BOTÍN DE LA JUNGLA   "+(R.chest?"🌈 Cofre Asombroso   ":R.full?"(ranuras llenas)   ":"")+"💎 +"+R.gems+" gemas"+(R.skin?"   🕊 Skin «Capitán Dorado»":""):(r&&r.lvUp?"⭐ ¡Cuenta nivel "+r.lvUp+"!":"");
     d.rainbow=!!(R&&R.chest);
     return d;
@@ -732,9 +732,9 @@ function w5DrawStory(){
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
   var t1=clamp((t-0.3)/0.5,0,1);if(t1>0){var fs1=Math.round(Math.min(30,SW*0.04));ctx.globalAlpha=t1;ctx.font="900 "+fs1+"px system-ui";ctx.strokeStyle="#06200a";ctx.lineWidth=6;ctx.strokeText("¡JUNGLA TROPICAL COMPLETADA!",SW/2,SH*0.2);
     var g1=ctx.createLinearGradient(0,SH*0.2-fs1/2,0,SH*0.2+fs1/2);g1.addColorStop(0,"#ffffff");g1.addColorStop(1,"#aeea00");ctx.fillStyle=g1;ctx.fillText("¡JUNGLA TROPICAL COMPLETADA!",SW/2,SH*0.2);}
-  var word="CONTINUARÁ…",t2=t-1.6;
+  var word="¡RUMBO AL MUNDO 6!",t2=t-1.6;
   if(t2>0){var n=Math.min(word.length,Math.floor(t2/0.11)+1),shown=word.slice(0,n),fs2=Math.round(Math.min(92,SH*0.24,SW*0.12)),pu=t2<0.4?1.15-0.15*(t2/0.4):1+0.015*Math.sin(t*2.5);
-    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";
+    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";var _fw=ctx.measureText(word).width;if(_fw>SW*0.88){fs2=Math.floor(fs2*SW*0.88/_fw);ctx.font="italic 900 "+fs2+"px Georgia,serif";}
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.4;ctx.drawImage(glowSpr("#c6ff00"),-fs2*3.2,-fs2*1.1,fs2*6.4,fs2*2.2);ctx.restore();
     ctx.strokeStyle="rgba(2,20,6,0.95)";ctx.lineWidth=12;var full=ctx.measureText(word).width,x0=-full/2;ctx.textAlign="left";
     ctx.strokeText(shown,x0,0);var g2=ctx.createLinearGradient(0,-fs2*0.6,0,fs2*0.4);g2.addColorStop(0,"#ffffff");g2.addColorStop(0.5,"#c6ff00");g2.addColorStop(1,"#ffb300");ctx.fillStyle=g2;ctx.fillText(shown,x0,0);

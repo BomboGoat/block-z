@@ -17,7 +17,7 @@
 var V={phase:"gate",t0:0,t:0,lastD:0,pre:0,shown:0,taps:0,lastTap:0,jingle:0,sparks:[],ovf:0,ovfL:[],ovfK:{},
   outT0:0,readyT0:0,doneT:0,items:0,itemsDone:0,entered:0,how:"",skipped:0,snapSeen:0,fullT:0,edge:[],
   clk:"",perf0:0,lastT:0,lastCT:-1,lastCTp:0,stallP:0,tapP:0,waitP:0,gateP:0,animP:0,audP:0,syncMax:0,syncN:0,embers:[]};
-var T_SNAP=1.70,T_END=3.6,T_OUT=0.6,T_MAX=12,VQ="?v=26.1";
+var T_SNAP=1.70,T_END=3.6,T_OUT=0.6,T_MAX=12,VQ="?v=27.0";
 window.V256=V;
 function nowS(){return (typeof performance!=="undefined"?performance.now():Date.now())/1000;}
 function cl(x,a,b){return x<a?a:x>b?b:x;}
@@ -116,12 +116,15 @@ return {draw:draw,aspect:aspect,B0:B0,LY:LY};
 function li(u){var im=new Image();im.onload=function(){im.ok=1;try{if(im.decode)im.decode().then(function(){im.fin=1;},function(){im.fin=1;});else im.fin=1;}catch(e){im.fin=1;}};
   im.onerror=function(){im.bad=1;im.fin=1;};im.src=u;return im;}
 function iok(im){return !!(im&&im.ok&&im.naturalWidth>0);}
-/* left -> right; Eric in the middle */
-var HEROES=[["wajallo","assets/spr/wajallo_f.webp",0.97],["mr","assets/spr/mr_f_hd.webp",1],["trueno","assets/spr/trueno_f_hd.webp",1],["classic","assets/spr/classic_f_hd.webp",1.07],
-  ["gompa","assets/spr/gompa_f_hd.webp",1.04],["neizan","assets/spr/neizan_f_hd.webp",1],["pf","assets/spr/pf_f.webp",0.97]];
-/* zombie horde: [sprite, x (0..1 of the safe width), depth 0 far .. 1 near, flip] */
-var ZOMBIES=[["z_tank_f",0.05,0.85,0],["w3_golem_f",0.12,0.3,0],["z_normal_f",0.19,0.95,0],["w5_gorila_f",0.27,0.0,0],["z_fast_f",0.38,0.02,0],
-  ["w2_brute_f",0.62,0.02,1],["z_exploder_f",0.73,0.0,1],["z_normal_f",0.81,0.95,1],["w3_hound_f",0.88,0.3,1],["z_tank_f",0.95,0.85,1]];
+/* v27.0: no heroes on the entry screen (adding a hero never needs a new intro): the whole horde of every world */
+var HEROES=[];
+/* zombie horde: [sprite, x (0..1 of the safe width), depth 0 far .. 2 near, flip] — every zombie type of Worlds 1-6 */
+var ZOMBIES=[["w5_gorila_f",0.05,0.0,0],["w3_behemot_f",0.15,0.08,0],["w4_grifo_f",0.26,0.02,0],["w2_brute_f",0.36,0.1,0],["w6_coloso_f",0.45,0.04,0],
+  ["w3_golem_f",0.55,0.06,1],["w4_gargola_f",0.64,0.0,1],["w5_jabali_f",0.74,0.1,1],["w2_thrower_f",0.84,0.03,1],["w6_lanzador_f",0.94,0.08,1],
+  ["z_tank_f",0.04,0.7,0],["w3_hound_f",0.13,0.6,0],["w4_arpia_f",0.23,0.66,0],["w5_rana_f",0.32,0.58,0],["w6_saltador_f",0.41,0.72,0],
+  ["z_spitter_f",0.59,0.6,1],["w2_skater_f",0.67,0.7,1],["w3_imp_f",0.76,0.58,1],["w4_duende_f",0.85,0.66,1],["w5_mono_f",0.95,0.72,1],
+  ["z_normal_f",0.07,1.55,0],["w2_walker_f",0.19,1.75,0],["w5_explorador_f",0.31,1.6,0],["w6_astronauta_f",0.43,1.85,0],
+  ["w6_cristal_f",0.57,1.85,1],["w3_damned_f",0.69,1.6,1],["w4_hincha_f",0.81,1.75,1],["z_fast_f",0.93,1.55,1]];
 var IMG={worlds:li("assets/ui/intro_worlds.webp"+VQ),h:{},z:{}};
 HEROES.forEach(function(h){IMG.h[h[0]]=li(h[1]);});
 ZOMBIES.forEach(function(z){if(!IMG.z[z[0]])IMG.z[z[0]]=li("assets/spr/"+z[0]+".webp");});
@@ -130,8 +133,8 @@ function artReady(){return allArt().every(function(im){return im.fin;});}
 function artOk(){var a=allArt(),n=0;a.forEach(function(im){if(iok(im))n++;});return n+"/"+a.length;}
 
 /* ---------------- background preload (starts behind the tap gate) ---------------- */
-var PRE_IMG=["assets/ui/menu-bg.webp?v=20","assets/ui/menu-wide.webp?v=26.1","assets/ui/lobby_bg.webp?v=20.3.1","assets/ui/lobby_fg.webp?v=20.3.1",
-  "assets/ui/ws1.webp","assets/ui/ws2.webp","assets/ui/ws3.webp","assets/ui/world_chest.webp?v=26.1","assets/env/arena_mini.webp?v=26.1","assets/spr/classic_f.webp"];
+var PRE_IMG=["assets/ui/menu-bg.webp?v=20","assets/ui/menu-wide.webp?v=27.0","assets/ui/lobby_bg.webp?v=20.3.1","assets/ui/lobby_fg.webp?v=20.3.1",
+  "assets/ui/ws1.webp","assets/ui/ws2.webp","assets/ui/ws3.webp","assets/ui/world_chest.webp?v=27.0","assets/env/arena_mini.webp?v=27.0","assets/spr/classic_f.webp"];
 V.keep=[];
 function preStart(){if(V.preOn)return;V.preOn=1;
   V.items=PRE_IMG.length;

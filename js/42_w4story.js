@@ -9,7 +9,7 @@
    Story: intro cinematic "ENCUENTRA A YOSHI" (Capítulo 2 title, the hero falls into the sky, Yoshi's far bark, glowing
    paw prints, Serafín's taunt), three clue pickups (rounds 2, 5, 7), boss dialogues, Wajallo's rescue, and the
    cliffhanger: the golden cage is empty, only Yoshi's collar remains and his paw prints lead up a rainbow portal…
-   CONTINUARÁ. All cinematics are skippable once seen. Only runs when WORLD.cur===4. */
+   the next-world card. All cinematics are skippable once seen. Only runs when WORLD.cur===4. */
 var W4B={fx:[],cine:null,story:null,reward:null,post:null,clue:null,adds:0,addT:0,cage:null,dec:{}};
 var W4_BOSS={
   grifo:{name:"GRIFO PUTREFACTO",tag:"Garras de tormenta, pico de muerte.",hp:1300,r:20,h:60,speed:72,dmg:13,H:2.4,spr:"w4_grifo_f",line:"¡KRRRAAAAAH!",bab:"Krrraaah",pitch:62,isle:"G",cx:178,cy:188,arena:"NIDO DEL GRIFO",mus:"b_cielo",scream:"w4b_grifo",fly:0},
@@ -421,7 +421,7 @@ function w4StoryEnd(){
     d.acc="#81d4fa";d.g=["#ffffff","#81d4fa"];d.stroke="#06203a";
     d.rows=[["💀","Bajas",""+(game.kills||0)],["⏱","Tiempo",mm+":"+(ss<10?"0":"")+ss],["🦸","Héroe",hero],["🐾","Pistas",(game.w4clues|0)+"/3"]];
     if(r){if(r.xp)d.rows.push(["✨","XP de cuenta","+"+fmtN(r.xp)]);if(r.coins)d.rows.push(["🪙","Monedas","+"+fmtN(r.coins)]);}
-    d.hint="CONTINUARÁ…  ·  Capítulo 2: más mundos próximamente";
+    d.hint="¡Rumbo al Mundo 5: Jungla Tropical!";
     var R=W4B.reward;d.rib=R?"☁️ BOTÍN DEL CIELO   "+(R.chest?"🌈 Cofre Asombroso   ":R.full?"(ranuras llenas)   ":"")+"💎 +"+R.gems+" gemas":(r&&r.lvUp?"⭐ ¡Cuenta nivel "+r.lvUp+"!":"");
     d.rainbow=!!(R&&R.chest);
     return d;
@@ -580,9 +580,9 @@ function w4DrawStory(){
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
   var t1=clamp((t-0.3)/0.5,0,1);if(t1>0){var fs1=Math.round(Math.min(30,SW*0.04));ctx.globalAlpha=t1;ctx.font="900 "+fs1+"px system-ui";ctx.strokeStyle="#041226";ctx.lineWidth=6;ctx.strokeText("¡REINO DE LAS NUBES COMPLETADO!",SW/2,SH*0.2);
     var g1=ctx.createLinearGradient(0,SH*0.2-fs1/2,0,SH*0.2+fs1/2);g1.addColorStop(0,"#ffffff");g1.addColorStop(1,"#81d4fa");ctx.fillStyle=g1;ctx.fillText("¡REINO DE LAS NUBES COMPLETADO!",SW/2,SH*0.2);}
-  var word="CONTINUARÁ…",t2=t-1.6;
+  var word="¡RUMBO AL MUNDO 5!",t2=t-1.6;
   if(t2>0){var n=Math.min(word.length,Math.floor(t2/0.11)+1),shown=word.slice(0,n),fs2=Math.round(Math.min(92,SH*0.24,SW*0.12)),pu=t2<0.4?1.15-0.15*(t2/0.4):1+0.015*Math.sin(t*2.5);
-    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";
+    ctx.save();ctx.translate(SW/2,SH*0.48);ctx.scale(pu,pu);ctx.font="italic 900 "+fs2+"px Georgia,serif";var _fw=ctx.measureText(word).width;if(_fw>SW*0.88){fs2=Math.floor(fs2*SW*0.88/_fw);ctx.font="italic 900 "+fs2+"px Georgia,serif";}
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=0.4;ctx.drawImage(glowSpr("#4fc3f7"),-fs2*3.2,-fs2*1.1,fs2*6.4,fs2*2.2);ctx.restore();
     ctx.strokeStyle="rgba(2,10,30,0.95)";ctx.lineWidth=12;var full=ctx.measureText(word).width,x0=-full/2;ctx.textAlign="left";
     ctx.strokeText(shown,x0,0);var g2=ctx.createLinearGradient(0,-fs2*0.6,0,fs2*0.4);g2.addColorStop(0,"#ffffff");g2.addColorStop(0.5,"#81d4fa");g2.addColorStop(1,"#7c4dff");ctx.fillStyle=g2;ctx.fillText(shown,x0,0);

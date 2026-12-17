@@ -172,7 +172,7 @@ function v22EndData(kind){
     d.acc=w2d?"#4fc3f7":"#ffb300";d.g=w2d?["#ffffff","#4fc3f7"]:["#fff59d","#ffb300"];d.stroke=w2d?"#021226":"#1a0f00";
     d.rows=[["💀","Bajas",""+(game.kills||0)],["⏱","Tiempo",mm+":"+(ss<10?"0":"")+ss],["🦸","Héroe",hero]];
     if(!w2d)d.rows.push(["⚡","Megapoder",p.mega&&typeof MEGA!=="undefined"&&MEGA[p.mega]?MEGA[p.mega].n:"—"]);
-    d.hint=w2d?"Mundo 3 próximamente":"¡Mundo 2 desbloqueado: El Lugar del Hielo!";
+    d.hint=w2d?"¡Mundo 3 desbloqueado: El Infierno!":"¡Mundo 2 desbloqueado: El Lugar del Hielo!";
   }
   if(r){if(r.xp)d.rows.push(["✨","XP de cuenta","+"+fmtN(r.xp)]);if(r.coins)d.rows.push(["🪙","Monedas","+"+fmtN(r.coins)]);}
   /* boss loot ribbon */
@@ -217,7 +217,7 @@ function v22DrawEnd(kind){
   e=v22Ease(t,0.85);
   if(D.hint&&e>0){ctx.globalAlpha=e*(0.75+0.25*Math.sin(t*3));mText(D.hint,G.cx,G.hintY,Math.round(12*k),"#ffcc80","center","italic 800",2.5);}
   ctx.globalAlpha=e;
-  for(i=0;i<menuBtns.length;i++){var b=menuBtns[i],pri=b.id==="again"||b.id==="retry"||b.id==="play";
+  for(i=0;i<menuBtns.length;i++){var b=menuBtns[i],pri=b.id==="next"||((b.id==="again"||b.id==="retry"||b.id==="play")&&!(typeof bzHasNext==="function"&&bzHasNext()));
     if(typeof v232EndBtn==="function"){v232EndBtn(b,pri,v22FitFont(b.label,Math.round(15*Math.min(1.05,k+0.1)),b.w-16,"900"));continue;}
     ctx.fillStyle="rgba(0,0,0,0.35)";roundRect(ctx,b.x+1,b.y+3,b.w,b.h,12);ctx.fill();
     if(pri){var bg=ctx.createLinearGradient(0,b.y,0,b.y+b.h);bg.addColorStop(0,"#ffd54f");bg.addColorStop(1,"#ff9800");ctx.fillStyle=bg;}else ctx.fillStyle="rgba(255,255,255,0.12)";
