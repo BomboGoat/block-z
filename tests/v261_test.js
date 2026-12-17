@@ -6,7 +6,7 @@
    26.0 keeps everything, offline SW start, UI unclipped at 915x412 and 740x360, 0 console/page errors. */
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
 const fs=require("fs");const port=process.argv[2]||8971,oldPort=process.argv[3]||8981,out=process.argv[4]||"/tmp/v261t";fs.mkdirSync(out,{recursive:true});
-const R=[];function ok(name,cond,info){R.push({name,ok:!!cond});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,360):""));}
+const CURV=process.env.BZVER||"26.1";const R=[];function ok(name,cond,info){R.push({name,ok:!!cond});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,360):""));}
 const launch=()=>chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
 async function mk(b,w,h,errs){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();
   p.on("pageerror",e=>errs.push(w+" pe:"+e.message));p.on("console",m=>{if(m.type()==="error")errs.push(w+" c:"+m.text().slice(0,200));});p._ctx=ctx;return p;}
@@ -22,7 +22,7 @@ const BASE="http://127.0.0.1:"+port,OLD="http://127.0.0.1:"+oldPort;
  const m=await p.evaluate(()=>{const F=__v261.FREE,P=__v261.PAID,TF=__v261.totals(F),TP=__v261.totals(P);const sk=P.filter(r=>r.k==="skin");
    return {ver:BZ_VER,nF:F.length,nP:P.length,tiers:PASS_TIERS,xp:PASS_TIER_XP,TF,TP,sk:sk.map(r=>r.hero+":"+r.id),last:P[59],heroes:[...new Set(sk.map(r=>r.hero))].length,
      rar:sk.map(r=>skinDef(r.hero,r.id).rar),plus:__v261.state().plus,freeSkin:F.filter(r=>r.k==="skinr").length};});
- ok("BZ_VER is 26.1",m.ver==="26.1",m.ver);
+ ok("BZ_VER is "+CURV,m.ver===CURV,m.ver);
  ok("pass: 60 tiers × 2 tracks, 300 XP per tier",m.nF===60&&m.nP===60&&m.tiers===60&&m.xp===300,m);
  ok("PLUS track holds the 7 exclusive outfits (one per hero, Épica/Legendaria), Legendaria Eric Supernova at the final tier",m.sk.length===7&&m.heroes===7&&m.last.k==="skin"&&m.last.id==="supernova"&&m.rar.every(r=>r==="epica"||r==="legendaria")&&skinRar(m),m);
  function skinRar(m){return m.rar.filter(r=>r==="legendaria").length===2;}
@@ -154,17 +154,17 @@ for(const [w,h] of [[915,412],[740,360]]){const p=await mk(b,w,h,errs);await boo
  const m=await p.evaluate(o=>{const a=JSON.parse(o.prof);menuGo("pass");profSave();const bb=JSON.parse(localStorage.getItem("bz_profile"));const diff=[];for(const k of new Set([...Object.keys(a),...Object.keys(bb)]))if(JSON.stringify(a[k])!==JSON.stringify(bb[k]))diff.push(k);
    return {ver:BZ_VER,diff,coins:PROF.coins,gems:PROF.gems,own:JSON.stringify(PROF.own)===JSON.stringify(a.own),eq:JSON.stringify(PROF.eq)===JSON.stringify(a.eq),v26:JSON.stringify(PROF.v26)===JSON.stringify(a.v26),claimed:JSON.stringify(PROF.pass.claimed)===JSON.stringify(a.pass.claimed),
      xp:PROF.pass.xp,mig:PROF.v261.mig,legacy:v261Legacy(),tier:passTier(),lv:__v260.level("classic"),pieces:JSON.stringify(PROF.pieces)===JSON.stringify(a.pieces),miss:JSON.stringify(PROF.miss)===JSON.stringify(a.miss)};},old);
- ok("migration 26.0 → 26.1: coins 3579, gems 246, outfits, equipped, levels/fichas/abilities (v26), old pass claims, pieces kept",old.ver==="26.0"&&m.ver==="26.1"&&m.coins===3579&&m.gems===246&&m.own&&m.eq&&m.v26&&m.claimed&&m.pieces&&m.lv===7,m);
- ok("only v261 is added and the pass key moves to the new season (old XP 15000 recorded, 6000 carried = tier 20)",m.diff.every(k=>k==="v261"||k==="pass"||k==="miss")&&m.mig.oldXp===15000&&m.mig.carried===6000&&m.xp===6000&&m.tier===20,{diff:m.diff,mig:m.mig,xp:m.xp});
+ ok("migration 26.0 → 26.1: coins 3579, gems 246, outfits, equipped, levels/fichas/abilities (v26), old pass claims, pieces kept",old.ver==="26.0"&&m.ver===CURV&&m.coins===3579&&m.gems===246&&m.own&&m.eq&&m.v26&&m.claimed&&m.pieces&&m.lv===7,m);
+ ok("only v261 is added and the pass key moves to the new season (old XP 15000 recorded, 6000 carried = tier 20)",m.diff.every(k=>k==="v261"||k==="pass"||k==="miss"||(CURV!=="26.1"&&["v","worlds","pst","_migratedFrom10"].includes(k)))&&m.mig.oldXp===15000&&m.mig.carried===6000&&m.xp===6000&&m.tier===20,{diff:m.diff,mig:m.mig,xp:m.xp});
  ok("old pass tiers 7 and 33 (reached, never claimed) are offered as leftovers",JSON.stringify(m.legacy)==="[7,33]",m.legacy);
  await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(1000);const m2=await p.evaluate(()=>({coins:PROF.coins,xp:PROF.pass.xp,mig:PROF.v261.mig.oldXp}));
  ok("migrated save survives a reload (no double migration)",m2.coins===3579&&m2.xp===6000&&m2.mig===15000&&!e2.length,{m2,e2});await c.close();}
 /* ---------- 5. offline start through the service worker ---------- */
 {const ctx=await b.newContext({viewport:{width:915,height:412},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errs.push("off pe:"+e.message));
- await p.goto(BASE+"/index.html?sw");const sw=await until(p,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-26.1"))return false;const c=await caches.open("blockz-26.1");
+ await p.goto(BASE+"/index.html?sw");const sw=await until(p,async()=>{if(!navigator.serviceWorker.controller)return false;const k=await caches.keys();if(!k.includes("blockz-"+CURV))return false;const c=await caches.open("blockz-"+CURV);
    for(const u of ["js/70_v261.js","assets/ui/chest_m.webp","assets/ui/chest_l_open.webp","assets/spr/skins/classic_f_supernova.webp","assets/spr/skins/pf_throw_f_galaxia.webp"])if(!(await c.match(u)))return false;return true;},null,40000);
- ok("SW active, cache blockz-26.1 holds js/70_v261.js, the new chests and outfits",sw,await p.evaluate(()=>caches.keys()));
- await ctx.setOffline(true);await p.reload();const off=await until(p,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER==="26.1"&&!!window.__v261,null,20000);
- ok("offline reload starts v26.1 (gate shows, pass module loaded)",off);await ctx.close();}
+ ok("SW active, cache blockz-"+CURV+" holds js/70_v261.js, the new chests and outfits",sw,await p.evaluate(()=>caches.keys()));
+ await ctx.setOffline(true);await p.reload();const off=await until(p,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===CURV&&!!window.__v261,null,20000);
+ ok("offline reload starts v"+CURV+" (gate shows, pass module loaded)",off);await ctx.close();}
 ok("0 console / page errors",errs.length===0,errs.slice(0,6));
 const f=R.filter(r=>!r.ok).length;console.log((f?"V261 FAIL ":"V261 PASS ")+(R.length-f)+"/"+R.length);process.exitCode=f?1:0;await b.close();})();

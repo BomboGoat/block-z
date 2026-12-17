@@ -298,7 +298,7 @@ function w6StreakSpr(){return w6Stamp("st",96,8,function(g){var gr=g.createLinea
 /* ---------- custom-drawn creatures: one painting each + low-gravity gait / squash / tilt ---------- */
 function w6DrawZ(z){
   var key=z.w6+"_f",im=W6.spr[key],M=W6_META[key];if(!im||!M)return 0;
-  var sc=layout.scale,t=game.time||0,s=toScreen(z.x,z.y),base=31*sc*(CFG.CHAR||1)*(W6Z.H[z.w6]||1)*(z.elite?1.08:1);
+  var sc=layout.scale,t=game.time||0,s=toScreen(z.x,z.y),base=31*sc*(CFG.CHAR||1)*(W6Z.H[z.w6]||1)*(z.w6elite?1.4:z.elite?1.08:1);
   var a=z.dying?clamp(z.deathT*2,0,1):1,sp=z.spawnT>0?clamp(1-z.spawnT/0.65,0,1):1,face=Math.cos(z.aimAng||0)<0?-1:1,lift=(z.lift||0),sx=1,sy=1,rot=0,an=z.anim||0,mv=Math.min(1,Math.hypot(z.vx||0,z.vy||0)/20+0.4),ph=z.ph6||0;
   if(z.w6==="w6_astronauta"){var g1=Math.sin(an*1.1+ph);rot=g1*0.06*mv;lift+=(0.5+0.5*Math.sin(an*1.1+ph))*4*mv;sy=1+0.025*Math.abs(g1);}
   else if(z.w6==="w6_saltador"){var g2=Math.sin(an*2.2+ph);lift+=Math.abs(g2)*3*mv;rot=g2*0.08;if(z.hpW>0){sy=0.78;sx=1.14;}else if(z.hpT>0){sy=1.1;sx=0.92;rot=0.18;}}
@@ -579,6 +579,14 @@ function w6IntEnd(){
   try{startMusic("play");}catch(e){}
 }
 /* ---- round 6: Troe sealed in a crystal ---- */
+
+/* lunar elites (rounds 3 and 8): a bigger, tougher version of a W6 zombie with a warning banner */
+function w6EliteSpawn(types){var p=game.player,n=0;
+  types.forEach(function(t,i){var a=Math.random()*6.283,s=w3SpotNear(p.x+Math.cos(a)*190,p.y+Math.sin(a)*140,0,90,16)||w3SpotNear(p.x,p.y,120,260,16);if(!s)return;
+    var z=spawnZombie(t,s.x,s.y,game.wave);z.hp=z.maxHp=Math.round(z.maxHp*(t==="tank"?4.2:3.2));z.r=Math.round((z.r||14)*1.25);z.h=(z.h||40)*1.35;z.w6elite=1;z.damage=Math.round((z.damage||10)*1.3);
+    game.zombies.push(z);n++;w6Ring(s.x,s.y,160,70,0,"#ce93d8",0);});
+  if(n){game.banner=n>1?"⚠️ ¡ÉLITES LUNARES!":"⚠️ ¡UN COLOSO ALFA SE ACERCA!";game.bannerT=2.2;w6Sfx("w6_roar",0.55,1.15);shake(4);}
+}
 function w6CellSpawn(){
   var p=game.player;if(W6B.cell)return;
   if(p&&p.hero==="troe"){game.message=W6_LINES.troeSelf;game.messageTimer=3;return;}
@@ -760,9 +768,12 @@ function w6StoryEnd(){
   var _bc=beginCombat;
   beginCombat=function(){
     if(w6On()&&w6Ready()&&(game.wave|0)===9){w6BossStart();return;}
-    var r=_bc.apply(this,arguments);
-    if(w6On()&&w6Ready()&&(game.wave|0)===5)w6CellSpawn();
-    return r;
+    /* the W1 mid-bosses (Coloso / Ícaro / Gorgona) never come to the Moon: rounds 3 and 8 bring lunar elites, round 6 the crystal prison */
+    if(w6On()&&w6Ready()&&((game.wave|0)===2||(game.wave|0)===5||(game.wave|0)===7)){var p=game.player,w=game.wave|0;
+      p.invuln=Math.max(p.invuln||0,0.9);game.state="playing";game.spawnTimer=0.5;game.graceT=1.4;game.bossSpawned=1;
+      if(w===5)w6CellSpawn();else w6EliteSpawn(w===2?["tank"]:["tank","spitter"]);
+      return;}
+    return _bc.apply(this,arguments);
   };
   var _umb=updateMiniBoss;updateMiniBoss=function(z,dt){if(z&&z.w6b)return w6bUpdate(z,dt);return _umb.apply(this,arguments);};
   var _ath=artTargetH;artTargetH=function(look,sc){if(look&&look.kind==="w6b")return 31*sc*(CFG.CHAR||1)*W6_BOSS.H;return _ath.apply(this,arguments);};

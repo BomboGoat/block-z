@@ -1,7 +1,7 @@
 /* v27.0 — glue for the Block Z 27.0 release (t219u–t221u):
    1) Troe's v26 progression: 2 gadgets, 2 star powers, 1 hypercharge (+ glyphs, ally/rescue, hero card, sprites)
    2) seamless world chaining: the level-done screen of Worlds 1-5 gets «Siguiente mundo ▶», which goes straight
-      into the next world with the same hero (no more «Continuará» / «próximamente» anywhere)
+      into the next world with the same hero (the old "to be continued / coming soon" end cards are gone for good)
    3) controls: one pointer manager that owns the exact pointerIds of the joystick and the Super stick.
       Root causes of the "stuck" joystick / Super / gadget (see report_v270/NOTES.md):
         a) pointerup was routed to the menu when the state changed mid-press, so input.joy / input.super stayed 1;
@@ -197,7 +197,7 @@ function v270Knob(r,col){return v270Spr("knob"+col,r*2+12,function(g){
   g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle="rgba(10,20,35,0.55)";g.lineWidth=1.4;g.stroke();
   g.strokeStyle="rgba(255,255,255,0.7)";g.lineWidth=1.2;g.beginPath();g.arc(0,0,r*0.55,3.6,5.2);g.stroke();});}
 function v270Icon(kind,s){return v270Spr("ic_"+kind,s,function(g,h){
-  if(kind==="turret"){g.scale(s/60,s/60);g.translate(-3,2);v270Glyph(g,"tmini",26);return;}
+  if(kind==="turret"){g.scale(s/44,s/44);g.translate(-2,1);v270Glyph(g,"tmini",24);return;}
   var ic={laser:"⚡",knives:"🔥",giant:"🦍",cannon:"💥",dash:"💨",flex:"💪"}[kind]||"💣";
   g.font="bold "+Math.round(s*0.52)+"px system-ui";g.textAlign="center";g.textBaseline="middle";g.shadowColor="rgba(0,0,0,0.5)";g.shadowOffsetY=1.5;g.shadowBlur=2;g.fillText(ic,0,1);});}
 function v270Draw(c,x,y,size){ctx.drawImage(c,x-size/2,y-size/2,size,size);}
