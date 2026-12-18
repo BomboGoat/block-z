@@ -7,7 +7,7 @@
    4. Troe unlock unchanged, no Continuará/próximamente, SW blockz-27.1 offline start, 0 console/page errors. */
 const { chromium } = require("/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules/playwright");
 const fs=require("fs"),path=require("path");
-const port=process.argv[2]||8971,ROOT=path.join(__dirname,"..");
+const BZV=process.env.BZVER||"27.1";const port=process.argv[2]||8971,ROOT=path.join(__dirname,"..");
 const R=[];function ok(name,cond,info){R.push({name,ok:!!cond});console.log((cond?"PASS ":"FAIL ")+name+(info!==undefined?"  "+JSON.stringify(info).slice(0,300):""));}
 const launch=()=>chromium.launch({headless:true,executablePath:"/usr/bin/google-chrome",args:["--no-sandbox","--autoplay-policy=no-user-gesture-required"]});
 async function until(p,fn,arg,ms){const t0=Date.now();while(Date.now()-t0<(ms||15000)){if(await p.evaluate(fn,arg).catch(()=>false))return true;await p.waitForTimeout(40);}return false;}
@@ -23,7 +23,7 @@ async function until(p,fn,arg,ms){const t0=Date.now();while(Date.now()-t0<(ms||1
   const s75=fs.readFileSync(path.join(ROOT,"js/75_v271.js"),"utf8");
   const sw=fs.readFileSync(path.join(ROOT,"sw.js"),"utf8");
   ok("no TOMA/ESCENA in 75_v271.js",!/\b(TOMA|ESCENA)\b/i.test(s75));
-  ok("SW 27.1 + new assets in PRE",sw.includes("blockz-27.1")&&sw.includes("assets/env/w6_establish.webp")&&sw.includes("assets/mus2/w6intro.mp3")&&sw.includes("js/75_v271.js"));
+  ok("SW 27.1 + new assets in PRE",sw.includes("blockz-"+BZV)&&sw.includes("assets/env/w6_establish.webp")&&sw.includes("assets/mus2/w6intro.mp3")&&sw.includes("js/75_v271.js"));
 
   await p.goto("http://127.0.0.1:"+port+"/index.html?t="+Date.now());
   await until(p,()=>window.__v256&&__v256.state().phase==="gate"&&__v256.state().artReady,null,20000);
@@ -35,7 +35,7 @@ async function until(p,fn,arg,ms){const t0=Date.now();while(Date.now()-t0<(ms||1
   await until(p,()=>__w6.ready()&&__v271.state().est&&__v271.state().buf,null,25000);
 
   const ver=await p.evaluate(()=>({v:BZ_VER,pv:window.BZ_PAGE_V}));
-  ok("version 27.1",ver.v==="27.1"&&ver.pv==="27.1",ver);
+  ok("version "+BZV,ver.v===BZV&&ver.pv===BZV,ver);
 
   // Pre-reveal mystery voice text & speaker audit
   const audit=await p.evaluate(()=>{
@@ -111,12 +111,12 @@ async function until(p,fn,arg,ms){const t0=Date.now();while(Date.now()-t0<(ms||1
   // Offline start via SW blockz-27.1
   const q=await ctx.newPage();
   await q.goto("http://127.0.0.1:"+port+"/index.html?sw");
-  const swOk=await until(q,async()=>{if(!navigator.serviceWorker.controller)return false;const ks=await caches.keys();if(!ks.includes("blockz-27.1"))return false;const c=await caches.open("blockz-27.1");
-    for(const u of ["js/75_v271.js","assets/env/w6_establish.webp","assets/mus2/w6intro.mp3"])if(!(await c.match(u)))return false;return true;},null,45000);
+  const swOk=await until(q,async(BZV)=>{if(!navigator.serviceWorker.controller)return false;const ks=await caches.keys();if(!ks.includes("blockz-"+BZV))return false;const c=await caches.open("blockz-"+BZV);
+    for(const u of ["js/75_v271.js","assets/env/w6_establish.webp","assets/mus2/w6intro.mp3"])if(!(await c.match(u)))return false;return true;},BZV,45000);
   ok("SW blockz-27.1 active & caches v27.1 assets",swOk);
   await ctx.setOffline(true);
   await q.reload();
-  const offOk=await until(q,()=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER==="27.1"&&!!window.__v271,null,20000);
+  const offOk=await until(q,v=>window.__v256&&__v256.state().phase==="gate"&&typeof BZ_VER!=="undefined"&&BZ_VER===v&&!!window.__v271,BZV,20000);
   ok("offline start under blockz-27.1",offOk);
   await ctx.setOffline(false);await q.close();
 

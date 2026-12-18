@@ -1,4 +1,4 @@
-/* node tests/v272_test.js <port> — v27.2 creator code in Ajustes:
+/* node tests/v272_test.js <port>  (creator code from env BZ_CREATOR_CODE or the local untracked file /workspace/report_v272/.creator_code; never stored in the repo) — v27.2 creator code in Ajustes:
    hidden entry (5 taps on «Versión»), touch numeric pad, wrong code rejected, right code enables persisted admin mode
    (all heroes incl. Wajallo / Capitán PF / Troe, W1–W6, all skins incl. Pase Galáctico, gadgets / star powers / hypercharges,
    levels 10, PASE PLUS, unlimited coins / gems / fichas), disable restores the previous normal progress, code absent in
@@ -22,7 +22,7 @@ function walk(d,out){for(const f of fs.readdirSync(d)){const q=path.join(d,f);co
   /* static: version + code secrecy */
   const idx=fs.readFileSync(path.join(ROOT,"index.html"),"utf8"),core=fs.readFileSync(path.join(ROOT,"js/01_core.js"),"utf8"),sw=fs.readFileSync(path.join(ROOT,"sw.js"),"utf8");
   ok("version 27.2: BZ_VER, BZ_PAGE_V, ?v=, SW blockz-27.2 + js/76_v272.js in PRE",/var BZ_VER="27\.2"/.test(core)&&/BZ_PAGE_V="27\.2"/.test(idx)&&!/\?v=27\.1/.test(idx)&&/VER="blockz-27\.2"/.test(sw)&&/js\/76_v272\.js/.test(idx)&&/"js\/76_v272\.js"/.test(sw));
-  const code="__CODE__",forms=[code,code.split("").reverse().join(""),Buffer.from(code).toString("base64"),Buffer.from(code).toString("hex"),Buffer.from(code.split("").reverse().join("")).toString("base64")];
+  const code=(process.env.BZ_CREATOR_CODE||(fs.existsSync("/workspace/report_v272/.creator_code")?fs.readFileSync("/workspace/report_v272/.creator_code","utf8").trim():""));if(!code){console.log("FATAL: creator code not provided (env BZ_CREATOR_CODE or local untracked file)");process.exit(2);}const forms=[code,code.split("").reverse().join(""),Buffer.from(code).toString("base64"),Buffer.from(code).toString("hex"),Buffer.from(code.split("").reverse().join("")).toString("base64")];
   const hits=[];for(const f of walk(ROOT,[])){if(!/\.(js|html|json|css|webmanifest|txt|svg|md)$/i.test(f))continue;const t=fs.readFileSync(f,"latin1");for(const fm of forms)if(t.includes(fm))hits.push(path.relative(ROOT,f)+":"+fm);}
   for(const f of walk(ROOT,[])){if(!/\.(js|html|json)$/i.test(f))continue;const t=fs.readFileSync(f,"latin1");const nums=t.match(/\b\d[\d\s,._-]{7,14}\d\b/g)||[];for(const n of nums)if(n.replace(/\D/g,"")===code)hits.push(path.relative(ROOT,f)+":sep:"+n);}
   ok("code not present in shipped text files (plain, reversed, base64, hex, separated digits)",hits.length===0,hits);
@@ -48,7 +48,7 @@ function walk(d,out){for(const f of fs.readdirSync(d)){const q=path.join(d,f);co
     await typeCode(p,"131198655");
     const wrong=await p.evaluate(()=>__v272.state());
     ok(tag+" wrong code rejected, pad stays open",!wrong.admin&&!!wrong.pad&&wrong.fail>=1,wrong);
-    await typeCode(p,"__CODE__");
+    await typeCode(p,code);
     const on=await p.evaluate(()=>{const skins=[];for(const h in SKINS)for(const s of SKINS[h])if(s.id!=="orig")skins.push(skinOk(h,s)?1:0);
       const ab=[];v26HeroIds().forEach(h=>v26List(h).forEach(a=>ab.push(v26Owns(a.id)?1:0)));const lv=v26HeroIds().map(h=>v26Level(h));const P=v26P();
       return {admin:PROF._admin,pad:__v272.state().pad,wj:wjUnlocked(),pf:pfUnlocked(),tr:troeUnlocked(),locked253:["wajallo","capitanpf"].map(v253Locked),
