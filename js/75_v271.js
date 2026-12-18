@@ -67,7 +67,7 @@ if(typeof W6_SFX!=="undefined")W6_SFX.w6_unk=1.15;
 if(typeof w6Synth==="function"){var _v271sy=w6Synth;w6Synth=function(name){if(name==="w6_unk")return v271UnkBuf();return _v271sy.apply(this,arguments);};}
 /* ---------- arrival audio track: fetched early, decoded once, played on the music bus ---------- */
 function v271Fetch(){if(V271.ab||V271.fetching||V271.buf)return;V271.fetching=1;
-  try{fetch("assets/mus2/w6intro.mp3?v=27.1").then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(ab){V271.fetching=0;if(ab){V271.ab=ab;v271Decode();}}).catch(function(){V271.fetching=0;});}catch(e){V271.fetching=0;}}
+  try{fetch("assets/mus2/w6intro.mp3?v=27.2").then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(ab){V271.fetching=0;if(ab){V271.ab=ab;v271Decode();}}).catch(function(){V271.fetching=0;});}catch(e){V271.fetching=0;}}
 function v271Decode(){if(V271.buf||V271.dec||!V271.ab||!audio.ctx)return;V271.dec=1;var ab=V271.ab.slice(0);
   var ok=function(b){V271.buf=b;V271.dec=0;},bad=function(){V271.dec=0;V271.ab=null;};
   try{var p=audio.ctx.decodeAudioData(ab,ok,bad);if(p&&p.then)p.then(ok,bad);}catch(e){bad();}}
@@ -78,7 +78,7 @@ function v271Play(off){
 function v271StopAudio(fade){var c=audio.ctx;if(!V271.src||!c)return;try{var t=c.currentTime,f=fade||0.35;V271.g.gain.cancelScheduledValues(t);V271.g.gain.setValueAtTime(V271.g.gain.value,t);V271.g.gain.linearRampToValueAtTime(0.0001,t+f);V271.src.stop(t+f+0.05);}catch(e){}V271.src=null;}
 function v271Clock(){var c=audio.ctx,p=performance.now()/1000;if(c.currentTime!==V271.lastCT){V271.lastCT=c.currentTime;V271.lastP=p;}return V271.lastCT+Math.min(0.1,p-V271.lastP)-V271.when;}
 /* ---------- cached art ---------- */
-function v271Img(){if(V271.estImg)return;var im=new Image();im.onload=function(){V271.estImg=im;};im.src="assets/env/w6_establish.webp?v=27.1";V271.estImg0=im;}
+function v271Img(){if(V271.estImg)return;var im=new Image();im.onload=function(){V271.estImg=im;};im.src="assets/env/w6_establish.webp?v=27.2";V271.estImg0=im;}
 function v271Canvas(w,h){var c=document.createElement("canvas");c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;}
 function v271Capsule(open){
   var W=128,H=168,c=v271Canvas(W,H),g=c.getContext("2d"),cx=64;
